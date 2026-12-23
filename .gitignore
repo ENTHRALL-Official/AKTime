@@ -1,0 +1,19 @@
+.gradle/
+.kotlin/
+**/build/
+.idea/
+.logs/
+local.properties
+*.iml
+*.jks
+*.keystore
+captures/
+.externalNativeBuild/
+
+# Local artifacts and historical device captures
+*.apk
+*.aab
+docs/evidence/
+tools/guide/.cache/
+tools/guide/.deps/
+__pycache__/

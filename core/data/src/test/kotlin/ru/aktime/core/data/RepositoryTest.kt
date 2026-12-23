@@ -1,0 +1,68 @@
+package ru.aktime.core.data
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import ru.aktime.core.model.*
+import ru.aktime.core.network.ScheduleSource
+import java.time.LocalDate
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
+import java.util.concurrent.atomic.AtomicInteger
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class RepositoryTest {
+    @Test fun cacheAndTransactions() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(),AkDatabase::class.java).build()
+        try {
+            val hits = AtomicInteger()
+            val monday = LocalDate.of(2026,12,14)
+            var broken = false
+            val source = object : ScheduleSource {
+                override suspend fun catalog() = emptyList<CatalogItem>()
+                override suspend fun week(group: String, monday: LocalDate): Week {
+                    hits.incrementAndGet()
+                    delay(100)
+                    if (broken) error("Network")
+                    return Week(group,"$monday",16,true,"",null,null,emptyList())
+                }
+            }
+            val repo = LocalRepository(db,source) {
+                """[{"id":"1","name":"A"},{"id":"2","name":"B","program":true}]"""
+            }
+            repo.initialize()
+            assertFalse(repo.refreshCatalog())
+            assertEquals("A",repo.groups.first().single().name)
+            assertTrue(List(3) { async { repo.refresh("1",listOf(monday)) } }.awaitAll().all { it })
+            assertEquals(1,hits.get())
+            assertEquals(1,repo.weeks("1",monday,monday).first().size)
+            broken = true
+            assertFalse(repo.refresh("1",listOf(monday),true))
+            assertEquals(16,repo.weeks("1",monday,monday).first().single().number)
+            assertTrue(repo.weeks("2",monday,monday).first().isEmpty())
+            repo.save(Assignment(title="ДЗ",subject="Алгебра"))
+            val task = repo.tasks.first().single()
+            repo.save(task.copy(done=true))
+            assertTrue(repo.tasks.first().single().done)
+            assertTrue(runCatching { repo.saveAll(listOf(Assignment(title="Первая"),Assignment(title=" "))) }.isFailure)
+            assertEquals(1,repo.tasks.first().size)
+            val full=task.copy(priority=true,steps=listOf("Разобрать","Сдать"),checked=setOf(0),repeatWeeks=2)
+            repo.save(full)
+            assertEquals(full,repo.tasks.first().single())
+            val backup=repo.snapshot(mapOf("group" to listOf("a")))
+            repo.save(task.copy(title="Обновлено"))
+            assertTrue(runCatching { repo.restoreMissing(backup) }.isFailure)
+            assertEquals("Обновлено",repo.tasks.first().single().title)
+            repo.remove(task)
+            repo.restoreMissing(backup)
+            assertEquals(full,repo.tasks.first().single())
+            repo.remove(task)
+            assertTrue(repo.tasks.first().isEmpty())
+        } finally { db.close() }
+    }
+}

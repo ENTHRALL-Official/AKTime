@@ -1,0 +1,98 @@
+# Сборка и проверка AKTime
+
+[Документация](README.md) · [Как предложить изменение](../.github/CONTRIBUTING.md) · [История проверок](https://github.com/ENTHRALL-Official/AKTime-Open/actions/workflows/ci.yml)
+
+Установочный файл лежит в [последнем выпуске](https://github.com/ENTHRALL-Official/AKTime-Open/releases/latest). Для работы с исходниками нужны JDK 25, Android SDK Platform 37.1 и Build Tools 36.0.0. Проект использует Gradle Wrapper и компилирует код для JVM 17.
+
+## Подготовка
+
+```sh
+git clone https://github.com/ENTHRALL-Official/AKTime-Open.git
+cd AKTime-Open
+```
+
+В Android Studio откройте корень проекта и укажите JDK 25 в настройках Gradle. Для командной строки задайте `JAVA_HOME` и `ANDROID_HOME`. Если инструменты установлены в стандартные каталоги Windows, выполните в PowerShell
+
+```powershell
+$env:JAVA_HOME = "$env:ProgramFiles\Android\Android Studio\jbr"
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:Path"
+```
+
+При первой сборке Gradle загружает зависимости из Google Maven, Maven Central и JitPack. Для обновления справочника нужен Python 3.12 с зависимостями из [requirements.txt](../tools/guide/requirements.txt).
+
+## Release APK
+
+В Windows используйте `.\gradlew.bat` вместо `./gradlew`.
+
+```sh
+./gradlew :app:assembleRelease
+```
+
+R8 оптимизирует код и сокращает ресурсы. Результат сборки — `app/build/outputs/apk/release/app-release-unsigned.apk`. Перед установкой APK нужно подписать. Для локальной сборки можно использовать **Build → Generate Signed Bundle / APK** в Android Studio и собственный ключ. Для обновления установленного приложения требуется совместимая подпись.
+
+При подготовке выпуска увеличьте `versionCode` и измените `versionName` в [конфигурации приложения](../app/build.gradle.kts). После подписания проверьте пакет `ru.aktime.app`, версию и сертификат средствами Android SDK Build Tools.
+
+```sh
+aapt dump badging AKTime.apk
+apksigner verify --verbose --print-certs AKTime.apk
+```
+
+В GitHub Releases используйте тег вида `v2.3.1`. Прикладывайте подписанный файл с постоянным именем **AKTime.apk**, чтобы кнопка загрузки в README вела на свежую версию. Укажите в описании выпуска SHA-256 файла и сертификата. Ключи, пароли и личные резервные копии храните вне репозитория.
+
+## Проверки
+
+В [GitHub Actions](../.github/workflows/ci.yml) выполняются локальные тесты JVM и Robolectric, Android Lint, сравнение снимков расписания и справочника, а также тесты сборщика справочника.
+
+```sh
+./gradlew testDebugUnitTest lintDebug
+./gradlew :feature:schedule:testDebugScreenshotTestDefaultTestSuite :feature:guide:testDebugScreenshotTestDefaultTestSuite
+python -m pip install -r tools/guide/requirements.txt
+python tools/guide/test_audit.py
+```
+
+При расхождении снимков проверьте отчёт и сам экран. Если изменение ожидаемо, обновите эталоны только затронутого модуля задачей `updateDebugScreenshotTestDefaultTestSuite`.
+
+### Тесты на эмуляторе
+
+Для этих сценариев нужен отдельный чистый эмулятор API 37. [Скрипт PowerShell](../tools/Test-AKTimeLab.ps1) проверяет имя AVD, серийный номер, версию Android и готовность устройства.
+
+```powershell
+.\tools\Test-AKTimeLab.ps1 -Avd AKTimeLab -Serial emulator-5554
+```
+
+Для теста речи передайте `-VoiceFixtures` с путём к каталогу, содержащему `files-ru.zip`. Это архив модели `vosk-model-small-ru-0.22.zip` с контрольной суммой из [Voice.kt](../core/files/src/main/kotlin/ru/aktime/core/files/Voice.kt). Для проверки импорта добавьте туда [ZIP-пакет под архитектуру эмулятора](STORAGE.md#перенос-без-интернета).
+
+## Обновление документации
+
+Главная страница проекта находится в [README](../README.md), указатель материалов — в [docs/README.md](README.md). Для ссылок между файлами используйте относительные пути, чтобы они открывались и в ветке с изменениями. Скриншоты в [screenshots](screenshots) используют демонстрационное расписание из Compose Preview. HTML-фикстуры парсера содержат вымышленные группы, занятия и преподавателей. Перед заменой проверьте, что в кадре нет личных уведомлений и документов.
+
+Список функций сверяйте с [модулями Gradle](../feature) и [тестом реестра](../app/src/test/kotlin/ru/aktime/app/RegistryTest.kt). При изменении названия проверьте каталог, подсказки в приложении и руководство. Для пересборки только отчёта по уже встроенной редакции справочника выполните из корня проекта
+
+```sh
+python tools/guide/audit.py --report
+python tools/guide/test_audit.py
+```
+
+Режим `--report` не обращается к сайту колледжа. Для проверки новых документов используйте [полный порядок сверки](GUIDE_SOURCES.md#повторная-проверка).
+
+## Устройство проекта
+
+| Каталог | Что в нём |
+| --- | --- |
+| [app](../app) | Запуск приложения, навигация, фоновые задачи и регистрация функций |
+| [feature](../feature) | Экраны и подключаемые модули |
+| [core](../core) | Общие модели, данные, сетевой клиент, интерфейс, справочник и файлы |
+| [build-logic](../build-logic) | Настройки сборки и плагины Gradle |
+| [baselineprofile](../baselineprofile) | Сценарий запуска для задачи `:app:generateBaselineProfile` на тестовом устройстве |
+| [tools](../tools) | Проверка источников и сборка пакетов распознавания |
+
+[Архитектура и добавление модуля](ARCHITECTURE.md) · [Дизайн-система](DESIGN.md) · [Источники справочника](GUIDE_SOURCES.md) · [Версии зависимостей](../gradle/libs.versions.toml)
+
+## Сторонние ресурсы
+
+Лицензия [MIT](../LICENSE) относится к собственному коду и документации AKTime. Материалы колледжа, на которые ссылается [справочник](GUIDE_SOURCES.md), сохраняют условия своих правообладателей.
+
+- [Material Symbols Rounded](../core/designsystem/MATERIAL-SYMBOLS-LICENSE.txt)
+- [Noto Sans](../core/files/src/main/assets/NotoSans-LICENSE.txt)
+- [Языковые данные Tesseract](../core/files/src/main/assets/tessdata/LICENSE)

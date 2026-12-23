@@ -1,0 +1,179 @@
+package ru.aktime.app
+
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.WindowInsetsRulers
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.*
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.*
+import ru.aktime.core.preferences.*
+import ru.aktime.core.model.*
+import java.time.*
+import androidx.activity.compose.BackHandler
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.lazy.*
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import androidx.navigation3.runtime.NavKey
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+import org.koin.dsl.navigation3.navigation
+import ru.aktime.core.designsystem.*
+import ru.aktime.core.designsystem.R as Art
+import ru.aktime.core.navigation.*
+import android.os.Bundle
+import android.content.Intent
+import androidx.compose.ui.graphics.luminance
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.*
+import androidx.navigation3.ui.NavDisplay
+import org.koin.compose.navigation3.koinEntryProvider
+
+
+class MainActivity : ComponentActivity() {
+    private var request by mutableStateOf<NavKey?>(null)
+
+    private fun destination(i: Intent): NavKey? = when(i.action) {
+        Intent.ACTION_VIEW -> i.data?.takeIf { it.scheme=="aktime" }?.let { uri ->
+            val id = uri.pathSegments.firstOrNull().orEmpty().take(100)
+            when (uri.host) {
+                "guide" -> GuideKey(questionId=id)
+                "modules" -> if(id.isEmpty()) CatalogKey else ModuleKey(id)
+                else -> null
+            }
+        }
+        else -> null
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        request = destination(intent)
+    }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        if(savedInstanceState==null) request=destination(intent)
+        val app = application as AkApplication
+        setContent {
+            val state by app.preferences.flow.collectAsStateWithLifecycle(null)
+            val profile = state ?: return@setContent
+            AkTheme(profile) {
+                val dark = MaterialTheme.colorScheme.background.luminance() < .5f
+                SideEffect {
+                    val controller = androidx.core.view.WindowCompat.getInsetsController(window,window.decorView)
+                    controller.isAppearanceLightStatusBars = !dark
+                    controller.isAppearanceLightNavigationBars = !dark
+                }
+                CompositionLocalProvider(LocalRegistry provides app.registry) {
+                    key(profile.group.isEmpty()) { Root(profile, app.registry, request) { request=null } }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Unit) {
+    val onboarding = p.group.isBlank()
+    val tabs = registry.visible(p)
+    val start = if (onboarding) registry.all.first { it.id == "onboarding" } else registry.start(p)
+    val stack = rememberNavBackStack(start.root)
+    val nav = remember(stack) { Navigator(stack) }
+    val enabledModuleIds = registry.enabled(p).filterIsInstance<ModuleFeature>().map { it.id }.toSet()
+    LaunchedEffect(request,onboarding,enabledModuleIds) {
+        if(!onboarding && request!=null) {
+            if (request !is ModuleKey || request.id in enabledModuleIds) nav.push(request)
+            consume()
+        }
+    }
+    val active = stack.lastOrNull()
+    val pulse = rememberPulse(p[Opt.haptic] && p[Opt.tap])
+    val colors = MaterialTheme.colorScheme
+    val rhythm = LocalRhythm.current
+    val provider = koinEntryProvider<NavKey>()
+    LaunchedEffect(tabs,p[Opt.hidden],onboarding,enabledModuleIds) {
+        if (!onboarding) {
+            val hidden = (registry.available - registry.enabled(p).toSet()).map { it.root }
+            val blocked = stack.filter { it in hidden || (it is ModuleKey && it.id !in enabledModuleIds) }
+            if (stack.firstOrNull() in blocked || (stack.firstOrNull()==CatalogKey && !p[Opt.catalogTab])) {
+                if (stack.firstOrNull()==CatalogKey && !p[Opt.catalogTab]) stack.removeAt(0)
+                stack.removeAll { it == start.root }
+                stack.add(0, start.root)
+            }
+            stack.removeAll { it in blocked }
+        }
+    }
+    val content: @Composable () -> Unit = {
+        Scaffold(containerColor = colors.background, contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
+                NavDisplay(backStack = stack, onBack = nav::back, entryProvider = provider, entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()
+                ), transitionSpec = {
+                    fadeIn(tween(rhythm.ms)) togetherWith fadeOut(tween(rhythm.ms))
+                }, popTransitionSpec = {
+                    fadeIn(tween(rhythm.ms)) togetherWith fadeOut(tween(rhythm.ms))
+                })
+            }
+        }
+    }
+    val density=LocalDensity.current
+    val screenWidth=LocalWindowInfo.current.containerSize.width / density.density
+    val availableLabelWidth=minOf(80f, screenWidth / tabs.size.coerceAtLeast(1))
+    // Preserve the accessible name when a scaled label would be clipped.
+    val iconsOnly=p[Opt.labels]=="none" || density.fontScale>1.35f ||
+        availableLabelWidth < 54f * density.fontScale
+    CompositionLocalProvider(LocalNavigator provides nav) {
+        if (onboarding) content() else NavigationSuiteScaffold(navigationSuiteItems = {
+            tabs.forEach { feature ->
+                val selected = active == feature.root ||
+                    (feature.id=="catalog" && tabs.none { it.root==active })
+                item(selected = selected, onClick = {
+                    if (!selected) pulse()
+                    nav.select(feature.root)
+                }, icon = { Glyph(feature.icon, label = if (iconsOnly || (!selected && p[Opt.labels] == "selected")) feature.title else null) },
+                    label = if (iconsOnly) null else {
+                        { val text = when(feature.id) {
+                            "schedule" -> if(availableLabelWidth < 66f*density.fontScale) "Пары" else feature.title
+                            "guide" -> "Справка"
+                            "catchup" -> "Догнать"
+                            "career" -> "Работа"
+                            "commute" -> "Дорога"
+                            "shifts" -> "Смены"
+                            "support" -> "Выплаты"
+                            "reader" -> "Чтение"
+                            "thesis" -> "Диплом"
+                            "debts" -> "Долги"
+                            "budget" -> "Бюджет"
+                            "planner" -> "План"
+                            "contacts" -> "Контакты"
+                            else -> feature.title
+                        }
+                        BasicText(text, maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(10.sp, 12.sp, .5.sp),
+                            style = MaterialTheme.typography.labelSmall.copy(color = LocalContentColor.current)) }
+                    }, alwaysShowLabel = p[Opt.labels] == "all")
+            }
+        }, containerColor = colors.background, content = content)
+    }
+}

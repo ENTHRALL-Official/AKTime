@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider android:name=".OriginalProvider"
+            android:authorities="${applicationId}.originals"
+            android:grantUriPermissions="true" android:exported="false">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/guide_paths"/>
+        </provider>
+    </application>
+</manifest>

@@ -1,0 +1,3087 @@
+{
+  "edition": 2,
+  "answers": [
+    {
+      "documentId": "classes",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/raspisanie-i-grafiki/raspisanie-zanyatiy-studentov-ochnoy-i-vecherney-form-obucheniya",
+      "sourceUrl": "https://arcotel.ru/studentam/raspisanie-i-grafiki",
+      "sourceTitle": "Расписание занятий студентов очной формы обучения",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "17d6719af7b17ddfb52cdfd544e0d0892da9d7cf7689158defb4883af10256a0",
+      "id": "schedule-changes",
+      "title": "Где посмотреть замены?",
+      "answer": "Открой расписание очной формы на сайте АКТ. Выбери группу и проверь нужную неделю. Занятие могут перенести, заменить или отменить.",
+      "steps": [
+        "Открыть расписание своей группы",
+        "Сверить день, предмет и аудиторию"
+      ],
+      "keywords": "пары изменения перенос отмена расписание",
+      "topicId": "schedule",
+      "scope": "АКТ, очная форма",
+      "page": 0,
+      "section": "Выбор группы",
+      "contact": "Секретарь учебной части",
+      "phone": "+78182617440",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "schedule-calendar",
+        "schedule-monday",
+        "schedule-break",
+        "schedule-short"
+      ],
+      "actionIds": [
+        "306c9df406de",
+        "191bbb808cbc"
+      ]
+    },
+    {
+      "documentId": "calendar",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Spec/GR26-27.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/raspisanie-i-grafiki",
+      "sourceTitle": "График учебного процесса",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "2026/2027",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "075dcab929cdf7282e5a9dec2777448771d97182e224c4ad6576b7cd4dc24798",
+      "id": "schedule-calendar",
+      "title": "Когда будут каникулы?",
+      "answer": "В годовом графике строки соответствуют группам, столбцы — неделям. Найди цвет каникул в легенде и сверь даты над столбцами.",
+      "steps": [
+        "Найти свою группу",
+        "Проверить недели каникул"
+      ],
+      "keywords": "график учебного процесса",
+      "topicId": "schedule",
+      "scope": "АКТ, 2026/2027",
+      "page": 1,
+      "section": "Таблица по курсам и группам",
+      "contact": "Секретарь учебной части",
+      "phone": "+78182617440",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "yearEnd": "2027-08-31",
+      "related": [
+        "schedule-changes",
+        "schedule-monday",
+        "schedule-break",
+        "schedule-short"
+      ],
+      "actionIds": [
+        "ba5a8b1ad299",
+        "dc686f5a2978"
+      ]
+    },
+    {
+      "documentId": "bells",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/raspisanie-i-grafiki/RaspisZv26-27.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/raspisanie-i-grafiki",
+      "sourceTitle": "Расписание звонков",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "2026/2027",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "9d962f841e1211619cbbde13a1e69eec53c223cb95c44e9c38a48c01d8f024fc",
+      "id": "schedule-monday",
+      "title": "Во сколько классный час?",
+      "answer": "По понедельникам классный час стоит между первой и второй парами, с 10:15 до 10:55. Вторая пара начинается в 11:15.",
+      "steps": [
+        "Проверить расписание группы на понедельник"
+      ],
+      "keywords": "звонки понедельник разговоры о важном",
+      "topicId": "schedule",
+      "scope": "АКТ, 2026/2027",
+      "page": 1,
+      "section": "Правая таблица",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "yearEnd": "2027-08-31",
+      "related": [
+        "schedule-changes",
+        "schedule-calendar",
+        "schedule-break",
+        "schedule-short"
+      ],
+      "actionIds": [
+        "a77c3cb3f1e4"
+      ]
+    },
+    {
+      "documentId": "bells",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/raspisanie-i-grafiki/RaspisZv26-27.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/raspisanie-i-grafiki",
+      "sourceTitle": "Расписание звонков",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "2026/2027",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "9d962f841e1211619cbbde13a1e69eec53c223cb95c44e9c38a48c01d8f024fc",
+      "id": "schedule-break",
+      "title": "Когда большая перемена?",
+      "answer": "В понедельник с 12:50 до 13:30, со вторника по субботу с 12:00 до 12:40.",
+      "steps": [
+        "Сверить день недели с таблицей звонков"
+      ],
+      "keywords": "обед звонки",
+      "topicId": "schedule",
+      "scope": "АКТ, 2026/2027",
+      "page": 1,
+      "section": "Строка «Большой перерыв»",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "yearEnd": "2027-08-31",
+      "related": [
+        "schedule-changes",
+        "schedule-calendar",
+        "schedule-monday",
+        "schedule-short"
+      ],
+      "actionIds": [
+        "9905a4fd928b"
+      ]
+    },
+    {
+      "documentId": "holiday",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/raspisanie-i-grafiki/RaspisPraz.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/raspisanie-i-grafiki",
+      "sourceTitle": "Расписание звонков в праздничные дни",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Бланк 2025 года",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "ff02b54e549164c9fe8d7b5170ba1d597dc3f435ea0148e7f05f613bdfe24273",
+      "id": "schedule-short",
+      "title": "Как идут пары в праздничный день?",
+      "answer": "В праздничной сетке пять пар по 75 минут, первая начинается в 08:30, последняя заканчивается в 15:45. Применение к конкретной дате уточни в колледже.",
+      "steps": [
+        "Подтвердить дату сокращённого дня в учебной части",
+        "Отметить подтверждённую дату в настройках"
+      ],
+      "keywords": "сокращенный расписание праздничное",
+      "topicId": "schedule",
+      "scope": "АКТ, только объявленные праздничные дни",
+      "page": 1,
+      "section": "Сетка звонков",
+      "contact": "Секретарь учебной части",
+      "phone": "+78182617440",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "schedule-changes",
+        "schedule-calendar",
+        "schedule-monday",
+        "schedule-break"
+      ],
+      "actionIds": [
+        "422ec76ebcd8",
+        "0fd3634942c2"
+      ]
+    },
+    {
+      "documentId": "schedule",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/raspisanie-i-grafiki",
+      "sourceUrl": "https://arcotel.ru/studentam/raspisanie-i-grafiki",
+      "sourceTitle": "Расписание и графики",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "27a89ee6ecc720622c7c258b38f1032602a100576818b2be073c8c7821cf22aa",
+      "id": "schedule-more",
+      "title": "Где найти графики для разных видов практики?",
+      "answer": "На странице рядом с годовым графиком опубликованы отдельные таблицы для учебной и производственной практики.",
+      "steps": [
+        "Уточнить вид практики",
+        "Открыть нужную таблицу по учебному году"
+      ],
+      "keywords": "замены графики расписание",
+      "topicId": "schedule",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Графики практики",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "schedule-changes",
+        "schedule-calendar",
+        "schedule-monday",
+        "schedule-break"
+      ],
+      "actionIds": [
+        "666b5e5e2fcd",
+        "b85a06c4af42"
+      ]
+    },
+    {
+      "documentId": "session",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/raspisanie-i-grafiki/PA26-27.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/raspisanie-i-grafiki",
+      "sourceTitle": "График промежуточной аттестации",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "2026/2027",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "80a3703892f62d771132661854eafe66b53440f8cfd93c678524dad3a3aa6456",
+      "id": "exams-session",
+      "title": "Как узнать даты сессии?",
+      "answer": "Найди группу в графике промежуточной аттестации. В каждом семестре есть отдельная колонка со сроками. Даты конкретных экзаменов проверь отдельно.",
+      "steps": [
+        "Сверить учебный год, группу и семестр",
+        "Записать период аттестации"
+      ],
+      "keywords": "экзамены сессия график",
+      "topicId": "exams",
+      "scope": "АКТ, 2026/2027",
+      "page": 1,
+      "section": "Сроки по группам",
+      "contact": "Секретарь учебной части",
+      "phone": "+78182617440",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "yearEnd": "2027-08-31",
+      "related": [
+        "exams-date",
+        "exams-debt",
+        "exams-retake",
+        "exams-contact"
+      ],
+      "actionIds": [
+        "6d85e0c763a7",
+        "d0147fbb4b02"
+      ]
+    },
+    {
+      "documentId": "assessment",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/03/P-PromAttest.pdf",
+      "sourceUrl": "https://arcotel.ru/sveden/document",
+      "sourceTitle": "Положение о промежуточной аттестации студентов",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "03.П.-2023, версия 02",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "7567a0511363999ac168be354f4f1d11932d4a09ddc495f4c5080aa0cfd7b724",
+      "id": "exams-date",
+      "title": "Когда объявят расписание экзаменов?",
+      "answer": "Утверждённое расписание сообщают студентам и преподавателям не позднее чем за две недели до начала сессии.",
+      "steps": [
+        "Уточнить расписание в учебной части"
+      ],
+      "keywords": "сессия расписание",
+      "topicId": "exams",
+      "scope": "Студенты АКТ, СПО",
+      "page": 6,
+      "section": "Пункт 4.2",
+      "contact": "Секретарь учебной части",
+      "phone": "+78182617440",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "exams-session",
+        "exams-debt",
+        "exams-retake",
+        "exams-contact"
+      ],
+      "actionIds": [
+        "4b561d135b47"
+      ]
+    },
+    {
+      "documentId": "assessment",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/03/P-PromAttest.pdf",
+      "sourceUrl": "https://arcotel.ru/sveden/document",
+      "sourceTitle": "Положение о промежуточной аттестации студентов",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "03.П.-2023, версия 02",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "7567a0511363999ac168be354f4f1d11932d4a09ddc495f4c5080aa0cfd7b724",
+      "id": "exams-debt",
+      "title": "Что считается академическим долгом?",
+      "answer": "Неудовлетворительный результат промежуточной аттестации либо её непрохождение без уважительной причины. Состояние задания в AKTime этого не определяет.",
+      "steps": [
+        "Уточнить результат промежуточной аттестации в отделении"
+      ],
+      "keywords": "хвост долг не сдал задолженность пересдача",
+      "topicId": "exams",
+      "scope": "Студенты АКТ, СПО",
+      "page": 9,
+      "section": "Пункт 5.1",
+      "contact": "Секретарь учебной части",
+      "phone": "+78182617440",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "exams-session",
+        "exams-date",
+        "exams-retake",
+        "exams-contact"
+      ],
+      "actionIds": [
+        "7f088e70d663"
+      ]
+    },
+    {
+      "documentId": "assessment",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/03/P-PromAttest.pdf",
+      "sourceUrl": "https://arcotel.ru/sveden/document",
+      "sourceTitle": "Положение о промежуточной аттестации студентов",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "03.П.-2023, версия 02",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "7567a0511363999ac168be354f4f1d11932d4a09ddc495f4c5080aa0cfd7b724",
+      "id": "exams-retake",
+      "title": "Где найти правила пересдачи?",
+      "answer": "Раздел 5 регулирует ликвидацию долга. Сроки определяет колледж. После повторной неудовлетворительной оценки экзамен пересдают в присутствии назначенной комиссии.",
+      "steps": [
+        "Связаться с заведующим отделением до каникул",
+        "Согласовать условия и даты пересдачи"
+      ],
+      "keywords": "долг хвост пересдача не сдал повторно",
+      "topicId": "exams",
+      "scope": "Студенты АКТ, СПО",
+      "page": 9,
+      "section": "Пункты 5.4–5.5, страницы 9–10",
+      "contact": "Секретарь учебной части",
+      "phone": "+78182617440",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "exams-session",
+        "exams-date",
+        "exams-debt",
+        "exams-contact"
+      ],
+      "actionIds": [
+        "1f2083daef3b",
+        "af3a831f6754"
+      ]
+    },
+    {
+      "documentId": "assessment",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/03/P-PromAttest.pdf",
+      "sourceUrl": "https://arcotel.ru/sveden/document",
+      "sourceTitle": "Положение о промежуточной аттестации студентов",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "03.П.-2023, версия 02",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "7567a0511363999ac168be354f4f1d11932d4a09ddc495f4c5080aa0cfd7b724",
+      "id": "exams-contact",
+      "title": "Кому сообщить о задолженности до каникул?",
+      "answer": "С долгом нужно явиться к заведующему отделением до каникул и согласовать сроки и условия. Через учебную часть можно уточнить, к кому обратиться.",
+      "steps": [
+        "Уточнить своё отделение",
+        "Встретиться с заведующим отделением"
+      ],
+      "keywords": "долг отработка хвост",
+      "topicId": "exams",
+      "scope": "Студенты АКТ, СПО",
+      "page": 10,
+      "section": "Пункт 5.5",
+      "contact": "Секретарь учебной части",
+      "phone": "+78182617440",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "exams-session",
+        "exams-date",
+        "exams-debt",
+        "exams-retake"
+      ],
+      "actionIds": [
+        "a945377d0f5f",
+        "12280a7d3ca0"
+      ]
+    },
+    {
+      "documentId": "assessment",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/03/P-PromAttest.pdf",
+      "sourceUrl": "https://arcotel.ru/sveden/document",
+      "sourceTitle": "Положение о промежуточной аттестации студентов",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "03.П.-2023, версия 02",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "7567a0511363999ac168be354f4f1d11932d4a09ddc495f4c5080aa0cfd7b724",
+      "id": "exams-next",
+      "title": "Могут ли перевести с долгом на следующий курс?",
+      "answer": "Положение предусматривает условный перевод для студентов с академическим долгом или пропуском аттестации по уважительной причине. Долг нужно закрыть.",
+      "steps": [
+        "Уточнить решение по переводу в своём отделении"
+      ],
+      "keywords": "перевод курс задолженность",
+      "topicId": "exams",
+      "scope": "Студенты АКТ, СПО",
+      "page": 9,
+      "section": "Пункты 5.2–5.3",
+      "contact": "Секретарь учебной части",
+      "phone": "+78182617440",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "exams-session",
+        "exams-date",
+        "exams-debt",
+        "exams-retake"
+      ],
+      "actionIds": [
+        "aa910d6fcbee"
+      ]
+    },
+    {
+      "documentId": "contract",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/uchebnaya-i-proizvodstvennaya-praktika/dogovor1.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/uchebnaya-i-proizvodstvennaya-praktika",
+      "sourceTitle": "Договор о практике в форме практической подготовки обучающихся",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Бланк 2026 года",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "da1357af1c65bcdd65826177c71422fe6e084918a8d6bb611b9846d4f2c43294",
+      "id": "practice-contract",
+      "title": "Где взять договор на практику?",
+      "answer": "АКТ публикует типовой договор между колледжем и профильной организацией. Согласуй с колледжем действующий бланк и приложения перед заполнением.",
+      "steps": [
+        "Согласовать предприятие и актуальную форму договора",
+        "Передать договор ответственному за практику"
+      ],
+      "keywords": "практика договор предприятие бланк",
+      "topicId": "practice",
+      "scope": "Производственная практика, форма 2026 года",
+      "page": 1,
+      "section": "Раздел 1, приложения 1 и 2",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": true,
+      "yearEnd": "2026-12-31",
+      "related": [
+        "practice-submit",
+        "practice-photos",
+        "practice-missed",
+        "practice-place"
+      ],
+      "actionIds": [
+        "8e29ea81d917",
+        "965a94bf9eb1"
+      ]
+    },
+    {
+      "documentId": "rules",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/03/P-PractPodgotov.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/uchebnaya-i-proizvodstvennaya-praktika",
+      "sourceTitle": "Положение о практической подготовке обучающихся",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "03.ПСП.-2026, версия 4.0",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "95f09b7ae5886290fec06a8c04bec899ebb551787980c91b45ad2b2adb8a4495",
+      "id": "practice-submit",
+      "title": "Что сдать после практики?",
+      "answer": "В течение трёх учебных дней после завершения передай результаты в колледж. Для зачёта нужны положительные аттестационный лист и характеристика организации, полный дневник и отчёт по заданию. Точные формы определяет рабочая программа твоей практики.",
+      "steps": [
+        "Сверить требования с программой своего вида практики",
+        "Заполнить дневник практики",
+        "Подготовить отчёт по заданию",
+        "Получить аттестационный лист и характеристику",
+        "Передать результаты в колледж"
+      ],
+      "keywords": "практика список документов что нужно сдать сроки подписи",
+      "topicId": "practice",
+      "scope": "АКТ, СПО, по программе конкретной практики",
+      "page": 8,
+      "section": "Пункты 3.8–3.11, печатная стр. 9",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "practice-contract",
+        "practice-photos",
+        "practice-missed",
+        "practice-place"
+      ],
+      "actionIds": [
+        "66435b54c693",
+        "70efeabc733f",
+        "f5d289886562",
+        "6cbaf0d427f9",
+        "3f44c6d30eb8"
+      ]
+    },
+    {
+      "documentId": "rules",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/03/P-PractPodgotov.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/uchebnaya-i-proizvodstvennaya-praktika",
+      "sourceTitle": "Положение о практической подготовке обучающихся",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "03.ПСП.-2026, версия 4.0",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "95f09b7ae5886290fec06a8c04bec899ebb551787980c91b45ad2b2adb8a4495",
+      "id": "practice-photos",
+      "title": "Можно ли приложить фото к дневнику?",
+      "answer": "В приложении к дневнику могут быть фотографии, аудио, видео или образцы изделий, подтверждающие опыт. Разрешение на съёмку и передачу материалов уточняй у организации.",
+      "steps": [
+        "Согласовать съёмку и содержание приложения",
+        "Отобрать разрешённые материалы"
+      ],
+      "keywords": "фото дневник",
+      "topicId": "practice",
+      "scope": "Студенты АКТ, СПО",
+      "page": 8,
+      "section": "Пункт 3.7",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "practice-contract",
+        "practice-submit",
+        "practice-missed",
+        "practice-place"
+      ],
+      "actionIds": [
+        "56c6918b76a4",
+        "ed77f1e3a2ad"
+      ]
+    },
+    {
+      "documentId": "rules",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/03/P-PractPodgotov.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/uchebnaya-i-proizvodstvennaya-praktika",
+      "sourceTitle": "Положение о практической подготовке обучающихся",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "03.ПСП.-2026, версия 4.0",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "95f09b7ae5886290fec06a8c04bec899ebb551787980c91b45ad2b2adb8a4495",
+      "id": "practice-missed",
+      "title": "Что если практика пропущена по уважительной причине?",
+      "answer": "При невыполнении программы по уважительной причине положение предусматривает повторное направление в свободное от учёбы время.",
+      "steps": [
+        "Обсудить причину и порядок подтверждения с колледжем",
+        "Согласовать новое направление"
+      ],
+      "keywords": "повтор пропуск отработка",
+      "topicId": "practice",
+      "scope": "Студенты АКТ, СПО",
+      "page": 8,
+      "section": "Пункт 3.12",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "practice-contract",
+        "practice-submit",
+        "practice-photos",
+        "practice-place"
+      ],
+      "actionIds": [
+        "ffb686bd7fd4",
+        "89730cc27789"
+      ]
+    },
+    {
+      "documentId": "internship",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/uchebnaya-i-proizvodstvennaya-praktika",
+      "sourceUrl": "https://arcotel.ru/studentam/uchebnaya-i-proizvodstvennaya-praktika",
+      "sourceTitle": "Учебная и производственная практика",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "aa9738068c9dc787e5b47604e86ebec36fcf52c7e41876984051a449d5bcda2b",
+      "id": "practice-place",
+      "title": "Что делать, если не нашёл предприятие?",
+      "answer": "Если сам не нашёл базу, колледж обеспечивает прохождение производственной практики на предприятиях Архангельска.",
+      "steps": [
+        "Сообщить заведующему практикой, что нужна база",
+        "Уточнить предприятие и направление"
+      ],
+      "keywords": "практика поиск предприятия",
+      "topicId": "practice",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Основные базы практики",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "practice-contract",
+        "practice-submit",
+        "practice-photos",
+        "practice-missed"
+      ],
+      "actionIds": [
+        "a6bfc1fde04e",
+        "e9d916b14d4b"
+      ]
+    },
+    {
+      "documentId": "internship",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/uchebnaya-i-proizvodstvennaya-praktika",
+      "sourceUrl": "https://arcotel.ru/studentam/uchebnaya-i-proizvodstvennaya-praktika",
+      "sourceTitle": "Учебная и производственная практика",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "aa9738068c9dc787e5b47604e86ebec36fcf52c7e41876984051a449d5bcda2b",
+      "id": "practice-diary",
+      "title": "Чья подпись нужна в дневнике?",
+      "answer": "Записывай свою работу за каждый день. Руководитель от предприятия регулярно проверяет записи, заверяет их подписью и оставляет отзыв.",
+      "steps": [
+        "Заполнить ежедневные записи",
+        "Показать дневник руководителю для проверки и подписи",
+        "Получить отзыв"
+      ],
+      "keywords": "практика дневник подписи",
+      "topicId": "practice",
+      "scope": "Производственная практика",
+      "page": 0,
+      "section": "Дневник и отзыв",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "practice-contract",
+        "practice-submit",
+        "practice-photos",
+        "practice-missed"
+      ],
+      "actionIds": [
+        "4b40a0d9c3da",
+        "76188e2c9079",
+        "995ea0e8d02a"
+      ]
+    },
+    {
+      "documentId": "internship",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/uchebnaya-i-proizvodstvennaya-praktika",
+      "sourceUrl": "https://arcotel.ru/studentam/uchebnaya-i-proizvodstvennaya-praktika",
+      "sourceTitle": "Учебная и производственная практика",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "aa9738068c9dc787e5b47604e86ebec36fcf52c7e41876984051a449d5bcda2b",
+      "id": "practice-report",
+      "title": "Кому отдать технический отчёт?",
+      "answer": "По профилю специальности отчёт проверяет и подписывает руководитель от предприятия, его подпись заверяется печатью. Затем отчёт проверяет председатель цикловой комиссии.",
+      "steps": [
+        "Согласовать отчёт с руководителем предприятия",
+        "Проверить подпись и печать",
+        "Передать отчёт председателю цикловой комиссии"
+      ],
+      "keywords": "",
+      "topicId": "practice",
+      "scope": "Практика по профилю специальности",
+      "page": 0,
+      "section": "Технический отчёт",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "practice-contract",
+        "practice-submit",
+        "practice-photos",
+        "practice-missed"
+      ],
+      "actionIds": [
+        "7a4d102cf806",
+        "b15772917740",
+        "5be2ca4931ae"
+      ]
+    },
+    {
+      "documentId": "training",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/raspisanie-i-grafiki/YP26-27.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/raspisanie-i-grafiki",
+      "sourceTitle": "График учебной практики",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "2026/2027",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "5caf6153d607c7262880a8882eb400a01330b6eb0aa0658698cea9e638cc1dfb",
+      "id": "practice-training",
+      "title": "Когда учебная практика?",
+      "answer": "В графике сверяй группу, код УП, семестр и сроки. Для одной группы могут быть разные периоды.",
+      "steps": [
+        "Уточнить код УП по модулю",
+        "Проверить срок по таблице"
+      ],
+      "keywords": "график практики",
+      "topicId": "practice",
+      "scope": "АКТ, 2026/2027",
+      "page": 1,
+      "section": "Строка группы, 2 страницы",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "yearEnd": "2027-08-31",
+      "related": [
+        "practice-contract",
+        "practice-submit",
+        "practice-photos",
+        "practice-missed"
+      ],
+      "actionIds": [
+        "40b01fbe4bf9",
+        "2b2ca873e49b"
+      ]
+    },
+    {
+      "documentId": "industry",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/raspisanie-i-grafiki/PP26-27.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/raspisanie-i-grafiki",
+      "sourceTitle": "График производственной практики",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "2026/2027",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "cc23bc9e862181de6e3955c6805f9310117a08ec3f9b05159182a941cd69d1ff",
+      "id": "practice-industry",
+      "title": "Какие сроки производственной практики?",
+      "answer": "Сверь группу и номер ПП. В графике рядом со сроками указан объём часов и недель.",
+      "steps": [
+        "Сверить код ПП с заданием",
+        "Записать сроки и часы"
+      ],
+      "keywords": "график практики",
+      "topicId": "practice",
+      "scope": "АКТ, 2026/2027",
+      "page": 1,
+      "section": "Строка группы, 2 страницы",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "yearEnd": "2027-08-31",
+      "related": [
+        "practice-contract",
+        "practice-submit",
+        "practice-photos",
+        "practice-missed"
+      ],
+      "actionIds": [
+        "daa655c168a0",
+        "7da9555f037a"
+      ]
+    },
+    {
+      "documentId": "internship",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/uchebnaya-i-proizvodstvennaya-praktika",
+      "sourceUrl": "https://arcotel.ru/studentam/uchebnaya-i-proizvodstvennaya-praktika",
+      "sourceTitle": "Учебная и производственная практика",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "aa9738068c9dc787e5b47604e86ebec36fcf52c7e41876984051a449d5bcda2b",
+      "id": "practice-contact",
+      "title": "Где уточнить направление на практику?",
+      "answer": "Производственной практикой занимается специалист колледжа в кабинете 214. Сначала уточни время приёма.",
+      "steps": [
+        "Уточнить время посещения кабинета 214"
+      ],
+      "keywords": "кабинет руководитель практика",
+      "topicId": "practice",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Контакты в конце раздела",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "practice-contract",
+        "practice-submit",
+        "practice-photos",
+        "practice-missed"
+      ],
+      "actionIds": [
+        "78ad4b197cae"
+      ]
+    },
+    {
+      "documentId": "paper",
+      "type": "docx",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/metodicheskaya-literatura/KR_formaTL2025.docx",
+      "sourceUrl": "https://arcotel.ru/studentam/metodicheskaya-literatura",
+      "sourceTitle": "Титульный лист курсовой работы",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "7f68c6564d51c40f2153b7c18c1f06ce1470975217d715a80961678bd7f0340a",
+      "id": "projects-paper",
+      "title": "Где скачать титульный лист курсовой работы?",
+      "answer": "В разделе бланков выбери пункт 3 с заголовком «Курсовая работа». Проверь, что вид работы совпадает с заданием.",
+      "steps": [
+        "Сверить вид задания",
+        "Заполнить свою часть титульного листа курсовой работы"
+      ],
+      "keywords": "титульник образец шаблон методички курсовая работа",
+      "topicId": "projects",
+      "scope": "АКТ, курсовая работа",
+      "page": 0,
+      "section": "Методическая литература, пункт 3",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": true,
+      "related": [
+        "projects-project",
+        "projects-thesis",
+        "projects-design",
+        "projects-report"
+      ],
+      "actionIds": [
+        "21c316c846b9",
+        "d93b22a69a11"
+      ]
+    },
+    {
+      "documentId": "project",
+      "type": "docx",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/metodicheskaya-literatura/KP_formaTL2025.docx",
+      "sourceUrl": "https://arcotel.ru/studentam/metodicheskaya-literatura",
+      "sourceTitle": "Титульный лист курсового проекта",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "49f15c097c75f38b3baa2d09f3a3e42ed36ebbef343d11c756f0dd06652453bc",
+      "id": "projects-project",
+      "title": "Где скачать титульный лист курсового проекта?",
+      "answer": "В разделе бланков выбери пункт 4 с заголовком «Курсовой проект». Проверь, что вид работы совпадает с заданием.",
+      "steps": [
+        "Сверить вид задания",
+        "Заполнить свою часть титульного листа курсового проекта"
+      ],
+      "keywords": "титульник образец шаблон методички курсовой проект",
+      "topicId": "projects",
+      "scope": "АКТ, курсовой проект",
+      "page": 0,
+      "section": "Методическая литература, пункт 4",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": true,
+      "related": [
+        "projects-paper",
+        "projects-thesis",
+        "projects-design",
+        "projects-report"
+      ],
+      "actionIds": [
+        "21c316c846b9",
+        "80d4324f02e9"
+      ]
+    },
+    {
+      "documentId": "thesis",
+      "type": "docx",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/metodicheskaya-literatura/Forma_TLDR_2025.docx",
+      "sourceUrl": "https://arcotel.ru/studentam/metodicheskaya-literatura",
+      "sourceTitle": "Титульный лист дипломной работы",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "7781a7c7998e1bb92f0d4151a3fffcf2172cbc8e25e600bca82f969c35b8f637",
+      "id": "projects-thesis",
+      "title": "Где скачать титульный лист дипломной работы?",
+      "answer": "В разделе бланков выбери пункт 1 с заголовком «Дипломная работа». Для допуска оставь поле заведующего отделением.",
+      "steps": [
+        "Сверить вид задания",
+        "Заполнить свою часть титульного листа дипломной работы"
+      ],
+      "keywords": "титульник образец шаблон методички дипломная работа",
+      "topicId": "projects",
+      "scope": "АКТ, дипломная работа",
+      "page": 0,
+      "section": "Методическая литература, пункт 1",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": true,
+      "related": [
+        "projects-paper",
+        "projects-project",
+        "projects-design",
+        "projects-report"
+      ],
+      "actionIds": [
+        "21c316c846b9",
+        "5876d1a9a1c6"
+      ]
+    },
+    {
+      "documentId": "design",
+      "type": "docx",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/metodicheskaya-literatura/Forma_TLDP_2025.docx",
+      "sourceUrl": "https://arcotel.ru/studentam/metodicheskaya-literatura",
+      "sourceTitle": "Титульный лист дипломного проекта",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "065281976615e32c971e2527766bbc2b4a6bc9fb86b7d00335b3a361da741935",
+      "id": "projects-design",
+      "title": "Где скачать титульный лист дипломного проекта?",
+      "answer": "В разделе бланков выбери пункт 2 с заголовком «Дипломный проект». Для допуска оставь поле заведующего отделением.",
+      "steps": [
+        "Сверить вид задания",
+        "Заполнить свою часть титульного листа дипломного проекта"
+      ],
+      "keywords": "титульник образец шаблон методички дипломный проект",
+      "topicId": "projects",
+      "scope": "АКТ, дипломный проект",
+      "page": 0,
+      "section": "Методическая литература, пункт 2",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": true,
+      "related": [
+        "projects-paper",
+        "projects-project",
+        "projects-thesis",
+        "projects-report"
+      ],
+      "actionIds": [
+        "21c316c846b9",
+        "d26522960bd8"
+      ]
+    },
+    {
+      "documentId": "report",
+      "type": "docx",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/metodicheskaya-literatura/TO_formaTL2025.docx",
+      "sourceUrl": "https://arcotel.ru/studentam/metodicheskaya-literatura",
+      "sourceTitle": "Титульный лист технического отчёта",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "0c835469c9cb47403b2ee8696cf383f9d65d3bd1b9fdc3a5acaace75643e47bb",
+      "id": "projects-report",
+      "title": "Где скачать титульный лист технического отчёта?",
+      "answer": "В разделе бланков выбери пункт 5 с заголовком «Технический отчёт». Укажи номер профессионального модуля и оставь согласование руководителю предприятия.",
+      "steps": [
+        "Сверить вид задания",
+        "Заполнить свою часть титульного листа технического отчёта"
+      ],
+      "keywords": "титульник образец шаблон методички технический отчёт",
+      "topicId": "projects",
+      "scope": "АКТ, технический отчёт",
+      "page": 0,
+      "section": "Методическая литература, пункт 5",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": true,
+      "related": [
+        "projects-paper",
+        "projects-project",
+        "projects-thesis",
+        "projects-design"
+      ],
+      "actionIds": [
+        "21c316c846b9",
+        "07cc4a5addac"
+      ]
+    },
+    {
+      "documentId": "taskpaper",
+      "type": "docx",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/metodicheskaya-literatura/Zad_KR25.docx",
+      "sourceUrl": "https://arcotel.ru/studentam/metodicheskaya-literatura",
+      "sourceTitle": "Задание для курсовой работы",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "3865aa9b36711e884430913c6b7db214caa17c733e1db08b683f0ae2a00d22d7",
+      "id": "projects-task",
+      "title": "Где взять задание для курсовой работы?",
+      "answer": "Используй отдельный бланк с полем для МДК. Утверждение заполняет заведующий отделением.",
+      "steps": [
+        "Сверить МДК и тему с руководителем"
+      ],
+      "keywords": "",
+      "topicId": "projects",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Методическая литература, пункт 8",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": true,
+      "related": [
+        "projects-paper",
+        "projects-project",
+        "projects-thesis",
+        "projects-design"
+      ],
+      "actionIds": [
+        "57b1c74bd8d9"
+      ]
+    },
+    {
+      "documentId": "taskproject",
+      "type": "docx",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/metodicheskaya-literatura/Zad_KP25.docx",
+      "sourceUrl": "https://arcotel.ru/studentam/metodicheskaya-literatura",
+      "sourceTitle": "Задание для курсового проектирования",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "d0670820d47c96d4552ee533ec1fe47ff6c04dbce93e1ebca065aab53f0084bd",
+      "id": "projects-plan",
+      "title": "Какой бланк нужен для курсового проектирования?",
+      "answer": "В пункте 9 размещён бланк задания на курсовое проектирование. Его выдают отдельно от титульного листа.",
+      "steps": [
+        "Уточнить у преподавателя тему и требования к проекту"
+      ],
+      "keywords": "",
+      "topicId": "projects",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Методическая литература, пункт 9",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": true,
+      "related": [
+        "projects-paper",
+        "projects-project",
+        "projects-thesis",
+        "projects-design"
+      ],
+      "actionIds": [
+        "0e207ac32f3d"
+      ]
+    },
+    {
+      "documentId": "taskthesis",
+      "type": "docx",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/metodicheskaya-literatura/Zad_DR25.docx",
+      "sourceUrl": "https://arcotel.ru/studentam/metodicheskaya-literatura",
+      "sourceTitle": "Задание для дипломной работы",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "f667cf1558c86093f52fece19715d76c911f2b81bf411b120f30b69dfde48bf5",
+      "id": "projects-thesis-task",
+      "title": "Где указать срок сдачи дипломной работы?",
+      "answer": "В бланке задания на дипломную работу вверху есть строка срока окончания. Дату согласуй с руководителем.",
+      "steps": [
+        "Проверить срок в задании на дипломную работу"
+      ],
+      "keywords": "",
+      "topicId": "projects",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Методическая литература, пункт 6",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": true,
+      "related": [
+        "projects-paper",
+        "projects-project",
+        "projects-thesis",
+        "projects-design"
+      ],
+      "actionIds": [
+        "0e4a02218957"
+      ]
+    },
+    {
+      "documentId": "taskdesign",
+      "type": "docx",
+      "url": "https://arcotel.ru/new_site/images/upload/studentam/metodicheskaya-literatura/Zad_DP25.docx",
+      "sourceUrl": "https://arcotel.ru/studentam/metodicheskaya-literatura",
+      "sourceTitle": "Задание для дипломного проектирования",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "4b166f26148d8b179164cc726e6bb76f893c1d2244cf781d643d183aa1b1da30",
+      "id": "projects-design-task",
+      "title": "Какой документ задаёт срок дипломного проекта?",
+      "answer": "В задании на дипломное проектирование есть поле срока окончания проекта. Выбери документ из пункта 7.",
+      "steps": [
+        "Согласовать задание на дипломный проект"
+      ],
+      "keywords": "",
+      "topicId": "projects",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Методическая литература, пункт 7",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": true,
+      "related": [
+        "projects-paper",
+        "projects-project",
+        "projects-thesis",
+        "projects-design"
+      ],
+      "actionIds": [
+        "fdbe93615a13"
+      ]
+    },
+    {
+      "documentId": "grant",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/10/P-StipObespech.pdf",
+      "sourceUrl": "https://arcotel.ru/sveden/grants",
+      "sourceTitle": "Положение о стипендиальном обеспечении и других формах материальной поддержки студентов",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "10.П.-2023, версия 02",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "f888b9691857262509264ae7b04b45b17d2436ab7f8b1f8e9bd51f81d52ce613",
+      "id": "support-academic",
+      "title": "Кому назначают академическую стипендию?",
+      "answer": "По результатам аттестации нужны оценки не ниже «хорошо» и отсутствие академической задолженности.",
+      "steps": [
+        "Сверить оценки по последней аттестации",
+        "Уточнить назначение стипендии"
+      ],
+      "keywords": "стипуха бюджет",
+      "topicId": "support",
+      "scope": "АКТ, очно, федеральный бюджет, СПО",
+      "page": 4,
+      "section": "Пункт 2.1",
+      "contact": "Специалист по социальной работе, доб. 133",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "support-first",
+        "support-social",
+        "support-both",
+        "support-aid"
+      ],
+      "actionIds": [
+        "f0c7b84876c0",
+        "f109b7d261e4"
+      ]
+    },
+    {
+      "documentId": "grant",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/10/P-StipObespech.pdf",
+      "sourceUrl": "https://arcotel.ru/sveden/grants",
+      "sourceTitle": "Положение о стипендиальном обеспечении и других формах материальной поддержки студентов",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "10.П.-2023, версия 02",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "f888b9691857262509264ae7b04b45b17d2436ab7f8b1f8e9bd51f81d52ce613",
+      "id": "support-first",
+      "title": "У первокурсников есть стипендия до сессии?",
+      "answer": "На первом курсе академическая стипендия назначается с начала учебного года по месяц первой промежуточной аттестации включительно.",
+      "steps": [
+        "Уточнить месяц первой аттестации"
+      ],
+      "keywords": "бюджет первый курс",
+      "topicId": "support",
+      "scope": "АКТ, очно, федеральный бюджет, СПО",
+      "page": 5,
+      "section": "Пункт 2.2",
+      "contact": "Специалист по социальной работе, доб. 133",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "support-academic",
+        "support-social",
+        "support-both",
+        "support-aid"
+      ],
+      "actionIds": [
+        "757c0dc695c6"
+      ]
+    },
+    {
+      "documentId": "grant",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/10/P-StipObespech.pdf",
+      "sourceUrl": "https://arcotel.ru/sveden/grants",
+      "sourceTitle": "Положение о стипендиальном обеспечении и других формах материальной поддержки студентов",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "10.П.-2023, версия 02",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "f888b9691857262509264ae7b04b45b17d2436ab7f8b1f8e9bd51f81d52ce613",
+      "id": "support-social",
+      "title": "Как получить социальную стипендию?",
+      "answer": "Проверь свою категорию в пункте 3.1. Если основание — государственная социальная помощь, стипендия назначается со дня подачи подтверждения в колледж на срок до истечения года со дня назначения помощи.",
+      "steps": [
+        "Сверить своё основание с перечнем",
+        "Уточнить вид подтверждения",
+        "Передать подтверждающий документ в колледж"
+      ],
+      "keywords": "стипендия соцпомощь льготы",
+      "topicId": "support",
+      "scope": "АКТ, очно, федеральный бюджет, СПО",
+      "page": 6,
+      "section": "Пункты 3.1 и 3.5, стр. 6–7",
+      "contact": "Специалист по социальной работе, доб. 133",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "support-academic",
+        "support-first",
+        "support-both",
+        "support-aid"
+      ],
+      "actionIds": [
+        "8f3863533c2b",
+        "2f5bbc58d75b",
+        "4187e220d8a1"
+      ]
+    },
+    {
+      "documentId": "grant",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/10/P-StipObespech.pdf",
+      "sourceUrl": "https://arcotel.ru/sveden/grants",
+      "sourceTitle": "Положение о стипендиальном обеспечении и других формах материальной поддержки студентов",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "10.П.-2023, версия 02",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "f888b9691857262509264ae7b04b45b17d2436ab7f8b1f8e9bd51f81d52ce613",
+      "id": "support-both",
+      "title": "Можно ли получать две стипендии?",
+      "answer": "Получатель социальной стипендии вправе получать и академическую на общих основаниях.",
+      "steps": [
+        "Проверить условия назначения академической стипендии"
+      ],
+      "keywords": "совмещение",
+      "topicId": "support",
+      "scope": "АКТ, очно, федеральный бюджет, СПО",
+      "page": 7,
+      "section": "Пункт 3.2",
+      "contact": "Специалист по социальной работе, доб. 133",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "support-academic",
+        "support-first",
+        "support-social",
+        "support-aid"
+      ],
+      "actionIds": [
+        "8650c95b704f"
+      ]
+    },
+    {
+      "documentId": "grant",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Polozheniya/10/P-StipObespech.pdf",
+      "sourceUrl": "https://arcotel.ru/sveden/grants",
+      "sourceTitle": "Положение о стипендиальном обеспечении и других формах материальной поддержки студентов",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "10.П.-2023, версия 02",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "f888b9691857262509264ae7b04b45b17d2436ab7f8b1f8e9bd51f81d52ce613",
+      "id": "support-aid",
+      "title": "Как попросить материальную помощь?",
+      "answer": "Нужны заявление и ходатайство классного руководителя или заведующего отделением. Успеваемость не влияет. Решение за директором. Обычно помощь оказывают не чаще раза в семестр.",
+      "steps": [
+        "Уточнить основания и документы",
+        "Запросить ходатайство",
+        "Подать заявление на материальную помощь"
+      ],
+      "keywords": "матпомощь поддержка выплаты",
+      "topicId": "support",
+      "scope": "АКТ, очно, федеральный бюджет, СПО",
+      "page": 8,
+      "section": "Пункты 4.1–4.5",
+      "contact": "Специалист по социальной работе, доб. 133",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "support-academic",
+        "support-first",
+        "support-social",
+        "support-both"
+      ],
+      "actionIds": [
+        "a64b9fe89d99",
+        "298257c002a2",
+        "6b6c7d88d1c1"
+      ]
+    },
+    {
+      "documentId": "dorm",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/obschezhitiya",
+      "sourceUrl": "https://arcotel.ru/studentam/obschezhitiya",
+      "sourceTitle": "Общежития",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "723a607a4a8c2e903616511fb8324deec0a890838828e7047f55eebbd0ef6a48",
+      "id": "dorm-docs",
+      "title": "Что взять для заселения в общежитие?",
+      "answer": "Подготовь паспорт с копиями страниц 2–5, копии полиса, СНИЛС и ИНН, фото 3×4. Нужны справка о флюорографии за последний год и справка об отсутствии контактов с инфекционными больными. Юношам — приписное при наличии.",
+      "steps": [
+        "Проверить документы и сделать копии",
+        "Подготовить фото и справки",
+        "Уточнить заселение в своём общежитии"
+      ],
+      "keywords": "общага общежитие вещи",
+      "topicId": "dorm",
+      "scope": "АКТ, 2026/2027",
+      "page": 0,
+      "section": "Документы, необходимые для заселения",
+      "contact": "Общежитие № 1",
+      "phone": "+78182686736",
+      "address": "Архангельск, ул. Воронина, 30, корп. 3",
+      "form": false,
+      "yearEnd": "2027-08-31",
+      "related": [
+        "dorm-consent",
+        "dorm-registration",
+        "dorm-fee",
+        "dorm-address"
+      ],
+      "actionIds": [
+        "5154787ace7d",
+        "3174af92ea9d",
+        "adbaec1f89b8"
+      ]
+    },
+    {
+      "documentId": "consent",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/upload/Zayavlenie_soglasie_ot_roditeley.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/obschezhitiya",
+      "sourceTitle": "Заявление о согласии на подписание договора найма",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "99e9610852fe30d8ff18423f3d57ee8cf2f8ba8f3d9f96b1407e95db97d88e40",
+      "id": "dorm-consent",
+      "title": "Могу заселиться до 18 лет без родителей?",
+      "answer": "Приходи с родителем, возьмите оба паспорта. Если родитель не сможет прийти, ему нужно заранее от руки заполнить заявление о согласии на заселение.",
+      "steps": [
+        "Согласовать заселение с родителем",
+        "При необходимости подготовить согласие"
+      ],
+      "keywords": "несовершеннолетний",
+      "topicId": "dorm",
+      "scope": "АКТ, 2026/2027",
+      "page": 1,
+      "section": "Согласие законного представителя",
+      "contact": "Общежитие № 1",
+      "phone": "+78182686736",
+      "address": "Архангельск, ул. Воронина, 30, корп. 3",
+      "form": true,
+      "yearEnd": "2027-08-31",
+      "related": [
+        "dorm-docs",
+        "dorm-registration",
+        "dorm-fee",
+        "dorm-address"
+      ],
+      "actionIds": [
+        "c5d0353736ff",
+        "1f19cb02a3a8"
+      ]
+    },
+    {
+      "documentId": "registration",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/obschezhitiya/registraciya-po-mestu-prebivaniya",
+      "sourceUrl": "https://arcotel.ru/studentam/obschezhitiya",
+      "sourceTitle": "Регистрация по месту пребывания",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "f2c6aaad5035b2f1b92ac11c299922241ca4cfd66625ba8c17ee9c07abb9b47e",
+      "id": "dorm-registration",
+      "title": "Как оформить регистрацию в общежитии?",
+      "answer": "Регистрация по месту пребывания оформляется по заявлению. Подготовь паспорт РФ и копию договора найма. Юношам также нужны удостоверение призывника или военный билет. Постоянная регистрация сохраняется.",
+      "steps": [
+        "Скопировать договор найма",
+        "Уточнить подачу заявления на регистрацию"
+      ],
+      "keywords": "прописка",
+      "topicId": "dorm",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Регистрация в общежитиях колледжа",
+      "contact": "Общежитие № 1",
+      "phone": "+78182686736",
+      "address": "Архангельск, ул. Воронина, 30, корп. 3",
+      "form": false,
+      "related": [
+        "dorm-docs",
+        "dorm-consent",
+        "dorm-fee",
+        "dorm-address"
+      ],
+      "actionIds": [
+        "41600e93272d",
+        "e916a5371dcd"
+      ]
+    },
+    {
+      "documentId": "fee",
+      "type": "pdf",
+      "url": "https://arcotel.ru/new_site/images/blocks/1787039218.pdf",
+      "sourceUrl": "https://arcotel.ru/studentam/obschezhitiya/plata-za-obschezhitie",
+      "sourceTitle": "Об установлении размера платы за наем в общежитиях СПбГУТ и его филиалах",
+      "publisher": "СПбГУТ",
+      "revision": "Приказ от 07.08.2026 № 541",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "a7742acd9d8acd45252f3f038d80772df52b64ea9e0c135bf0559c82ad585e20",
+      "id": "dorm-fee",
+      "title": "Где проверить плату за общежитие?",
+      "answer": "В приказе найди строки АКТ и свой адрес. Отдельно проверь наём и коммунальные услуги за нужный период. Уточни итоговую сумму перед оплатой.",
+      "steps": [
+        "Сверить адрес и период действия тарифа",
+        "Уточнить начисление в общежитии"
+      ],
+      "keywords": "цена стоимость оплата",
+      "topicId": "dorm",
+      "scope": "АКТ, 2026/2027",
+      "page": 6,
+      "section": "Таблицы АКТ на стр. 6–8",
+      "contact": "Общежитие № 1",
+      "phone": "+78182686736",
+      "address": "Архангельск, ул. Воронина, 30, корп. 3",
+      "form": false,
+      "yearEnd": "2027-08-31",
+      "related": [
+        "dorm-docs",
+        "dorm-consent",
+        "dorm-registration",
+        "dorm-address"
+      ],
+      "actionIds": [
+        "33ab653fd72c",
+        "f5bed88d3fa4"
+      ]
+    },
+    {
+      "documentId": "dorm",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/obschezhitiya",
+      "sourceUrl": "https://arcotel.ru/studentam/obschezhitiya",
+      "sourceTitle": "Общежития",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "723a607a4a8c2e903616511fb8324deec0a890838828e7047f55eebbd0ef6a48",
+      "id": "dorm-address",
+      "title": "Где находятся общежития?",
+      "answer": "Общежитие № 1 — Воронина, 30, корпус 3. Общежитие № 2 — Папанина, 26. Оба находятся в Архангельске.",
+      "steps": [
+        "Уточнить номер своего общежития"
+      ],
+      "keywords": "адрес корпус",
+      "topicId": "dorm",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Контакты общежитий",
+      "contact": "Общежитие № 2",
+      "phone": "+78182686729",
+      "address": "Архангельск, ул. Папанина, 26",
+      "form": false,
+      "related": [
+        "dorm-docs",
+        "dorm-consent",
+        "dorm-registration",
+        "dorm-fee"
+      ],
+      "actionIds": [
+        "418932f25b9c"
+      ]
+    },
+    {
+      "documentId": "phones",
+      "type": "html",
+      "url": "https://arcotel.ru/telefonniy-spravochnik",
+      "sourceUrl": "https://arcotel.ru/telefonniy-spravochnik",
+      "sourceTitle": "Телефонный справочник",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "4fd183304e355d9ee5a12e3f7531fe8dbc8d60e4e2e8c013055c1a2ac14ec7d2",
+      "id": "forms-study",
+      "title": "Где уточнить выдачу справки об обучении?",
+      "answer": "Обратись к секретарю учебной части. Порядок заказа и срок подготовки справки в телефонном справочнике не указаны.",
+      "steps": [
+        "Узнать, какие сведения нужны получателю справки",
+        "Согласовать получение с секретарём"
+      ],
+      "keywords": "документ справка",
+      "topicId": "forms",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Секретарь учебной части",
+      "contact": "Секретарь учебной части",
+      "phone": "+78182617440",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "forms-hours",
+        "forms-office",
+        "forms-social"
+      ],
+      "actionIds": [
+        "2871ebbae50a",
+        "a880890a40d2"
+      ]
+    },
+    {
+      "documentId": "about",
+      "type": "html",
+      "url": "https://arcotel.ru/sveden/common",
+      "sourceUrl": "https://arcotel.ru/sveden/common",
+      "sourceTitle": "Основные сведения",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "fef463d0fd4692c5046bbb48306a95b008cf5094bf84f4019115c3818cc289aa",
+      "id": "forms-hours",
+      "title": "Когда открыт колледж?",
+      "answer": "Общий режим работы — с понедельника по субботу с 08:00 до 20:45. У подразделений могут быть свои часы приёма.",
+      "steps": [
+        "Уточнить часы приёма перед поездкой"
+      ],
+      "keywords": "время часы работы контакты телефон",
+      "topicId": "forms",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Режим и график работы",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "forms-study",
+        "forms-office",
+        "forms-social"
+      ],
+      "actionIds": [
+        "fd3873a286da"
+      ]
+    },
+    {
+      "documentId": "offices",
+      "type": "html",
+      "url": "https://arcotel.ru/sveden/struct",
+      "sourceUrl": "https://arcotel.ru/sveden/struct",
+      "sourceTitle": "Структура и органы управления образовательной организацией",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "d7a517242f02279093c9e0dd470fa9ab7d9adb0fbc27c680e8759b99829e4277",
+      "id": "forms-office",
+      "title": "Как найти учебную часть?",
+      "answer": "У заведующего учебной частью кабинет 209 на Папанина, 24. Время приёма уточни у секретаря.",
+      "steps": [
+        "Уточнить часы приёма учебной части"
+      ],
+      "keywords": "кабинет учебная часть подразделения",
+      "topicId": "forms",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Структура, учебная часть",
+      "contact": "Секретарь учебной части",
+      "phone": "+78182617440",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "forms-study",
+        "forms-hours",
+        "forms-social"
+      ],
+      "actionIds": [
+        "79555461ab12"
+      ]
+    },
+    {
+      "documentId": "phones",
+      "type": "html",
+      "url": "https://arcotel.ru/telefonniy-spravochnik",
+      "sourceUrl": "https://arcotel.ru/telefonniy-spravochnik",
+      "sourceTitle": "Телефонный справочник",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "4fd183304e355d9ee5a12e3f7531fe8dbc8d60e4e2e8c013055c1a2ac14ec7d2",
+      "id": "forms-social",
+      "title": "Как связаться со специалистом по социальной работе?",
+      "answer": "Позвони по общему номеру и попроси соединить со специалистом по социальной работе по внутреннему номеру 133.",
+      "steps": [
+        "Подготовить вопрос о социальной поддержке"
+      ],
+      "keywords": "телефон выплаты контакт",
+      "topicId": "forms",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Отдел по воспитательной и социальной работе",
+      "contact": "Специалист по социальной работе, доб. 133",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "forms-study",
+        "forms-hours",
+        "forms-office"
+      ],
+      "actionIds": [
+        "08f26c1de573"
+      ]
+    },
+    {
+      "documentId": "objects",
+      "type": "html",
+      "url": "https://arcotel.ru/sveden/objects",
+      "sourceUrl": "https://arcotel.ru/sveden/objects",
+      "sourceTitle": "Материально-техническое обеспечение и оснащенность образовательного процесса",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "ecb5434fa51c0e119cad8c59433e56fcc97b092d30d62b04ce0ed5bd7a3999c7",
+      "id": "campus-buildings",
+      "title": "По какому адресу идут занятия?",
+      "answer": "В таблице учебных объектов и учебный, и учебно-лабораторный корпуса указаны по одному адресу — Архангельск, Папанина, 24.",
+      "steps": [
+        "Проверить корпус и номер аудитории"
+      ],
+      "keywords": "корпуса карта адрес проход",
+      "topicId": "campus",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Объекты для практических занятий",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "campus-access",
+        "campus-library",
+        "campus-canteen",
+        "campus-health"
+      ],
+      "actionIds": [
+        "48afa6299e8b"
+      ]
+    },
+    {
+      "documentId": "objects",
+      "type": "html",
+      "url": "https://arcotel.ru/sveden/objects",
+      "sourceUrl": "https://arcotel.ru/sveden/objects",
+      "sourceTitle": "Материально-техническое обеспечение и оснащенность образовательного процесса",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "ecb5434fa51c0e119cad8c59433e56fcc97b092d30d62b04ce0ed5bd7a3999c7",
+      "id": "campus-access",
+      "title": "Где искать доступный вход?",
+      "answer": "Для учебно-лабораторного корпуса указаны пандус, кнопка вызова и кресло-коляска. Непрерывный доступный маршрут до конкретной аудитории в таблице не подтверждён.",
+      "steps": [
+        "Сообщить колледжу номер аудитории",
+        "Уточнить вход и договориться о помощи"
+      ],
+      "keywords": "вход доступность инвалидность пандус ОВЗ",
+      "topicId": "campus",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Доступная среда, учебно-лабораторный корпус",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "campus-buildings",
+        "campus-library",
+        "campus-canteen",
+        "campus-health"
+      ],
+      "actionIds": [
+        "ac129afc72e4",
+        "755e3aad4a39"
+      ]
+    },
+    {
+      "documentId": "objects",
+      "type": "html",
+      "url": "https://arcotel.ru/sveden/objects",
+      "sourceUrl": "https://arcotel.ru/sveden/objects",
+      "sourceTitle": "Материально-техническое обеспечение и оснащенность образовательного процесса",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "ecb5434fa51c0e119cad8c59433e56fcc97b092d30d62b04ce0ed5bd7a3999c7",
+      "id": "campus-library",
+      "title": "Где взять книгу домой?",
+      "answer": "В библиотеке на первом этаже учебного корпуса есть абонемент. Там же находятся читальный зал и зал электронных ресурсов.",
+      "steps": [
+        "Проверить часы работы библиотеки"
+      ],
+      "keywords": "книги учебники",
+      "topicId": "campus",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Библиотека",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "campus-buildings",
+        "campus-access",
+        "campus-canteen",
+        "campus-health"
+      ],
+      "actionIds": [
+        "4c8e35806912"
+      ]
+    },
+    {
+      "documentId": "objects",
+      "type": "html",
+      "url": "https://arcotel.ru/sveden/objects",
+      "sourceUrl": "https://arcotel.ru/sveden/objects",
+      "sourceTitle": "Материально-техническое обеспечение и оснащенность образовательного процесса",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "ecb5434fa51c0e119cad8c59433e56fcc97b092d30d62b04ce0ed5bd7a3999c7",
+      "id": "campus-canteen",
+      "title": "Где перекусить на перемене?",
+      "answer": "В учебном корпусе на первом этаже есть буфет на 42 места.",
+      "steps": [
+        "Уточнить часы работы буфета"
+      ],
+      "keywords": "столовая еда обед",
+      "topicId": "campus",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Объекты питания",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "campus-buildings",
+        "campus-access",
+        "campus-library",
+        "campus-health"
+      ],
+      "actionIds": [
+        "1955f2137e6e"
+      ]
+    },
+    {
+      "documentId": "objects",
+      "type": "html",
+      "url": "https://arcotel.ru/sveden/objects",
+      "sourceUrl": "https://arcotel.ru/sveden/objects",
+      "sourceTitle": "Материально-техническое обеспечение и оснащенность образовательного процесса",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "ecb5434fa51c0e119cad8c59433e56fcc97b092d30d62b04ce0ed5bd7a3999c7",
+      "id": "campus-health",
+      "title": "Где находится медпункт?",
+      "answer": "В учебном корпусе на третьем этаже. Для медпункта не указан доступ по пандусу. Если нужна помощь с подъёмом, свяжись с сотрудниками колледжа.",
+      "steps": [
+        "Уточнить доступ к медпункту"
+      ],
+      "keywords": "врач медицина",
+      "topicId": "campus",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Объекты охраны здоровья",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "campus-buildings",
+        "campus-access",
+        "campus-library",
+        "campus-canteen"
+      ],
+      "actionIds": [
+        "95649725eed3"
+      ]
+    },
+    {
+      "documentId": "vacancies",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/trudoustroystvo/vakansii",
+      "sourceUrl": "https://arcotel.ru/studentam/trudoustroystvo",
+      "sourceTitle": "Вакансии",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "92049c6c7d4416174f2473fb3ae25d692765189047ca98b02973a2d76e4a8ce0",
+      "id": "work-vacancies",
+      "title": "Где искать вакансии после выпуска?",
+      "answer": "АКТ публикует объявления и направляет на портал «Работа России». Там есть помощь с резюме и выбором профессии. Уточни, открыт ли набор сейчас.",
+      "steps": [
+        "Выбрать интересующие направления",
+        "Сверить актуальность вакансии"
+      ],
+      "keywords": "работа карьера резюме",
+      "topicId": "work",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Вакансии и услуги службы занятости",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "work-employers",
+        "work-contact",
+        "work-combine"
+      ],
+      "actionIds": [
+        "2fe10d505ebd",
+        "db83ddd71a4d"
+      ]
+    },
+    {
+      "documentId": "employers",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/trudoustroystvo/rabotodateli",
+      "sourceUrl": "https://arcotel.ru/studentam/trudoustroystvo",
+      "sourceTitle": "Работодатели",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "68db81effe31c31f563f7b080923e51f813bc9073d4c84401d54f66397f8df10",
+      "id": "work-employers",
+      "title": "Какие предприятия сотрудничают с АКТ?",
+      "answer": "В разделе партнёров собраны работодатели с описанием направлений работы. Присутствие в списке не гарантирует открытой вакансии.",
+      "steps": [
+        "Найти партнёра по профилю обучения",
+        "Уточнить наличие стажировок"
+      ],
+      "keywords": "компании работодатели работа",
+      "topicId": "work",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Наши партнёры",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "work-vacancies",
+        "work-contact",
+        "work-combine"
+      ],
+      "actionIds": [
+        "84bfa3567ed4",
+        "93b8e10fac93"
+      ]
+    },
+    {
+      "documentId": "placement",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/trudoustroystvo",
+      "sourceUrl": "https://arcotel.ru/studentam/trudoustroystvo",
+      "sourceTitle": "Трудоустройство",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "fd299e2c88508ffc92e122758b54ea96fd80d5decba045d0bb8447b9ddf9478a",
+      "id": "work-contact",
+      "title": "К кому обратиться по трудоустройству?",
+      "answer": "На странице трудоустройства указан контакт заведующего производственной практикой. Кабинет 214, Папанина, 24.",
+      "steps": [
+        "Подготовить вопрос о трудоустройстве",
+        "Уточнить время встречи"
+      ],
+      "keywords": "вакансии работа стажировка",
+      "topicId": "work",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Контактная информация",
+      "contact": "Заведующий производственной практикой, каб. 214",
+      "phone": "+78182617476",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "work-vacancies",
+        "work-employers",
+        "work-combine"
+      ],
+      "actionIds": [
+        "f6eedbcb9ffa",
+        "1c7c20db2af7"
+      ]
+    },
+    {
+      "documentId": "combine",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/trudoustroystvo/sovmeschenie-raboti-i-uchebi",
+      "sourceUrl": "https://arcotel.ru/studentam/trudoustroystvo",
+      "sourceTitle": "Совмещение работы и учебы",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "bc52d93ba3aabee48b2c322ab337435aba9677035c401e7ae8339bf15460abcd",
+      "id": "work-combine",
+      "title": "Как совмещать учёбу и работу?",
+      "answer": "АКТ советует определить приоритеты и рассмотреть работу с гибким графиком, удалённо или по выходным. Это рекомендация колледжа.",
+      "steps": [
+        "Сверить график с расписанием",
+        "Обсудить доступные смены с работодателем"
+      ],
+      "keywords": "смены подработка",
+      "topicId": "work",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Советы по совмещению учёбы и работы",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "work-vacancies",
+        "work-employers",
+        "work-contact"
+      ],
+      "actionIds": [
+        "ada51cc787dd",
+        "fb65e80141c3"
+      ]
+    },
+    {
+      "documentId": "pass",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/el-propysk",
+      "sourceUrl": "https://arcotel.ru/studentam/el-propysk",
+      "sourceTitle": "Электронный пропуск",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "0df52db2219b9957271a92369e859b493c73a97d62e0af10a64444f20eb0162d",
+      "id": "digital-pass",
+      "title": "Что делать, если потерял пропуск?",
+      "answer": "Сразу сообщи в учебную часть или классному руководителю. Восстановление — за свой счёт в кабинете 225.",
+      "steps": [
+        "Сообщить об утрате пропуска",
+        "Уточнить порядок восстановления в кабинете 225"
+      ],
+      "keywords": "карта скуд утеря",
+      "topicId": "digital",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Потеря пропуска",
+      "contact": "Секретарь учебной части",
+      "phone": "+78182617440",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "digital-mobile",
+        "digital-access",
+        "digital-cabinet",
+        "digital-library"
+      ],
+      "actionIds": [
+        "3d10a57c6566",
+        "e9d7fb03c123"
+      ]
+    },
+    {
+      "documentId": "pass",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/el-propysk",
+      "sourceUrl": "https://arcotel.ru/studentam/el-propysk",
+      "sourceTitle": "Электронный пропуск",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "0df52db2219b9957271a92369e859b493c73a97d62e0af10a64444f20eb0162d",
+      "id": "digital-mobile",
+      "title": "Как добавить пропуск в телефон?",
+      "answer": "Сначала получи физическую карту. Для мобильного пропуска обратись в кабинет 0203а.",
+      "steps": [
+        "Получить карту",
+        "Обратиться в кабинет 0203а"
+      ],
+      "keywords": "смартфон электронный",
+      "topicId": "digital",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Мобильный пропуск",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "digital-pass",
+        "digital-access",
+        "digital-cabinet",
+        "digital-library"
+      ],
+      "actionIds": [
+        "78e58564de7e",
+        "096ad8c58847"
+      ]
+    },
+    {
+      "documentId": "pass",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam/el-propysk",
+      "sourceUrl": "https://arcotel.ru/studentam/el-propysk",
+      "sourceTitle": "Электронный пропуск",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "0df52db2219b9957271a92369e859b493c73a97d62e0af10a64444f20eb0162d",
+      "id": "digital-access",
+      "title": "Как отмечать вход и выход?",
+      "answer": "На главном турникете прикладывай свой пропуск и при входе, и при выходе. Отмечать проход за другого человека нельзя.",
+      "steps": [
+        "Проверить, что пропуск с собой"
+      ],
+      "keywords": "турникет вход",
+      "topicId": "digital",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Правила использования пропуска",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "digital-pass",
+        "digital-mobile",
+        "digital-cabinet",
+        "digital-library"
+      ],
+      "actionIds": [
+        "4000ef1d1e4c"
+      ]
+    },
+    {
+      "documentId": "student",
+      "type": "html",
+      "url": "https://arcotel.ru/studentam",
+      "sourceUrl": "https://arcotel.ru/studentam",
+      "sourceTitle": "Студенту",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "12a946d973fdfbd1b9af24cc4a44a7925a76ac4ea056c0b04420bf3af283f34a",
+      "id": "digital-cabinet",
+      "title": "Как попасть в личный кабинет студента?",
+      "answer": "В разделе для студентов выбери личный кабинет. Перед входом проверь адрес lk.sut.ru. Данные для входа вводи только на официальном сайте.",
+      "steps": [
+        "Открыть личный кабинет из раздела студента"
+      ],
+      "keywords": "ЛК авторизация",
+      "topicId": "digital",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Личный кабинет студента",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "digital-pass",
+        "digital-mobile",
+        "digital-access",
+        "digital-library"
+      ],
+      "actionIds": [
+        "d579af64f36b"
+      ]
+    },
+    {
+      "documentId": "eios",
+      "type": "html",
+      "url": "https://arcotel.ru/o-kolledzhe/elektronnaya-informacionnaya-obrazovatelnaya-sreda",
+      "sourceUrl": "https://arcotel.ru/o-kolledzhe/elektronnaya-informacionnaya-obrazovatelnaya-sreda",
+      "sourceTitle": "Электронная информационная образовательная среда",
+      "publisher": "АКТ (ф) СПбГУТ",
+      "revision": "Редакция на сайте, дата не указана",
+      "checked": "2026-12-17",
+      "expires": "2027-01-16",
+      "version": "2026.12.17",
+      "checksum": "a3739752f85418d41d1b2e7e7f7671543f30c4891a5bc1f708c64592ae1e152c",
+      "id": "digital-library",
+      "title": "Где искать электронные учебники?",
+      "answer": "Открой раздел электронной образовательной среды. В списке библиотек есть «Лань», «Юрайт» и IBooks.",
+      "steps": [
+        "Выбрать электронную библиотеку",
+        "Проверить доступ к нужному изданию"
+      ],
+      "keywords": "ЭИОС учебники литература",
+      "topicId": "digital",
+      "scope": "Студенты АКТ, СПО",
+      "page": 0,
+      "section": "Электронные библиотеки",
+      "contact": "Общий отдел",
+      "phone": "+78182686901",
+      "address": "Архангельск, ул. Папанина, 24",
+      "form": false,
+      "related": [
+        "digital-pass",
+        "digital-mobile",
+        "digital-access",
+        "digital-cabinet"
+      ],
+      "actionIds": [
+        "259fe58f67ed",
+        "94e03c0a7f8b"
+      ]
+    },
+    {
+      "id": "help-01",
+      "topicId": "app",
+      "title": "Как проверить замены в AKTime?",
+      "answer": "Открой изменения и сверь старое занятие с новым. Для сравнения нужны два успешных обновления расписания одной группы за одну неделю.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-changes",
+      "keywords": "changes",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как проверить замены в AKTime?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-03",
+        "help-04",
+        "help-05",
+        "help-06"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-03",
+      "topicId": "app",
+      "title": "Как догнать группу?",
+      "answer": "Укажи пропущенные дни. Выбери занятия, по которым нужны материалы или задания, и отмечай сделанное.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-catchup",
+      "keywords": "catchup",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как догнать группу?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-04",
+        "help-05",
+        "help-06"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-04",
+      "topicId": "app",
+      "title": "Как спланировать неделю?",
+      "answer": "Проверь доступные промежутки между занятиями и выбери время для своих дел. Перенеси блок, если планы изменились.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-planner",
+      "keywords": "planner",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как спланировать неделю?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-05",
+        "help-06"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-05",
+      "topicId": "app",
+      "title": "Как вести список долгов?",
+      "answer": "Добавь предмет и то, что осталось сдать. Запиши договорённость с преподавателем и отметь результат пересдачи. Личные отметки не меняют ведомость.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-debts",
+      "keywords": "debts",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как вести список долгов?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-06"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-06",
+      "topicId": "app",
+      "title": "Как подготовиться к сессии?",
+      "answer": "Добавь дату экзамена и темы. Разбей подготовку на небольшие шаги. Время и аудиторию проверь по официальному расписанию.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-exams",
+      "keywords": "exams",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как подготовиться к сессии?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-07",
+      "topicId": "app",
+      "title": "Как подготовить отчёт о практике?",
+      "answer": "Укажи вид и период практики. После каждого дня записывай выполненную работу. Перед сдачей сверь комплект документов с требованиями преподавателя.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-practice",
+      "keywords": "practice",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как подготовить отчёт о практике?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-08",
+      "topicId": "app",
+      "title": "Как собрать материалы по предмету?",
+      "answer": "Выбери предмет, добавь файл или ссылку и дай понятное название. Для работы без интернета сохрани локальную копию файла.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-materials",
+      "keywords": "materials",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как собрать материалы по предмету?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-09",
+      "topicId": "app",
+      "title": "Как проверить дорогу до пары?",
+      "answer": "Проверь корпус и аудиторию в расписании. Задай время в пути с запасом. Фактический маршрут и доступность входа уточняй заранее.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-commute",
+      "keywords": "commute",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как проверить дорогу до пары?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-10",
+      "topicId": "app",
+      "title": "Как сопоставить смены и пары?",
+      "answer": "Введи начало и конец смены. Проверь пересечения с занятиями и оставь время на дорогу. Перенос согласуй с работодателем.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-shifts",
+      "keywords": "shifts",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как сопоставить смены и пары?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-11",
+      "topicId": "app",
+      "title": "Как следить за этапами проекта?",
+      "answer": "Выбери вид работы, укажи тему и срок. Отмечай готовые части, сохраняй замечания руководителя и сверяй шаблоны перед сдачей.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-thesis",
+      "keywords": "thesis",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как следить за этапами проекта?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-12",
+      "topicId": "app",
+      "title": "Как повторять по карточкам?",
+      "answer": "Запиши вопрос и ответ. Сначала попробуй вспомнить сам, затем открой ответ и оцени результат. Возвращайся к сложным карточкам.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-review",
+      "keywords": "review",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как повторять по карточкам?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-13",
+      "topicId": "app",
+      "title": "Как собрать документы для поддержки?",
+      "answer": "Выбери вид поддержки. Проверь применимость условий и отметь подготовленные документы. Окончательное решение принимает колледж.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-support",
+      "keywords": "support",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как собрать документы для поддержки?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-14",
+      "topicId": "app",
+      "title": "Как найти нужный отдел?",
+      "answer": "Введи тему обращения или название подразделения. Проверь кабинет и телефон, уточни время приёма перед поездкой.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-contacts",
+      "keywords": "contacts",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как найти нужный отдел?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-15",
+      "topicId": "app",
+      "title": "Как рассчитать деньги до выплаты?",
+      "answer": "Введи доступную сумму, ожидаемую дату и обязательные расходы. Сверяй дневной остаток с фактическими тратами. Расчёт не подтверждает дату выплаты.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-budget",
+      "keywords": "budget",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как рассчитать деньги до выплаты?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-16",
+      "topicId": "app",
+      "title": "Как сделать материал удобнее для чтения?",
+      "answer": "Открой файл или текст. Настрой размер текста и расстояние между строками. Важные номера и даты после распознавания сверяй с оригиналом.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-reader",
+      "keywords": "reader",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как сделать материал удобнее для чтения?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-20",
+      "topicId": "app",
+      "title": "Как собрать резюме?",
+      "answer": "Сохрани вакансию и сопоставь требования со своими навыками. Отметь только разрешённые примеры и проверь резюме перед экспортом в PDF.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-career",
+      "keywords": "career",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как собрать резюме?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    }
+  ],
+  "rooms": [
+    {
+      "number": "104",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "1 этаж",
+      "purpose": "Кабинет социально-экономичевсих дисциплин"
+    },
+    {
+      "number": "105",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "1 этаж",
+      "purpose": "Кабинет социально-экономичевсих дисциплин"
+    },
+    {
+      "number": "0108",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "1 этаж",
+      "purpose": "Мастерская информационные кабельные системы"
+    },
+    {
+      "number": "0109",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "1 этаж",
+      "purpose": "Мастерская программные решения для бизнеса"
+    },
+    {
+      "number": "0110",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "1 этаж",
+      "purpose": "Лаборатория мультисервисных сетей"
+    },
+    {
+      "number": "0111",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "1 этаж",
+      "purpose": "Мастерская веб дизайн и разработка"
+    },
+    {
+      "number": "0114",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "1 этаж",
+      "purpose": "Мастерская сетевое и системное администрирование"
+    },
+    {
+      "number": "0115",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "1 этаж",
+      "purpose": "Лаборатория защиты информации от утечки по техническим каналам"
+    },
+    {
+      "number": "0200",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "2 этаж",
+      "purpose": "Лаборатория электрорадиоизмерений Лаборатория теории электросвязи"
+    },
+    {
+      "number": "0201",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "2 этаж",
+      "purpose": "Лаборатория многоканальных телекоммуникационных систем"
+    },
+    {
+      "number": "0202",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "2 этаж",
+      "purpose": "Лаборатория средств и систем радиосвязи"
+    },
+    {
+      "number": "0203",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "2 этаж",
+      "purpose": "Лаборатория вычислительной техники, архитектуры персонального компьютера и периферийных устройств"
+    },
+    {
+      "number": "0204",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "2 этаж",
+      "purpose": "Лаборатория вычислительной техники"
+    },
+    {
+      "number": "0205",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "2 этаж",
+      "purpose": "Лаборатория сетей абонентского доступа"
+    },
+    {
+      "number": "0207",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "2 этаж",
+      "purpose": "Лаборатория основ телекоммуникаций"
+    },
+    {
+      "number": "0209",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "2 этаж",
+      "purpose": "Лаборатория компьютерных сетей и телекоммуникаций · Лаборатория программного обеспечения.компьютерных сетей, программирования и баз данных"
+    },
+    {
+      "number": "0209а",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "2 этаж",
+      "purpose": "Лаборатория информационно коммуникационных систем и сетей"
+    },
+    {
+      "number": "219",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "2 этаж",
+      "purpose": "Кабинет математических дисциплин"
+    },
+    {
+      "number": "221",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "2 этаж",
+      "purpose": "Кабинет математических дисциплин"
+    },
+    {
+      "number": "222",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "2 этаж",
+      "purpose": "Лаборатория информационных технологий"
+    },
+    {
+      "number": "228",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "2 этаж",
+      "purpose": "Кабинет математических дисциплин"
+    },
+    {
+      "number": "0300",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория информационной безопасности телекоммуникационных систем"
+    },
+    {
+      "number": "300",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория физики"
+    },
+    {
+      "number": "0301",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория телевизионного вещания"
+    },
+    {
+      "number": "301",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория микропроцессоров и микропроцессорных систем"
+    },
+    {
+      "number": "0302",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория электрических основ источников питания"
+    },
+    {
+      "number": "0303",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория звукового вещания"
+    },
+    {
+      "number": "304",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория программирования"
+    },
+    {
+      "number": "0305",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория дистанционных обучающих технологий Кабинет математических дисциплин"
+    },
+    {
+      "number": "305",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "3 этаж",
+      "purpose": "Кабинет основ безопасности и защиты Родины"
+    },
+    {
+      "number": "0306",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория систем видеонаблюдения и систем безопасности"
+    },
+    {
+      "number": "306",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория переферийных устройств"
+    },
+    {
+      "number": "0307",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория информационных ресурсов · Кабинет информационных ресурсов"
+    },
+    {
+      "number": "0308",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория направляющих сетей радио и оптической связи"
+    },
+    {
+      "number": "308",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория вычислительной техники"
+    },
+    {
+      "number": "0309",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Лабораторный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория обработки информации отраслевой направленности"
+    },
+    {
+      "number": "309",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "3 этаж",
+      "purpose": "Кабинет социально-экономических дисциплин"
+    },
+    {
+      "number": "311",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "3 этаж",
+      "purpose": "Кабинет иностранного языка"
+    },
+    {
+      "number": "312",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория управления проектной деятельностью"
+    },
+    {
+      "number": "315",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "3 этаж",
+      "purpose": "Лаборатория теории электрических цепей"
+    },
+    {
+      "number": "317",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "3 этаж",
+      "purpose": "Кабинет экономики и менеджмента"
+    },
+    {
+      "number": "401",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "4 этаж",
+      "purpose": "Лаборатория информационно коммуникационных систем"
+    },
+    {
+      "number": "402",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "4 этаж",
+      "purpose": "Лаборатория химии"
+    },
+    {
+      "number": "403",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "4 этаж",
+      "purpose": "Кабинет иностранного языка в профессиональной деятельности"
+    },
+    {
+      "number": "404а",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "4 этаж",
+      "purpose": "Кабинет иностранного языка"
+    },
+    {
+      "number": "408",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "4 этаж",
+      "purpose": "Лаборатория операционных систем и сред"
+    },
+    {
+      "number": "411а",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "4 этаж",
+      "purpose": "Кабинет иностранного языка"
+    },
+    {
+      "number": "413",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "4 этаж",
+      "purpose": "Кабинет метрологии, стандартизации и сертификации"
+    },
+    {
+      "number": "416",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "4 этаж",
+      "purpose": "Лаборатория микропроцессоров и микропроцессорных систем"
+    },
+    {
+      "number": "417",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "4 этаж",
+      "purpose": "Кабинет Социально-гуманитарных дисциплин"
+    },
+    {
+      "number": "418",
+      "address": "Архангельск, ул. Папанина, 24",
+      "building": "Учебный корпус",
+      "floor": "4 этаж",
+      "purpose": "Лаборатория сборки, монтажа и эксплуатации средств вычислительной техники"
+    }
+  ]
+}
