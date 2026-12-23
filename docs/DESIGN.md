@@ -3,7 +3,7 @@
 [Документация](README.md) · [Общие компоненты](../core/designsystem) · [Проверка снимков](DEVELOPMENT.md#проверки)
 
 <p align="center">
-  <img src="screenshots/schedule.png" width="30%" alt="Светлая тема, две подгруппы в одной карточке">
+  <img src="screenshots/guide.png" width="30%" alt="Тёмная тема, быстрые вопросы справочника">
   <img src="screenshots/day.png" width="30%" alt="Тёмная тема, время и аудитория в строке занятия">
   <img src="screenshots/month.png" width="30%" alt="Месяц с числом пар и отметками по дням">
 </p>

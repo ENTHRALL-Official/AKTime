@@ -17,7 +17,7 @@
 
 ## Скриншоты
 
-На экранах показаны демонстрационные данные. Нажмите на изображение, чтобы открыть его в полном размере.
+Все экраны показаны в тёмной теме с демонстрационными данными. Нажмите на изображение, чтобы открыть его в полном размере.
 
 <table>
   <tr>
@@ -31,35 +31,35 @@
     </td>
     <td width="33%" align="center" valign="top">
       <strong>Справочник АКТ</strong><br>
-      <a href="feature/guide/src/screenshotTestDefaultDebug/reference/ru/aktime/feature/guide/GuidePreviewKt/GuideHome_1d00421d_0.png"><img src="feature/guide/src/screenshotTestDefaultDebug/reference/ru/aktime/feature/guide/GuidePreviewKt/GuideHome_1d00421d_0.png" alt="Поиск, темы, избранное и ответы о колледже" width="230"></a>
+      <a href="docs/screenshots/guide.png"><img src="docs/screenshots/guide.png" alt="Поиск, темы, избранное и ответы о колледже" width="230"></a>
     </td>
   </tr>
   <tr>
     <td width="33%" align="center" valign="top">
       <strong>План недели</strong><br>
-      <a href="app/src/test/resources/reference/planner.png"><img src="app/src/test/resources/reference/planner.png" alt="Свободные окна для учебных и личных дел" width="230"></a>
+      <a href="docs/screenshots/planner.png"><img src="docs/screenshots/planner.png" alt="Свободные окна для учебных и личных дел" width="230"></a>
     </td>
     <td width="33%" align="center" valign="top">
       <strong>Сессия</strong><br>
-      <a href="app/src/test/resources/reference/exams.png"><img src="app/src/test/resources/reference/exams.png" alt="Экзамены, консультации и импорт вопросов" width="230"></a>
+      <a href="docs/screenshots/exams.png"><img src="docs/screenshots/exams.png" alt="Экзамены, консультации и импорт вопросов" width="230"></a>
     </td>
     <td width="33%" align="center" valign="top">
       <strong>Повторение</strong><br>
-      <a href="app/src/test/resources/reference/review.png"><img src="app/src/test/resources/reference/review.png" alt="Вопросы на сегодня и создание карточки" width="230"></a>
+      <a href="docs/screenshots/review.png"><img src="docs/screenshots/review.png" alt="Вопросы на сегодня и создание карточки" width="230"></a>
     </td>
   </tr>
   <tr>
     <td width="33%" align="center" valign="top">
       <strong>Замены</strong><br>
-      <a href="app/src/test/resources/reference/changes.png"><img src="app/src/test/resources/reference/changes.png" alt="История изменений занятий и время проверки" width="230"></a>
+      <a href="docs/screenshots/changes.png"><img src="docs/screenshots/changes.png" alt="История изменений занятий и время проверки" width="230"></a>
     </td>
     <td width="33%" align="center" valign="top">
       <strong>Дорога и корпуса</strong><br>
-      <a href="app/src/test/resources/reference/commute.png"><img src="app/src/test/resources/reference/commute.png" alt="Маршрут до колледжа и поиск кабинета" width="230"></a>
+      <a href="docs/screenshots/commute.png"><img src="docs/screenshots/commute.png" alt="Маршрут до колледжа и поиск кабинета" width="230"></a>
     </td>
     <td width="33%" align="center" valign="top">
       <strong>Работа по сменам</strong><br>
-      <a href="app/src/test/resources/reference/shifts.png"><img src="app/src/test/resources/reference/shifts.png" alt="Создание рабочего графика и проверка пересечений с парами" width="230"></a>
+      <a href="docs/screenshots/shifts.png"><img src="docs/screenshots/shifts.png" alt="Создание рабочего графика и проверка пересечений с парами" width="230"></a>
     </td>
   </tr>
 </table>

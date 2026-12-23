@@ -24,7 +24,7 @@
 <summary>Примеры расписания и календаря</summary>
 
 <p align="center">
-  <img src="screenshots/schedule.png" width="30%" alt="Две подгруппы на одной паре">
+  <img src="screenshots/day.png" width="30%" alt="Две подгруппы на одной паре">
   <img src="screenshots/month.png" width="30%" alt="Календарь с числом пар по дням">
 </p>
 
