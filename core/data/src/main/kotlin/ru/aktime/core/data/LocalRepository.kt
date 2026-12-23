@@ -20,14 +20,21 @@ class LocalRepository(
     private val pending = ConcurrentHashMap<Pair<String, LocalDate>, CompletableDeferred<Boolean>>()
 
     override val notes = dao.notes().map { rows ->
-        rows.map { Note(it.module,it.id,it.title,Json.decodeFromString(it.fields),it.updated) }
+        rows.map { it.toNote() }
     }.flowOn(Dispatchers.Default)
+
+    private fun NotebookRow.toNote() = Note(module, id, title, Json.decodeFromString(fields), updated)
 
     override suspend fun put(note: Note) {
         require(note.id.isNotBlank() && note.module.isNotBlank())
         dao.putNote(NotebookRow(note.module,note.id,note.title,Json.encodeToString(note.fields),note.updated))
     }
+    override suspend fun putAll(notes: List<Note>) = db.withTransaction { notes.forEach { put(it) } }
+    override suspend fun updateNote(seed: Note, transform: (Note) -> Note) = db.withTransaction {
+        put(transform(dao.note(seed.module, seed.id)?.toNote() ?: seed))
+    }
     override suspend fun remove(module: String,id: String) = dao.deleteNote(module,id)
+    override suspend fun removeAll(module: String,ids: List<String>) = db.withTransaction { ids.forEach { remove(module,it) } }
     override suspend fun importedTask(source:String) = dao.imported(source)
     override suspend fun importTask(source: String, task: Assignment) = db.withTransaction {
         require(source.isNotBlank() && task.title.isNotBlank())

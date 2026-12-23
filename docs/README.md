@@ -2,6 +2,8 @@
 
 [Скачать APK для Android 8.0+](https://github.com/ENTHRALL-Official/AKTime/releases/latest/download/AKTime.apk) · [Что изменилось](https://github.com/ENTHRALL-Official/AKTime/releases) · [Главная страница](../README.md)
 
+Текущий выпуск описан в [истории изменений 1.1.0](CHANGELOG.md#110). Обзор экранов есть в [галерее](SCREENSHOTS.md).
+
 ## Студентам
 
 | Что хотите сделать | Где посмотреть |

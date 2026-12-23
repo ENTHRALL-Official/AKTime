@@ -55,135 +55,217 @@ internal fun practicePeriod(start: String, end: String): ClosedRange<LocalDate>?
 }
 
 object Feature : ModuleFeature("practice","Практика",Art.drawable.ic_event_available,
-    "Дневник, часы, подписи и подготовка отчёта","Учёба","practice",listOf(pictures,weekdays)) {
+    "Дневник, документы и работы для портфолио","Учёба","practice",listOf(pictures,weekdays)) {
     @Composable override fun Screen(key: ModuleKey) {
-        val book = koinInject<Workbook>()
+        val book=koinInject<Workbook>()
         val all by book.notes.collectAsStateWithLifecycle(emptyList())
-        val list = all.filter { it.module=="practice" }
-        val scope = rememberCoroutineScope()
-        val nav = LocalNavigator.current
-        val p = LocalProfile.current
-        val today = MoscowClock.now().toLocalDate()
+        val profiles=all.filter { it.module=="practice" }
+        val scope=rememberCoroutineScope()
+        val nav=LocalNavigator.current
+        val p=LocalProfile.current
+        val today=MoscowClock.now().toLocalDate()
+        val scroll=rememberScrollState()
         var edit by rememberSaveable { mutableStateOf("") }
         var selected by rememberSaveable { mutableStateOf(key.ref) }
-        val practice = list.firstOrNull { it.id==selected } ?: list.firstOrNull { today.toString() in it["start"]..it["end"] } ?: list.firstOrNull()
-        var error by rememberSaveable { mutableStateOf("") }
-        var report by rememberSaveable { mutableStateOf(false) }
         var rowId by rememberSaveable { mutableStateOf("") }
-        androidx.activity.compose.BackHandler(enabled=edit.isNotBlank() || report) {
-            if (edit.isNotBlank()) edit="" else report=false
+        var removing by rememberSaveable { mutableStateOf("") }
+        var error by rememberSaveable { mutableStateOf("") }
+        var saving by remember { mutableStateOf(false) }
+        val practice=profiles.firstOrNull { it.id==selected }
+            ?: profiles.firstOrNull { practicePeriod(it["start"],it["end"])?.contains(today)==true }
+            ?: profiles.firstOrNull()
+        var tab by rememberSaveable(practice?.id) { mutableStateOf("Дневник") }
+        var report by rememberSaveable(practice?.id) { mutableStateOf(false) }
+        var cover by rememberSaveable(practice?.id) { mutableStateOf(false) }
+        val careerEnabled="career" !in p[Opt.hidden]
+        LaunchedEffect(edit,tab,practice?.id) { scroll.scrollTo(0) }
+        androidx.activity.compose.BackHandler(enabled=(!saving && edit.isNotBlank()) || report) {
+            if(edit.isNotBlank()) edit="" else report=false
         }
-        fun save(note: Note) {
+        fun save(note:Note) {
+            if(saving) return
+            saving=true
             scope.launch {
                 try {
                     book.put(note)
                     if(note.module=="practice") selected=note.id
                     edit=""
                     error=""
-                } catch (e: Exception) { error="Не удалось сохранить. Повторите." }
+                } catch(e:CancellationException) { throw e }
+                catch(_:Exception) { error="Не удалось сохранить. Повторите." }
+                finally { saving=false }
             }
         }
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+        fun openEntry(id:String="") { rowId=id;edit="entry";tab="Дневник";report=false }
+
+        Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(16.dp),
             verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            if (error.isNotBlank()) Text(error)
-            if (edit=="create" || edit=="profile") {
-                ProfileForm(if (edit=="create") null else practice,today,{edit=""},::save)
-            } else if (edit=="entry" && practice!=null && practicePeriod(practice["start"],practice["end"])!=null) {
-                DiaryForm(practice,all.firstOrNull { it.module=="diary" && it.id==rowId },today,{edit=""},::save)
-            } else {
-                if(practice==null) FileAction("Добавить практику") { edit="create";report=false }
-                if (list.size>1) list.forEach { item ->
-                    FileAction(item.title + " · " + item["start"], selected!=item.id) { selected=item.id;report=false }
+            if(error.isNotBlank()) Text(error,color=MaterialTheme.colorScheme.error)
+            when {
+                edit=="create" || edit=="profile" -> {
+                    DayHero(icon,"Практика",if(edit=="create") "Новая практика" else "Изменить практику")
+                    ProfileForm(if(edit=="create") null else practice,today,{ if(!saving) edit="" },::save)
                 }
-                if(practice==null) {
-                    Text("Укажите период и организацию. Затем добавьте фактические работы по дням.")
+                edit=="entry" && practice!=null && practicePeriod(practice["start"],practice["end"])!=null -> {
+                    DayHero(icon,practice.title,if(rowId.isBlank()) "Новая запись" else "Изменить запись")
+                    DiaryForm(practice,all.firstOrNull { it.module=="diary" && it.id==rowId },today,{ if(!saving) edit="" },::save)
+                }
+                practice==null -> {
+                    DayHero(icon,"Практика","Начните с места практики","Укажите организацию и даты. Дневник соберёт работы, часы и подписи.") {
+                        Button({edit="create"}) { Text("Добавить практику") }
+                    }
                     FileAction("Что нужно сдать?") { nav.push(GuideKey("practice","practice-submit")) }
                 }
-                else key(practice.id) {
-                    val rows=all.filter { it.module=="diary" && it["practice"]==practice.id }.sortedBy { it["date"] }
+                else -> {
+                    val rows=all.filter { it.module=="diary" && it["practice"]==practice.id }.sortedByDescending { it["date"] }
+                    val period=practicePeriod(practice["start"],practice["end"])
+                    val unsigned=rows.count { it["signed"]!="true" }
                     val total=rows.sumOf { it["minutes"].toIntOrNull() ?: 0 }
-                    Text(practice.title,style=MaterialTheme.typography.headlineSmall)
-                    val period=remember(practice) { practicePeriod(practice["start"],practice["end"]) }
-                    if(period==null) {
-                        Text("Проверьте даты практики. Дневник сохранён.")
-                        FileAction("Изменить практику") { edit="profile";report=false }
-                        FileAction("Что нужно сдать?") { nav.push(GuideKey("practice","practice-submit")) }
-                    } else {
-                        var tab by rememberSaveable { mutableStateOf("Дневник") }
-                        Button(onClick={rowId="";edit="entry";report=false;tab="Дневник"},
-                            modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(if(today in period) "Записать сегодня" else "Записать день") }
-                        Text(listOf(practice["type"],"${period.start} — ${period.endInclusive}").filter(String::isNotBlank).joinToString(" · "))
-                        if(practice["mentor"].isNotBlank()) Text(practice["mentor"])
-                        if(practice["contact"].isNotBlank()) Text(practice["contact"])
-                        if(practice["notes"].isNotBlank()) Text(practice["notes"])
-                        Text("${total/60} ч ${total%60} мин · без подписи ${rows.count { it["signed"]!="true" }}",
-                            color=MaterialTheme.colorScheme.primary)
-                        val gaps=remember(practice,rows,today,p[weekdays]) {
-                            missing(period.start,minOf(today,period.endInclusive),rows,p[weekdays])
-                        }
-                        if(gaps.isNotEmpty()) Text("Без записи · ${gaps.size} дн. · ${gaps.take(12).joinToString()}"+
-                            if (gaps.size>12) " и ещё ${gaps.size-12}" else "")
-                        FileAction("Изменить практику") { edit="profile";report=false }
-                        FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                            listOf("Дневник","Комплект","Отчёт").forEach { name ->
-                                FilterChip(tab==name,{tab=name;report=false},{Text(name)})
+                    val dates=period?.let {
+                        val from=it.start.relativeTo(today)
+                        if(it.start==it.endInclusive) from else "$from — "+it.endInclusive.relativeTo(today)
+                    }.orEmpty()
+                    DayHero(icon,"Практика",practice.title,listOf(practice["type"],dates).filter(String::isNotBlank).joinToString(" · ")) {
+                        if(period==null) {
+                            Text("Проверьте даты практики. Дневник сохранён.")
+                            FileAction("Изменить практику") { edit="profile";report=false }
+                        } else {
+                            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                                DayBadge(practiceTime(total))
+                                DayBadge("Без подписи · $unsigned")
                             }
-                        }
-                        if(tab=="Комплект") {
-                        FileAction("Что нужно сдать?") { nav.push(GuideKey("practice","practice-submit")) }
-                        FileAction("График практики") {
-                            nav.push(GuideKey("practice",if(practice["type"]=="Учебная") "practice-training" else "practice-industry"))
-                        }
-                        Text("Мой комплект",style=MaterialTheme.typography.titleLarge)
-                        (checklist + practice["stages"].lines().filter { it.isNotBlank() }).distinct().forEach { label ->
-                            Row(verticalAlignment=Alignment.CenterVertically) {
-                                Checkbox(practice["ready:$label"]=="true",{ checked ->
-                                    save(practice.change("ready:$label" to checked.toString()))
-                                },Modifier.semantics { contentDescription=label })
-                                Text(label)
-                            }
-                        }
-                        }
-                        if(tab=="Дневник") rows.asReversed().forEach { item ->
-                            Panel(Modifier.fillMaxWidth()) {
-                                Column(Modifier.padding(12.dp)) {
-                                    Text(item["date"]+" · "+item["minutes"]+" мин",style=MaterialTheme.typography.titleMedium)
-                                    Text(item.title)
-                                    if(item["remark"].isNotBlank()) Text(item["remark"])
-                                    Text(if (item["signed"]=="true") "Подпись отмечена" else "Проверить подпись")
-                                    if (item["photo"].isNotEmpty()) OpenFile(item["photo"],"Фото")
-                                    FileAction("Исправить запись") { rowId=item.id;edit="entry";report=false }
+                            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                if(today>=period.start) Button({openEntry()}) {
+                                    Text(if(today in period) "Записать сегодня" else "Записать день")
                                 }
-                            }
-                        }
-                        if(tab=="Отчёт") FileAction("Что нужно сдать?") { nav.push(GuideKey("practice","practice-submit")) }
-                        if(tab=="Отчёт" && rows.isEmpty()) Text("Сначала добавьте запись в дневник")
-                        if (tab=="Отчёт" && rows.isNotEmpty()) {
-                            var cover by rememberSaveable { mutableStateOf(false) }
-                            FileAction("Заполнить титульный лист АКТ") { cover=!cover }
-                            if (cover) CoverForm(practice,p.name)
-                            if("career" !in p[Opt.hidden]) FileAction("Выбрать проект для портфолио") { nav.push(ModuleKey("career")) }
-                            FileAction(if(report) "Свернуть черновик" else "Проверить перед экспортом") { report=!report }
-                            if(report) {
-                                val draft=paper(practice,rows,p[pictures])
-                                Text(draft.title,style=MaterialTheme.typography.titleLarge)
-                                draft.lines.forEach { Text(it) }
-                                draft.rows.forEach { row -> Text(row.cells().joinToString(" · ")) }
-                                Text("Фотографий в файле · ${draft.rows.count { it.photo.isNotBlank() }}")
-                                ExportPaper("Дневник практики",draft,true)
-                                ExportPaper("Дневник практики",draft)
+                                if(careerEnabled && rows.isNotEmpty()) TextButton({
+                                    nav.push(PortfolioSource("practice",practice.id).key)
+                                }) { Text("Практику в портфолио") }
                             }
                         }
                     }
+                    if(period!=null) {
+                        FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                            listOf("Дневник","Комплект","Отчёт").forEach { label ->
+                                FilterChip(tab==label,{ tab=label;report=false;cover=false },{ Text(label) })
+                            }
+                        }
+                        when(tab) {
+                            "Дневник" -> {
+                                val gaps=remember(practice,rows,today,p[weekdays]) {
+                                    missing(period.start,minOf(today,period.endInclusive),rows,p[weekdays])
+                                }
+                                if(rows.isEmpty()) Text("Здесь появятся выполненные работы.")
+                                if(gaps.isNotEmpty()) Text("Без записи · "+gaps.size+" дн. · "+
+                                    gaps.take(5).joinToString { it.relativeTo(today) }+
+                                    if(gaps.size>5) " и ещё "+(gaps.size-5) else "")
+                                rows.forEach { item -> key(item.id) {
+                                    Panel(Modifier.fillMaxWidth(),color=MaterialTheme.colorScheme.surfaceContainerLow) {
+                                        Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                                            Text(item.title,style=MaterialTheme.typography.titleLarge)
+                                            Text(item["date"].displayDate(today)+" · "+practiceTime(item["minutes"].toIntOrNull() ?: 0),
+                                                color=MaterialTheme.colorScheme.onSurfaceVariant)
+                                            DayBadge(if(item["signed"]=="true") "Подпись отмечена" else "Проверить подпись")
+                                            if(item["remark"].isNotBlank()) Text(item["remark"])
+                                            if(item["photo"].isNotEmpty()) OpenFile(item["photo"],"Фото")
+                                            FlowRow {
+                                                if(careerEnabled) TextButton({nav.push(PortfolioSource("diary",item.id).key)}) {
+                                                    Text("Работу в портфолио")
+                                                }
+                                                TextButton({openEntry(item.id)}) { Text("Исправить запись") }
+                                                TextButton({removing=item.id}) { Text("Удалить запись") }
+                                            }
+                                        }
+                                    }
+                                } }
+                            }
+                            "Комплект" -> {
+                                val labels=(checklist+practice["stages"].lines().filter(String::isNotBlank)).distinct()
+                                val completed=labels.count { practice["ready:$it"]=="true" }
+                                Panel(Modifier.fillMaxWidth(),color=MaterialTheme.colorScheme.surfaceContainerLow) {
+                                    Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                                        Text("Готово · $completed из "+labels.size,style=MaterialTheme.typography.titleLarge)
+                                        LinearProgressIndicator(progress={ completed.toFloat()/labels.size },modifier=Modifier.fillMaxWidth())
+                                        labels.forEach { label ->
+                                            Row(verticalAlignment=Alignment.CenterVertically) {
+                                                Checkbox(practice["ready:$label"]=="true",{ checked ->
+                                                    save(practice.change("ready:$label" to checked.toString()))
+                                                },Modifier.semantics { contentDescription=label })
+                                                Text(label)
+                                            }
+                                        }
+                                    }
+                                }
+                                FileAction("Что нужно сдать?") { nav.push(GuideKey("practice","practice-submit")) }
+                                FileAction("График практики") {
+                                    nav.push(GuideKey("practice",if(practice["type"]=="Учебная") "practice-training" else "practice-industry"))
+                                }
+                            }
+                            else -> {
+                                Text("Экспорт дневника",style=MaterialTheme.typography.titleLarge)
+                                FileAction("Что нужно сдать?") { nav.push(GuideKey("practice","practice-submit")) }
+                                if(rows.isEmpty()) Text("Сначала добавьте работу в дневник.")
+                                else {
+                                    FileAction(if(report) "Свернуть черновик" else "Проверить перед экспортом") { report=!report }
+                                    if(report) {
+                                        val preview=paper(practice,rows,p[pictures])
+                                        Text(preview.title,style=MaterialTheme.typography.titleMedium)
+                                        preview.lines.forEach { Text(it) }
+                                        preview.rows.forEach { row -> Text(row.cells().joinToString(" · ")) }
+                                        Text("Фотографий в файле · "+preview.rows.count { it.photo.isNotBlank() })
+                                        ExportPaper("Дневник практики",preview,true)
+                                        ExportPaper("Дневник практики",preview)
+                                    }
+                                    FileAction("Заполнить титульный лист АКТ") { cover=!cover }
+                                    if(cover) CoverForm(practice,p.name)
+                                }
+                            }
+                        }
+                    }
+                    if(profiles.size>1) {
+                        var choose by rememberSaveable { mutableStateOf(false) }
+                        FileAction("Другая практика") { choose=!choose }
+                        if(choose) profiles.forEach { item ->
+                            FileAction(item.title+" · "+item["start"].displayDate(today),item.id!=practice.id) {
+                                selected=item.id
+                                choose=false
+                            }
+                        }
+                    }
+                    FlowRow {
+                        if(period!=null) TextButton({edit="profile";report=false}) { Text("Изменить практику") }
+                        TextButton({edit="create";report=false}) { Text("Добавить практику") }
+                    }
                 }
-                if(practice!=null) FileAction("Добавить практику") { edit="create";report=false }
+            }
+            if(edit.isBlank() && (practice==null || tab=="Комплект")) {
                 FileAction("Где взять договор?") { nav.push(GuideKey("practice","practice-contract")) }
                 FileAction("Графики АКТ") { nav.push(GuideKey("schedule")) }
                 FileAction("Титульный лист отчёта") { nav.push(GuideKey("projects","projects-report")) }
             }
         }
+        if(removing.isNotBlank()) AlertDialog(
+            onDismissRequest={removing=""},
+            title={Text("Удалить запись дневника?")},
+            confirmButton={TextButton({
+                val id=removing
+                removing=""
+                scope.launch {
+                    try { book.remove("diary",id) }
+                    catch(e:CancellationException) { throw e }
+                    catch(_:Exception) { error="Не удалось удалить запись. Повторите." }
+                }
+            }) {Text("Удалить")}},
+            dismissButton={TextButton({removing=""}) {Text("Отмена")}}
+        )
     }
 }
+
+private fun practiceTime(minutes:Int):String = listOfNotNull(
+    (minutes/60).takeIf { it>0 }?.let { "$it ч" },
+    (minutes%60).takeIf { it>0 || minutes==0 }?.let { "$it мин" }
+).joinToString(" ")
+
 
 @Composable private fun CoverForm(practice:Note,group:String) {
     val guide=koinInject<ru.aktime.core.guide.GuideRepository>()

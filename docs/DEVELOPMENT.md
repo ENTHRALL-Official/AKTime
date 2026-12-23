@@ -38,7 +38,7 @@ aapt dump badging AKTime.apk
 apksigner verify --verbose --print-certs AKTime.apk
 ```
 
-В GitHub Releases используйте тег вида `v1.0.0`. Прикладывайте подписанный файл с постоянным именем **AKTime.apk**, чтобы кнопка загрузки в README вела на свежую версию. Укажите в описании выпуска SHA-256 файла и сертификата. Ключи, пароли и личные резервные копии храните вне репозитория.
+В GitHub Releases используйте тег вида `v1.1.0`. Прикладывайте подписанный файл с постоянным именем **AKTime.apk**, чтобы кнопка загрузки в README вела на свежую версию. Укажите в описании выпуска SHA-256 файла и сертификата. Ключи, пароли и личные резервные копии храните вне репозитория.
 
 ## Проверки
 
@@ -96,3 +96,13 @@ python tools/guide/test_audit.py
 - [Material Symbols Rounded](../core/designsystem/MATERIAL-SYMBOLS-LICENSE.txt)
 - [Noto Sans](../core/files/src/main/assets/NotoSans-LICENSE.txt)
 - [Языковые данные Tesseract](../core/files/src/main/assets/tessdata/LICENSE)
+
+## Снимки для документации
+
+Запустите набор с демонстрационными записями в тёмной теме.
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest --tests '*DocumentationScreenshotsTest'
+```
+
+Файлы появляются в `app/build/documentation-screenshots/`. Проверьте кадры и перенесите их в [галерею](screenshots). Эталоны регрессионных тестов хранятся отдельно. Обновите [описание изменений](CHANGELOG.md) и проверьте ссылку скачивания без входа после публикации выпуска.

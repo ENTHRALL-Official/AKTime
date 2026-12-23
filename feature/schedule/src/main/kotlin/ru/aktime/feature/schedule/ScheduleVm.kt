@@ -54,9 +54,10 @@ object Feature : AkFeature {
     override val widgets = listOf(LessonWidget)
     override val koinModule = module {
         single { ScheduleLink() }
-        viewModel { ScheduleVm(get(), get(), get(), get(), get()) }
+        viewModel { parameters -> ScheduleVm(get(), get(), get(), get(), get(),parameters.getOrNull<String>()) }
         viewModel { LessonWidgetVm(get(), get(), get(), get()) }
         navigation<Schedule> { ScheduleRoute() }
+        navigation<ScheduleDayKey> { ScheduleRoute(requestedDay=it.date) }
     }
 }
 @Serializable data object Schedule : NavKey
@@ -74,7 +75,8 @@ data class Load(val range: Range? = null, val loading: Boolean = true, val faile
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScheduleVm(private val repo: ScheduleRepository, private val prefs: Personalization,
-                 clock: CollegeClock, private val saved: SavedStateHandle, val link: ScheduleLink = ScheduleLink()) : ViewModel() {
+                 clock: CollegeClock, private val saved: SavedStateHandle, val link: ScheduleLink = ScheduleLink(),
+                 requestedDay:String?=null) : ViewModel() {
     val time = clock.minutes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), clock.now())
     private val focus = MutableStateFlow<ScreenDate?>(null)
     val selection = focus.asStateFlow()
@@ -91,9 +93,12 @@ class ScheduleVm(private val repo: ScheduleRepository, private val prefs: Person
             val p = prefs.flow.first()
             val today = clock.now().toLocalDate()
             val restored = saved.get<String>("day")
+            val requested=requestedDay?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             if (restored != null) {
                 focus.value = ScreenDate(LocalDate.parse(restored), saved.get<String>("month")?.let(YearMonth::parse),
                     saved["relative"], saved.get<String>("return")?.let(YearMonth::parse))
+            } else if(requested!=null) {
+                set(ScreenDate(requested))
             } else {
                 val mode = if (p[Opt.mode] == "last") p.last else p[Opt.mode]
                 val index = if (mode == "tomorrow") 1 else 0

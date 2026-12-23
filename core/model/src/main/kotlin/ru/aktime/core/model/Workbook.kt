@@ -1,6 +1,7 @@
 package ru.aktime.core.model
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -14,7 +15,13 @@ data class Note(val module: String, val id: String, val title: String,
 interface Workbook {
     val notes: Flow<List<Note>>
     suspend fun put(note: Note)
+    suspend fun updateNote(seed: Note, transform: (Note) -> Note) {
+        val current = notes.first().find { it.module == seed.module && it.id == seed.id }
+        put(transform(current ?: seed))
+    }
+    suspend fun putAll(notes: List<Note>) { notes.forEach { put(it) } }
     suspend fun remove(module: String, id: String)
+    suspend fun removeAll(module: String, ids: List<String>) { ids.forEach { remove(module,it) } }
     suspend fun importedTask(source:String):Long? = null
     suspend fun importTask(source: String, task: Assignment): Long
 }

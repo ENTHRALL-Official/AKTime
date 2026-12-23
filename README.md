@@ -12,54 +12,40 @@
 <p align="center">
   <a href="https://github.com/ENTHRALL-Official/AKTime/releases/latest/download/AKTime.apk"><img src="docs/download.png" width="212" height="48" alt="Скачать APK для Android"></a>
   <br>
-  Android 8.0+ · <a href="https://github.com/ENTHRALL-Official/AKTime/releases/latest">Что нового</a> · <a href="docs/README.md">Документация</a>
+  Android 8.0+ · <a href="docs/CHANGELOG.md#110">Что нового в 1.1.0</a> · <a href="docs/README.md">Документация</a>
 </p>
 
 ## Скриншоты
 
-Все экраны показаны в тёмной теме с демонстрационными данными. Нажмите на изображение, чтобы открыть его в полном размере.
+Экраны AKTime 1.1.0 в тёмной теме с демонстрационными данными. [Все 19 экранов](docs/SCREENSHOTS.md)
 
 <table>
   <tr>
     <td width="33%" align="center" valign="top">
       <strong>Расписание на день</strong><br>
-      <a href="docs/screenshots/day.png"><img src="docs/screenshots/day.png" alt="Пары с временем, номерами аудиторий и двумя подгруппами" width="230"></a>
+      <a href="docs/screenshots/day.png"><img src="docs/screenshots/day.png" alt="Время занятий, аудитории и подгруппы" width="230"></a>
     </td>
-    <td width="33%" align="center" valign="top">
-      <strong>Календарь</strong><br>
-      <a href="docs/screenshots/month.png"><img src="docs/screenshots/month.png" alt="Учебный месяц с количеством пар по дням" width="230"></a>
-    </td>
-    <td width="33%" align="center" valign="top">
-      <strong>Справочник АКТ</strong><br>
-      <a href="docs/screenshots/guide.png"><img src="docs/screenshots/guide.png" alt="Поиск, темы, избранное и ответы о колледже" width="230"></a>
-    </td>
-  </tr>
-  <tr>
     <td width="33%" align="center" valign="top">
       <strong>План недели</strong><br>
-      <a href="docs/screenshots/planner.png"><img src="docs/screenshots/planner.png" alt="Свободные окна для учебных и личных дел" width="230"></a>
+      <a href="docs/screenshots/planner.png"><img src="docs/screenshots/planner.png" alt="Календарь, свободное время и личные дела" width="230"></a>
     </td>
     <td width="33%" align="center" valign="top">
-      <strong>Сессия</strong><br>
-      <a href="docs/screenshots/exams.png"><img src="docs/screenshots/exams.png" alt="Экзамены, консультации и импорт вопросов" width="230"></a>
-    </td>
-    <td width="33%" align="center" valign="top">
-      <strong>Повторение</strong><br>
-      <a href="docs/screenshots/review.png"><img src="docs/screenshots/review.png" alt="Вопросы на сегодня и создание карточки" width="230"></a>
+      <strong>Материалы</strong><br>
+      <a href="docs/screenshots/materials.png"><img src="docs/screenshots/materials.png" alt="Конспекты, файлы и поиск по предмету" width="230"></a>
     </td>
   </tr>
   <tr>
     <td width="33%" align="center" valign="top">
-      <strong>Замены</strong><br>
-      <a href="docs/screenshots/changes.png"><img src="docs/screenshots/changes.png" alt="История изменений занятий и время проверки" width="230"></a>
+      <strong>Практика</strong><br>
+      <a href="docs/screenshots/practice.png"><img src="docs/screenshots/practice.png" alt="Дневник, часы, подписи и комплект" width="230"></a>
     </td>
     <td width="33%" align="center" valign="top">
-      <strong>Дорога и корпуса</strong><br>
-      <a href="docs/screenshots/commute.png"><img src="docs/screenshots/commute.png" alt="Маршрут до колледжа и поиск кабинета" width="230"></a>
+      <strong>Куда обратиться</strong><br>
+      <a href="docs/screenshots/contacts.png"><img src="docs/screenshots/contacts.png" alt="Телефон, адрес и документы" width="230"></a>
     </td>
     <td width="33%" align="center" valign="top">
-      <strong>Работа по сменам</strong><br>
-      <a href="docs/screenshots/shifts.png"><img src="docs/screenshots/shifts.png" alt="Создание рабочего графика и проверка пересечений с парами" width="230"></a>
+      <strong>До стипендии</strong><br>
+      <a href="docs/screenshots/budget.png"><img src="docs/screenshots/budget.png" alt="Расчёт дневного лимита и прогноз" width="230"></a>
     </td>
   </tr>
 </table>

@@ -97,6 +97,10 @@ object Feature : ModuleFeature("reader","Чтение и озвучка",Art.dra
             Reading(current,book) { open="";text="";id="";name="" }
         } else Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            if(history.isNotEmpty() && key.ref.isBlank() && key.text.isBlank()) {
+                Text("Продолжить",style=MaterialTheme.typography.titleLarge)
+                FileAction(history.first().title) { open=history.first().id }
+            }
             if(key.ref.startsWith("https://") && id.isEmpty()) FileAction("Загрузить документ АКТ",!loading) { load() }
             PickFile("Выбрать фото или документ") { id=it.id;name=it.name;text="";error="" }
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -108,8 +112,9 @@ object Feature : ModuleFeature("reader","Чтение и озвучка",Art.dra
             }
             Field("Текст для чтения",text,true) { text=it }
             FileAction("Открыть текст",text.isNotBlank()) { start(text) }
-            if(history.isNotEmpty()) Text("Продолжить",style=MaterialTheme.typography.titleLarge)
-            history.forEach { note -> FileAction(note.title) { open=note.id } }
+            val older=if(key.ref.isBlank() && key.text.isBlank()) history.drop(1) else history
+            if(older.isNotEmpty()) Text("История чтения",style=MaterialTheme.typography.titleLarge)
+            older.forEach { note -> FileAction(note.title) { open=note.id } }
         }
     }
 }
@@ -198,8 +203,14 @@ object Feature : ModuleFeature("reader","Чтение и озвучка",Art.dra
         Row(verticalAlignment=Alignment.CenterVertically) {
             Action(Art.drawable.ic_arrow_back,"К списку чтения") {stop();close()}
             TextButton(onClick={focus=!focus},modifier=Modifier.weight(1f)) { Text(if(focus) "Панель" else "${line+1} / ${parts.size}") }
-            Button(onClick={ if(playing) stop() else {issue="";playing=true} },enabled=voices.isNotEmpty()) {
-                Text(if(playing)"Пауза" else "Слушать")
+            Button(onClick={
+                when {
+                    playing -> stop()
+                    voices.isNotEmpty() -> { issue="";playing=true }
+                    else -> settings=true
+                }
+            },enabled=voices.isNotEmpty() || issue.isNotBlank()) {
+                Text(if(playing)"Пауза" else if(voices.isEmpty() && issue.isNotBlank()) "Настроить голос" else "Слушать")
             }
             if(!focus) Action(Art.drawable.ic_tune,"Параметры чтения") {stop();settings=true}
         }

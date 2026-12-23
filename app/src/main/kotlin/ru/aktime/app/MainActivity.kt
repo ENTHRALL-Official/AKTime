@@ -146,8 +146,8 @@ private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Un
     CompositionLocalProvider(LocalNavigator provides nav) {
         if (onboarding) content() else NavigationSuiteScaffold(navigationSuiteItems = {
             tabs.forEach { feature ->
-                val selected = active == feature.root ||
-                    (feature.id=="catalog" && tabs.none { it.root==active })
+                val selected = active == feature.root || (active is ScheduleDayKey && feature.id=="schedule") ||
+                    (active !is ScheduleDayKey && feature.id=="catalog" && tabs.none { it.root==active })
                 item(selected = selected, onClick = {
                     if (!selected) pulse()
                     nav.select(feature.root)

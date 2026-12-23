@@ -43,16 +43,20 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 
 internal val LocalEdits=compositionLocalOf<List<Note>> { emptyList() }
 private val LocalActions=compositionLocalOf { false }
+private val LocalLessonNotes=compositionLocalOf<List<Note>> { emptyList() }
 
 @Composable
-internal fun ScheduleRoute(vm: ScheduleVm = koinViewModel()) {
+internal fun ScheduleRoute(requestedDay:String?=null,vm: ScheduleVm = koinViewModel(
+    parameters={ org.koin.core.parameter.parametersOf(requestedDay.orEmpty()) }
+)) {
     val now by vm.time.collectAsStateWithLifecycle()
     val selection by vm.selection.collectAsStateWithLifecycle()
     val data by vm.weeks.collectAsStateWithLifecycle()
     val status by vm.status.collectAsStateWithLifecycle()
     val p = LocalProfile.current
     val focus = selection ?: return
-    LaunchedEffect(vm) {
+    LaunchedEffect(vm,requestedDay) {
+        if(requestedDay!=null) return@LaunchedEffect
         vm.link.pending?.let { date ->
             vm.link.pending = null
             val today = now.toLocalDate()
@@ -65,10 +69,11 @@ internal fun ScheduleRoute(vm: ScheduleVm = koinViewModel()) {
     val notes by org.koin.compose.koinInject<Workbook>().notes.collectAsStateWithLifecycle(emptyList())
     val edits=remember(notes,p,focus.day) {
         if("changes" in p[Opt.hidden]) emptyList() else notes.filter {
-            it.module=="changes" && it.forStudent(p.group,p.subgroup) && it["date"]==focus.day.toString()
+            it.module=="changes" && it.forStudent(p.group,p.subgroup) &&
+                focus.day.toString() in setOf(it["date"],it["oldDate"],it["newDate"])
         }.sortedByDescending { it.updated }
     }
-    CompositionLocalProvider(LocalEdits provides edits,LocalActions provides true) {
+    CompositionLocalProvider(LocalEdits provides edits,LocalActions provides true,LocalLessonNotes provides notes) {
         ScheduleScreen(focus, weeks, now, if (range == status.range) status else Load(), vm::day,
             vm::month, vm::shift, vm::reload)
     }
@@ -126,6 +131,7 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                 Days(date, today, p[Opt.weekend]) { pulse(); day(it, null, null) }
                 Spacer(Modifier.height(6.dp))
             }
+            if(selected==null && LocalActions.current) ScheduleDayActions(date,LocalEdits.current.size)
             if(selected!=null && !low && selected.mondays().any { weeks.onDate(it)==null })
                 Text("— нет данных   ·   0 пар нет   ·   • классный час",style=MaterialTheme.typography.labelMedium)
             if(date==today && selected==null && !low && slots.size<=5 && slots.any { it.finished(now) } && slots.none { it.current(now) }) {
@@ -195,7 +201,8 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                 Text(slot.date.label() + (slot.bell?.let { " · " + it.label } ?: ""), color = color.primary)
                 slot.courses.forEach { course ->
                     Heading(course.title)
-                    LocalEdits.current.filter { it["newSlot"]==slot.number.toString() && it["subject"]==course.title }
+                    LocalEdits.current.filter { it["newSlot"]==slot.number.toString() && it["subject"]==course.title &&
+                        it["newDate"].ifBlank { it["date"] }==slot.date.toString() }
                         .distinctBy { it["subgroup"] to it["kind"] }.forEach { n ->
                             Text(listOf(n["before"],n["after"]).filter(String::isNotBlank).joinToString(" → "),color=color.primary)
                         }
@@ -205,6 +212,29 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                     }
                     if(LocalActions.current) LessonActions(slot,course,today) { detail=null }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScheduleDayActions(date:LocalDate,changes:Int) {
+    val hidden=LocalProfile.current[Opt.hidden]
+    val visible=listOf("changes" to if(changes>0) "Замены · $changes" else "Замены",
+        "commute" to "Дорога и корпуса","shifts" to "Работа по сменам","planner" to "План недели")
+        .filterNot { it.first in hidden }
+    if(visible.isEmpty()) return
+    val nav=LocalNavigator.current
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        TextButton({ expanded=true }) {
+            Glyph(Art.drawable.ic_calendar_view_day)
+            Text("План дня",Modifier.padding(start=8.dp))
+            if(changes>0) Text(" · замен $changes")
+        }
+        DropdownMenu(expanded,{ expanded=false }) {
+            visible.forEach { (id,label) ->
+                DropdownMenuItem(text={ Text(label) },onClick={ expanded=false;nav.push(ModuleKey(id,date.toString())) })
             }
         }
     }
@@ -295,16 +325,54 @@ private fun LessonActions(slot:Slot,course:Course,today:LocalDate,close:()->Unit
             (p.subgroup==0 || it.subgroup==null || it.subgroup==p.subgroup)
     }.minOfOrNull { it.date } }
     val hidden=p[Opt.hidden]
+    val lesson=LessonRef(slot.date,slot.number,course.title)
+    val notes=LocalLessonNotes.current
+    val assignments by repo.tasks.collectAsStateWithLifecycle(emptyList())
+    fun go(id:String,ref:String="",text:String="") { close();nav.push(ModuleKey(id,ref,text)) }
+    LessonResources(lesson,notes,assignments,today) { close();nav.push(it) }
     FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         if("tasks" !in hidden) OutlinedButton({close();nav.push(NewTaskKey(course.title,next))}) {
             Text(if(next==null) "Задание" else "Задание · "+next.displayDate(today))
         }
-        fun go(id:String,ref:String="",text:String="") { close();nav.push(ModuleKey(id,ref,text)) }
-        if("materials" !in hidden) OutlinedButton({go("materials","subject/"+course.title)}) {Text("Материалы")}
         if("commute" !in hidden) course.variants.map { it.room }.filter(String::isNotBlank).distinct().forEach { room ->
-            OutlinedButton({go("commute",slot.date.toString(),room)}) { Text("Найти · $room") }
+            OutlinedButton({go("commute",slot.date.toString(),room)}) { Text("Кабинет $room") }
         }
-        if("catchup" !in hidden && slot.date<=today) OutlinedButton({go("catchup",slot.date.toString(),course.title)}) {Text("Догнать")}
+        if("catchup" !in hidden && slot.date<=today) OutlinedButton({go("catchup",lesson.reference)}) {Text("Догнать эту пару")}
         if("review" !in hidden) OutlinedButton({go("review",course.title)}) {Text("Повторить")}
+    }
+}
+
+@Composable
+internal fun LessonResources(lesson:LessonRef,notes:List<Note>,assignments:List<Assignment>,today:LocalDate,open:(ModuleKey)->Unit) {
+    val p=LocalProfile.current
+    val hidden=p[Opt.hidden]
+    if("materials" !in hidden || "debts" !in hidden) {
+        val linked=remember(notes,p.group,p.subgroup,lesson) {
+            notes.latestMaterials().filter { it.forStudent(p.group,p.subgroup) && lesson.matchesMaterial(it) }
+                .sortedByDescending { it.updated }
+        }
+        Text("Материалы и сдача",style=MaterialTheme.typography.titleMedium)
+        if("materials" !in hidden) {
+            linked.take(2).forEach { material ->
+                TextButton({ open(ModuleKey("materials",material.id)) }) { Text(material.title) }
+            }
+            TextButton({ open(ModuleKey("materials",lesson.reference)) }) {
+                Text(if(linked.isEmpty()) "Материалы по паре" else "Все материалы пары · ${linked.size}")
+            }
+        }
+        if("debts" !in hidden) {
+            val debts=notes.filter { it.module=="debts" && it.forStudent(p.group,p.subgroup) && it["subject"].equals(lesson.subject,true) }
+            val tracked=debts.map { it["task"] }.toSet()
+            val pending=debts.filter { it["state"] !in setOf("Принято","Жду проверки") }.map { it.title to it["date"] }+
+                assignments.filter { "tasks" !in hidden && !it.done && it.subject.equals(lesson.subject,true) &&
+                    it.id.toString() !in tracked }.map { it.title to it.due.orEmpty() }
+            pending.sortedWith(compareBy<Pair<String,String>> { it.second.isBlank() }.thenBy { it.second }).firstOrNull()?.let { (title,due) ->
+                Text(listOf(title,due.displayDate(today)).filter(String::isNotBlank).joinToString(" · "),
+                    style=MaterialTheme.typography.bodyMedium,modifier=Modifier.padding(horizontal=12.dp))
+            }
+            TextButton({ open(ModuleKey("debts",lesson.reference)) }) {
+                Text(if(pending.isEmpty()) "Что нужно сдать" else "Что нужно сдать · ${pending.size}")
+            }
+        }
     }
 }

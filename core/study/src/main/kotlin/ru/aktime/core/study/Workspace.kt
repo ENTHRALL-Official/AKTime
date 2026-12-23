@@ -34,7 +34,8 @@ import java.util.UUID
 
 class Workspace(val module: ModuleFeature, val key: ModuleKey, val profile: Profile, val now: LocalDateTime,
     val notes:List<Note>, val tasks:List<Assignment>, val weeks:List<Week>, val answers:List<GuideAnswer>,
-    val nav: Navigator, val repo:ScheduleRepository, val book:Workbook, val scope:CoroutineScope, val feedback:(String)->Unit) {
+    val nav: Navigator, val repo:ScheduleRepository, val book:Workbook, val scope:CoroutineScope,
+    val scroll:ScrollState, val feedback:(String)->Unit) {
     val today = now.toLocalDate()
     fun enabled(id:String) = id !in profile[Opt.hidden]
     fun stored(id:String) = notes.filter { it.module==id && it.forStudent(profile.group,profile.subgroup) }
@@ -52,6 +53,9 @@ class Workspace(val module: ModuleFeature, val key: ModuleKey, val profile: Prof
         }
     }
     fun save(note:Note) = perform { book.put(note) }
+    fun edit(note: Note, vararg fields: Pair<String, String>) = perform {
+        book.updateNote(note) { it.change(*fields) }
+    }
     fun drop(note:Note) = perform { book.remove(note.module,note.id) }
     fun add(title:String,vararg fields:Pair<String,String>,id:String=UUID.randomUUID().toString(),target:String=module.id) =
         save(Note(target,id,title,mapOf(*fields)))
@@ -75,14 +79,15 @@ abstract class StudyModule(id:String,title:String,icon:Int,description:String,ca
         val answers by koinInject<GuideRepository>().answers.collectAsStateWithLifecycle(emptyList())
         val nav=LocalNavigator.current
         val scope=rememberCoroutineScope()
+        val scroll=rememberScrollState()
         var status by rememberSaveable { mutableStateOf("") }
         val data=notes
         val timetable=weeks
         if(data==null || timetable==null) { LinearProgressIndicator(Modifier.fillMaxWidth());return }
         val workspace=remember(key,p,now,data,tasks,timetable,answers) {
-            Workspace(this,key,p,now,data,tasks,timetable,answers,nav,repo,book,scope) { status=it }
+            Workspace(this,key,p,now,data,tasks,timetable,answers,nav,repo,book,scope,scroll) { status=it }
         }
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=8.dp),
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal=16.dp,vertical=8.dp),
             verticalArrangement=Arrangement.spacedBy(LocalRhythm.current.gap)) {
             CompositionLocalProvider(LocalStudyDay provides workspace.today) { workspace.Page() }
             Spacer(Modifier.height(20.dp))

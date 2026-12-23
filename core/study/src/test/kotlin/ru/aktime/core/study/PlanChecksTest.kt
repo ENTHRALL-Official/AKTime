@@ -5,6 +5,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PlanChecksTest {
+    @Test fun overnightShiftIncludesBothTripsAndRest() {
+        val shift=ru.aktime.core.model.Note("shifts","night","",mapOf(
+            "date" to "2026-12-17","start" to "22:00","end" to "06:00","travel" to "30"))
+        val reserved=requireNotNull(shift.shiftCommitment(60))
+        assertEquals(java.time.LocalDateTime.parse("2026-12-17T21:30"),reserved.start)
+        assertEquals(java.time.LocalDateTime.parse("2026-12-18T07:30"),reserved.end)
+    }
     @Test fun capacity() {
         assertEquals(List(8) { 5 },spreadQuestions(40,List(8) { 150 }))
         assertEquals(listOf(10,0,30),spreadQuestions(40,listOf(60,0,180)))

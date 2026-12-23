@@ -19,6 +19,7 @@ import org.robolectric.annotation.Config
 import ru.aktime.core.model.*
 import ru.aktime.core.preferences.*
 import ru.aktime.core.designsystem.*
+import ru.aktime.core.navigation.ModuleKey
 import java.time.*
 
 @RunWith(RobolectricTestRunner::class)
@@ -150,5 +151,24 @@ class ComposeTest {
             ScheduleScreen(ScreenDate(day),emptyList(),day.atTime(9,0),Load(loading=false,failed=true),{_,_,_->},{},{},{})
         } }
         rule.onNodeWithText("Повторить").assertIsDisplayed()
+    }
+    @Test fun lessonResourcesOpenExactMaterialsAndPendingWork() {
+        val ref=LessonRef(day,1,"Сети")
+        val fields=mapOf("subject" to ref.subject,"date" to day.toString(),"slot" to "1")
+        val records=listOf(Note("materials","m","Схема пары",fields),
+            Note("materials","other","Другая пара",fields+("slot" to "2")),
+            Note("debts","waiting","На проверке",mapOf("subject" to "Сети","state" to "Жду проверки","task" to "7")))
+        val assignments=listOf(Assignment(7,"Сданная работа","Сети"),Assignment(8,"Предстоящая работа","Сети",due=day.toString()))
+        var target:ModuleKey?=null
+        rule.setContent { AkTheme(Profile()) { Column { LessonResources(ref,records,assignments,day) { target=it } } } }
+        rule.onNodeWithText("Другая пара").assertDoesNotExist()
+        rule.onNodeWithText("Сданная работа",substring=true).assertDoesNotExist()
+        rule.onNodeWithText("Предстоящая работа · Сегодня").assertIsDisplayed()
+        rule.onNodeWithText("Схема пары").performClick()
+        Assert.assertEquals(ModuleKey("materials","m"),target)
+        rule.onNodeWithText("Все материалы пары · 1").performClick()
+        Assert.assertEquals(ModuleKey("materials",ref.reference),target)
+        rule.onNodeWithText("Что нужно сдать · 1").performClick()
+        Assert.assertEquals(ModuleKey("debts",ref.reference),target)
     }
 }

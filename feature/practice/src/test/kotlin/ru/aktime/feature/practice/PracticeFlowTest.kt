@@ -39,6 +39,12 @@ class PracticeFlowTest : FlowFixture() {
         press("Сохранить запись")
         await("Проверить подпись")
         assertEquals("65",notes.value.single { it.module=="diary" }["minutes"])
+        val row=notes.value.single { it.module=="diary" }
+        press("Работу в портфолио")
+        assertEquals(PortfolioSource("diary",row.id).key,navigator.stack.last())
+        capture("diary")
+        press("Практику в портфолио")
+        assertEquals(PortfolioSource("practice",row["practice"]).key,navigator.stack.last())
         press("Отчёт");press("Проверить перед экспортом")
         await("Сохранить DOCX")
         ui.onNodeWithText("Сохранить PDF").performScrollTo().assertIsDisplayed()

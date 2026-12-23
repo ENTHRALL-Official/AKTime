@@ -97,7 +97,10 @@ private fun TodayRoute(vm: TodayVm = koinViewModel()) {
         val visible=registry.enabled(p).filter { it !is ModuleFeature || !p[it.sensitive] }.associateBy { it.id }
         val personal=notes.filter { it.forStudent(p.group,p.subgroup) && it["done"]!="true" }
         buildList<Pair<String,NavKey>> {
-            fun action(id:String,label:String) { visible[id]?.let { add(label to it.root) } }
+            fun action(id:String,label:String) { visible[id]?.let {
+                val target=if(id in setOf("commute","changes","planner","shifts")) ModuleKey(id,date.toString()) else it.root
+                add(label to target)
+            } }
             if(!p[Opt.privacy]) {
                 val route=personal.activeRoute()
                 if(route!=null) day.slots.nextDeparture(now)?.bell?.let { bell ->

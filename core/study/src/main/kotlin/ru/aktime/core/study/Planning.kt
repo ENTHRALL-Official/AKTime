@@ -3,6 +3,7 @@ package ru.aktime.core.study
 import java.time.*
 import java.time.temporal.ChronoUnit
 import ru.aktime.core.model.*
+import ru.aktime.core.preferences.NumberOption
 
 data class Window(val start:LocalDateTime,val end:LocalDateTime) {
     val minutes get()=ChronoUnit.MINUTES.between(start,end).toInt().coerceAtLeast(0)
@@ -31,10 +32,17 @@ fun Note.interval():Window?=runCatching {
     Window(start,if(end>start) end else end.plusDays(1))
 }.getOrNull()
 
-fun Workspace.busy(date:LocalDate,travel:Int=0,rest:Int=0):List<Window> =
+val shiftRest=NumberOption("shifts.rest","После смены, мин",60,listOf(30,60,90,120,480))
+
+fun Note.shiftCommitment(rest:Int):Window? {
+    val travel=minutes("travel")
+    return interval()?.expand(travel,travel+rest)
+}
+
+fun Workspace.busy(date:LocalDate,travel:Int=0,excludingPlanId:String?=null):List<Window> =
     slots(date).orEmpty().mapNotNull { it.interval()?.expand(travel) }+
-        constraints("shifts").mapNotNull { it.interval()?.expand(rest) }+
-        constraints("planner").mapNotNull { it.interval() }
+        constraints("shifts").mapNotNull { it.shiftCommitment(profile[shiftRest]) }+
+        constraints("planner").filterNot { it.id==excludingPlanId }.mapNotNull { it.interval() }
 
 data class Allocation(val slots:List<Window>,val missing:Int)
 fun allocate(minutes:Int,windows:List<Window>,split:Boolean,buffer:Int):Allocation {

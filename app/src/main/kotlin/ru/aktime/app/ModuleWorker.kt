@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.work.*
+import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 import ru.aktime.core.common.MoscowClock
@@ -14,6 +15,22 @@ import ru.aktime.core.preferences.*
 
 internal fun quiet(hour:Int,from:Int,until:Int) =
     if(from<=until) hour in from until until else hour>=from || hour<until
+
+private val scheduledModules=setOf("planner","exams","review")
+
+internal fun isModuleReminderDue(note:Note,now:LocalDateTime):Boolean {
+    if(note["done"]=="true") return false
+    val today=now.toLocalDate().toString()
+    return when(note.module) {
+        "planner" -> note["date"]==today
+        "exams" -> note["date"] in today..now.toLocalDate().plusDays(2).toString()
+        "review" -> {
+            val retry=runCatching { LocalDateTime.parse(note["again"]) }.getOrNull()
+            retry?.let { it<=now } ?: (note["date"].isNotBlank() && note["date"]<=today && note["last"]!=today)
+        }
+        else -> false
+    }
+}
 
 class ModuleWorker(context:Context, params:WorkerParameters):CoroutineWorker(context,params) {
     override suspend fun doWork():Result {
@@ -46,23 +63,35 @@ class ModuleWorker(context:Context, params:WorkerParameters):CoroutineWorker(con
                 if(stamp?.fields!=summary) repo.put(Note("digest",f.id,f.title,summary))
             }
             if(!p[f.notices] || !manager.areNotificationsEnabled()) continue
-            if(revisions.isEmpty()) { manager.cancel(f.id,1);continue }
+            val scheduled=f.id in scheduledModules
+            val today=now.toLocalDate().toString()
+            val due=if(scheduled) notes.filter { it.module==f.id && it.forStudent(p.group,p.subgroup) && isModuleReminderDue(it,now) } else emptyList()
+            val sent=if(scheduled && last?.get("date")==today) last["sent"].lineSequence().filter(String::isNotBlank).toSet() else emptySet()
+            val dueKeys=due.map { "${it.id}${'\t'}${it.updated}" }.toSet()
+            if(if(scheduled) due.isEmpty() else revisions.isEmpty()) { manager.cancel(f.id,1);continue }
             if(silent) continue
-            val latest=revisions.max()
-            val count=revisions.count { it>(last?.updated ?: 0L) }
+            val latest=if(scheduled) due.maxOf { it.updated } else revisions.max()
+            val count=if(scheduled) (dueKeys-sent).size else revisions.count { it>(last?.updated ?: 0L) }
             if(count==0) continue
             val channel="module."+f.id
             manager.createNotificationChannel(NotificationChannel(channel,f.title,NotificationManager.IMPORTANCE_DEFAULT))
             val open=Intent(app,MainActivity::class.java).setAction(Intent.ACTION_VIEW).setData(Uri.parse("aktime://modules/"+f.id))
             val link=PendingIntent.getActivity(app,0,open,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            val message=when(f.id) {
+                "planner" -> "Дел в плане на сегодня · ${due.size}"
+                "exams" -> "Событий в ближайшие три дня · ${due.size}"
+                "review" -> "Карточек к повторению · ${due.size}"
+                else -> "Обновлений · $count"
+            }
             val notice=Notification.Builder(app,channel)
-                .setContentTitle(f.title).setContentText("Обновлений · $count")
+                .setContentTitle(f.title).setContentText(message)
                 .setSmallIcon(ru.aktime.core.designsystem.R.drawable.ic_school)
                 .setVisibility(Notification.VISIBILITY_PRIVATE).setAutoCancel(true).setContentIntent(link).build()
             if(android.os.Build.VERSION.SDK_INT>=33 && app.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=
                 android.content.pm.PackageManager.PERMISSION_GRANTED) break
             manager.notify(f.id,1,notice)
-            repo.put(Note("alerts",f.id,f.title,updated=latest))
+            val marker=if(scheduled) mapOf("date" to today,"sent" to (sent+dueKeys).joinToString("\n")) else emptyMap()
+            repo.put(Note("alerts",f.id,f.title,marker,updated=latest))
         }
         return Result.success()
     }

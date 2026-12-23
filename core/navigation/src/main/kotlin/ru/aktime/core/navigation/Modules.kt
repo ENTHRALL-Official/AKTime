@@ -11,6 +11,7 @@ import ru.aktime.core.preferences.*
 @Serializable data object CatalogKey : NavKey
 @Serializable data class ConfigureKey(val id: String) : NavKey
 @Serializable data class ModuleKey(val id: String, val ref: String = "", val text: String = "") : NavKey
+@Serializable data class ScheduleDayKey(val date: String) : NavKey
 @Serializable data class GuideKey(val topicId: String = "", val questionId: String = "", val documentId: String = "") : NavKey
 
 abstract class ModuleFeature(

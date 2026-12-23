@@ -5,6 +5,8 @@ import org.junit.Test
 import androidx.datastore.preferences.core.*
 import ru.aktime.core.preferences.*
 import ru.aktime.core.navigation.Registry
+import ru.aktime.core.model.Note
+import java.time.LocalDateTime
 
 class RegistryTest {
     @Test fun discoverHideRestore() {
@@ -76,5 +78,20 @@ class RegistryTest {
         assertFalse(quiet(13,22,8))
         assertTrue(quiet(13,12,15))
         assertFalse(quiet(12,12,12))
+    }
+
+    @Test fun moduleRemindersFollowTheScheduleAndRetryTime() {
+        val now=LocalDateTime.parse("2026-12-17T10:00")
+        fun due(module:String,vararg fields:Pair<String,String>) =
+            isModuleReminderDue(Note(module,"id","",mapOf(*fields)),now)
+
+        assertFalse(due("planner","date" to "2026-12-18"))
+        assertTrue(due("planner","date" to "2026-12-17"))
+        assertTrue(due("exams","date" to "2026-12-19"))
+        assertFalse(due("exams","date" to "2026-12-20"))
+        assertTrue(due("review","date" to "2026-12-16"))
+        assertFalse(due("review","date" to "2026-12-16","last" to "2026-12-17"))
+        assertFalse(due("review","date" to "2026-12-18","again" to "2026-12-17T10:10"))
+        assertTrue(due("review","date" to "2026-12-18","again" to "2026-12-17T09:55"))
     }
 }

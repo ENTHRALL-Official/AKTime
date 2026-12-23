@@ -24,6 +24,8 @@ data class ImportRow(@PrimaryKey val source: String, val taskId: Long)
 interface AkDao {
     @Query("SELECT * FROM NotebookRow ORDER BY updated DESC, id")
     fun notes(): Flow<List<NotebookRow>>
+    @Query("SELECT * FROM NotebookRow WHERE module = :module AND id = :id")
+    suspend fun note(module: String, id: String): NotebookRow?
     @Upsert suspend fun putNote(note: NotebookRow)
     @Query("DELETE FROM NotebookRow WHERE module = :module AND id = :id")
     suspend fun deleteNote(module: String, id: String)

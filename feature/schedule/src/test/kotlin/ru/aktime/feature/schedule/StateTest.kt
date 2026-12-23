@@ -59,5 +59,14 @@ class StateTest {
         vm.month(month)
         assertEquals(month.atDay(3),vm.selection.value!!.day)
         vm.viewModelScope.cancel()
+
+        requests.clear()
+        val requested=LocalDate.of(2027,2,5)
+        val linked=ScheduleVm(repo,prefs,clock,SavedStateHandle(),requestedDay=requested.toString())
+        withTimeout(3000) { linked.selection.filterNotNull().first() }
+        runCurrent()
+        assertEquals(requested,linked.selection.value?.day)
+        assertEquals(listOf(listOf(requested.monday())),requests)
+        linked.viewModelScope.cancel()
     }
 }
