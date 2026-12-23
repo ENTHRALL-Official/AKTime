@@ -1,6 +1,6 @@
 # Документация AKTime
 
-[Скачать APK для Android 8.0+](https://github.com/ENTHRALL-Official/AKTime-Open/releases/latest/download/AKTime.apk) · [Что изменилось](https://github.com/ENTHRALL-Official/AKTime-Open/releases) · [Главная страница](../README.md)
+[Скачать APK для Android 8.0+](https://github.com/ENTHRALL-Official/AKTime/releases/latest/download/AKTime.apk) · [Что изменилось](https://github.com/ENTHRALL-Official/AKTime/releases) · [Главная страница](../README.md)
 
 ## Студентам
 

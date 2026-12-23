@@ -1,14 +1,14 @@
 # Сборка и проверка AKTime
 
-[Документация](README.md) · [Как предложить изменение](../.github/CONTRIBUTING.md) · [История проверок](https://github.com/ENTHRALL-Official/AKTime-Open/actions/workflows/ci.yml)
+[Документация](README.md) · [Как предложить изменение](../.github/CONTRIBUTING.md) · [История проверок](https://github.com/ENTHRALL-Official/AKTime/actions/workflows/ci.yml)
 
-Установочный файл лежит в [последнем выпуске](https://github.com/ENTHRALL-Official/AKTime-Open/releases/latest). Для работы с исходниками нужны JDK 25, Android SDK Platform 37.1 и Build Tools 36.0.0. Проект использует Gradle Wrapper и компилирует код для JVM 17.
+Установочный файл лежит в [последнем выпуске](https://github.com/ENTHRALL-Official/AKTime/releases/latest). Для работы с исходниками нужны JDK 25, Android SDK Platform 37.1 и Build Tools 36.0.0. Проект использует Gradle Wrapper и компилирует код для JVM 17.
 
 ## Подготовка
 
 ```sh
-git clone https://github.com/ENTHRALL-Official/AKTime-Open.git
-cd AKTime-Open
+git clone https://github.com/ENTHRALL-Official/AKTime.git
+cd AKTime
 ```
 
 В Android Studio откройте корень проекта и укажите JDK 25 в настройках Gradle. Для командной строки задайте `JAVA_HOME` и `ANDROID_HOME`. Если инструменты установлены в стандартные каталоги Windows, выполните в PowerShell
