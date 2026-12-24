@@ -25,8 +25,7 @@ class RegistryTest {
         assertEquals(17,registry.modules.size)
         assertTrue(registry.modules.single { it.id == "widgets" }.widgets.isEmpty())
         assertTrue(registry.all.none { it.id in setOf("board","teamwork","helpdesk","inbox") })
-        assertEquals(5,registry.visible(Profile()).size)
-        assertTrue(registry.visible(Profile()).all { it.id in setOf("schedule","settings","today","tasks","catalog") })
+        assertEquals(listOf("schedule", "settings"), registry.visible(Profile()).map { it.id })
         val all=mutablePreferencesOf()
         registry.modules.forEach { m ->
             all[stringPreferencesKey(m.size.id)]="small"
@@ -49,6 +48,26 @@ class RegistryTest {
         assertTrue(runCatching { Registry(installed+installed.first()) }.isFailure)
         all[stringSetPreferencesKey("today.hidden")]=registry.widgets.map { it.id }.toSet()
         assertTrue(registry.home(Profile(all)).isEmpty())
+    }
+    @Test fun defaultStyleAndExplicitNavigationChoices() {
+        val registry = Registry(installed)
+        assertEquals("glass", Profile()[Opt.preset])
+        val saved = Profile(preferencesOf(
+            stringPreferencesKey("nav.pins") to "tasks,catalog",
+            stringPreferencesKey("look.preset") to "classic"
+        ))
+        assertEquals("classic", saved[Opt.preset])
+        assertEquals(setOf("schedule", "settings", "tasks", "catalog"), registry.visible(saved).map { it.id }.toSet())
+        assertTrue(registry.enabled(Profile()).any { it.id == "today" })
+    }
+    @Test fun detailedTourTargetsAllModulesWithDisabledModuleInCatalog() {
+        val registry = Registry(installed)
+        val enabled = registry.available.map { it.id }.toSet() - "exams"
+        val steps = tourSteps(DetailedTour, registry, enabled)
+        assertEquals("tab/schedule", steps.first().anchor)
+        assertTrue(steps.any { it.anchor == "catalog/row/exams" && it.screen == ru.aktime.core.navigation.CatalogKey })
+        assertEquals(registry.modules.size, steps.count { it.anchor.startsWith("module/") || it.anchor.startsWith("catalog/row/") })
+        assertTrue(tourSteps(SimpleTour, registry, enabled).none { it.anchor == "tab/tasks" })
     }
     @Test fun hiddenCatalogIsStillReachableFromSettingsAndDoesNotUseAPin() {
         val registry = Registry(installed)

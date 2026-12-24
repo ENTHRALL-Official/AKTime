@@ -36,7 +36,7 @@ class PreferencesTest {
         val reopened = open()
         val restored = reopened.flow.first()
         assertEquals(before, restored)
-        assertEquals("glass", restored[Opt.preset])
+        assertEquals("classic", restored[Opt.preset])
         assertEquals("light", restored[Opt.theme])
         assertEquals("blue", restored[Opt.accent])
         val backup=reopened.exportSettings()

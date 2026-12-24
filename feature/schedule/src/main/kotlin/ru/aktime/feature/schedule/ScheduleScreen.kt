@@ -111,7 +111,7 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
             (maxHeight >= 540.dp || slots.size <= 5)
         val content: @Composable ColumnScope.() -> Unit = {
             if (focus.returnMonth == null && !low) {
-                Segments(listOf("Сегодня","Завтра","Месяц"), selectedIndex) {
+                Segments(listOf("Сегодня","Завтра","Месяц"), selectedIndex, Modifier.tourAnchor("schedule/dates")) {
                     if (it == 2) month(YearMonth.from(date)) else day(today.plusDays(it.toLong()), it, null)
                 }
             }
@@ -144,7 +144,6 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                 if (showDays) Days(date, today, p[Opt.weekend]) { pulse(); day(it, null, null) }
             }
             if (showDays) Spacer(Modifier.height(if (glass) 3.dp else 6.dp))
-            if(selected==null && LocalActions.current) ScheduleDayActions(date,LocalEdits.current.size)
             if(selected!=null && !low && selected.mondays().any { weeks.onDate(it)==null })
                 Text("— нет данных   ·   0 пар нет   ·   • классный час",style=MaterialTheme.typography.labelMedium)
             if(date==today && selected==null && !low && slots.size<=5 && slots.any { it.finished(now) } && slots.none { it.current(now) }) {
@@ -204,7 +203,7 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                                     TextButton({reveal=true}) { Text("Показать прошедшие · ${list.size}") }
                                     Button({day(today.plusDays(1),1,null)}) { Text("На завтра") }
                                 }
-                                else -> AdaptiveScheduleLayout(list, now, hide, fitAboveOverlay = d == today) { detail = it }
+                                else -> AdaptiveScheduleLayout(list, now, hide, fitAboveOverlay = true) { detail = it }
                             }
                         }
                     }
@@ -261,28 +260,6 @@ private fun LessonDetails(lesson: Lesson) {
     }
 }
 
-@Composable
-private fun ScheduleDayActions(date:LocalDate,changes:Int) {
-    val hidden=LocalProfile.current[Opt.hidden]
-    val visible=listOf("changes" to if(changes>0) "Замены · $changes" else "Замены",
-        "commute" to "Дорога и корпуса","shifts" to "Работа по сменам","planner" to "План недели")
-        .filterNot { it.first in hidden }
-    if(visible.isEmpty()) return
-    val nav=LocalNavigator.current
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        TextButton({ expanded=true }, modifier = Modifier.glassSurface(20.dp)) {
-            Glyph(Art.drawable.ic_calendar_view_day)
-            Text("План дня",Modifier.padding(start=8.dp))
-            if(changes>0) Text(" · замен $changes")
-        }
-        GlassDropdownMenu(expanded,{ expanded=false }) {
-            visible.forEach { (id,label) ->
-                DropdownMenuItem(text={ Text(label) },onClick={ expanded=false;nav.push(ModuleKey(id,date.toString())) })
-            }
-        }
-    }
-}
 
 @Composable
 private fun Days(date: LocalDate, today: LocalDate, weekend: Boolean, select: (LocalDate) -> Unit) {

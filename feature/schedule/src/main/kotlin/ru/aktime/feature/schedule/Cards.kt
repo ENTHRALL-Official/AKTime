@@ -109,7 +109,8 @@ fun AdaptiveScheduleLayout(
                 cells = subcompose(scale) {
                     slots.forEachIndexed { i, slot ->
                         key(slot.number) {
-                            Box(Modifier.clip(RoundedCornerShape(rhythm.radius))
+                            val anchor = if (slot == visible.firstOrNull()) Modifier.tourAnchor("schedule/pair") else Modifier
+                            Box(anchor.clip(RoundedCornerShape(rhythm.radius))
                                 .graphicsLayer { alpha = weights[i].value }) {
                                 if (fractions[i] > 0f) {
                                     PairCard(slot, now, scale) { pulse(); onClick(slot) }

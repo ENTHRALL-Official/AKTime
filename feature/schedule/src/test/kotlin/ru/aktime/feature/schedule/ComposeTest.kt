@@ -71,7 +71,10 @@ class ComposeTest {
         }
     }
 
-    @Test fun todayFitsAllLessonsAboveFloatingNavigation() {
+    @Test fun todayFitsAllLessonsAboveFloatingNavigation() = fitsAllLessonsAboveFloatingNavigation(day)
+    @Test fun tomorrowFitsAllLessonsAboveFloatingNavigation() = fitsAllLessonsAboveFloatingNavigation(day.minusDays(1))
+
+    private fun fitsAllLessonsAboveFloatingNavigation(today: LocalDate) {
         val lessons = (1..6).map { number ->
             val subject = "Пара $number"
             Lesson("$day", number, subject, subject, teacher = "Иванов А. В.", room = "307")
@@ -80,7 +83,7 @@ class ComposeTest {
             AkTheme(Profile()) {
                 CompositionLocalProvider(LocalScheduleBottomOverlay provides 88.dp) {
                     Box(Modifier.size(380.dp, 820.dp)) {
-                        ScheduleScreen(ScreenDate(day), listOf(week.copy(lessons = lessons)), day.atTime(7, 0),
+                        ScheduleScreen(ScreenDate(day), listOf(week.copy(lessons = lessons)), today.atTime(7, 0),
                             Load(loading = false), { _, _, _ -> }, {}, {}, {})
                     }
                 }

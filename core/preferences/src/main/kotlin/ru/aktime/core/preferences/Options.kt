@@ -14,7 +14,7 @@ class Hidden(id: String, title: String) : Option<Set<String>>(id, title, emptySe
 
 object Opt {
     val theme = Choice("look.theme","Тема","system","system" to "Системная","light" to "Светлая","dark" to "Тёмная")
-    val preset = Choice("look.preset", "Стиль оформления", "classic",
+    val preset = Choice("look.preset", "Стиль оформления", "glass",
         "classic" to "Классический", "glass" to "Жидкое стекло", "minimal" to "Минимализм", "pastel" to "Пастель")
     val dynamic = Flag("look.dynamic","Цвета обоев",false)
     val accent = Choice("look.accent","Акцент","teal","teal" to "Бирюзовый","blue" to "Синий","green" to "Зелёный","purple" to "Фиолетовый","pink" to "Розовый","orange" to "Оранжевый")
@@ -33,7 +33,7 @@ object Opt {
     val hidden = Hidden("nav.hidden","Подключённые модули")
     val labels = Choice("nav.labels","Подписи вкладок","all","all" to "Всегда","selected" to "Только активная","none" to "Только иконки")
     val tap = Flag("nav.tap","Вибрация при смене вкладок")
-    val catalogTab = Flag("nav.catalog","Вкладка «Модули»")
+    val catalogTab = Flag("nav.catalog","Вкладка «Модули»",false)
     val pins = Order("nav.pins","Закреплённые")
     val quietStart = NumberOption("alerts.start","Тишина с",22,(0..23).toList())
     val quietEnd = NumberOption("alerts.end","Тишина до",8,(0..23).toList())

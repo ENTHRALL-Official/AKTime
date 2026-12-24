@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -40,6 +41,7 @@ import ru.aktime.core.designsystem.R as Art
 import ru.aktime.core.navigation.*
 import android.os.Bundle
 import android.os.Build
+import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.graphics.luminance
 import androidx.activity.ComponentActivity
@@ -96,7 +98,7 @@ class MainActivity : ComponentActivity() {
                     controller.isAppearanceLightNavigationBars = !dark
                 }
                 CompositionLocalProvider(LocalRegistry provides app.registry) {
-                    key(profile.group.isEmpty()) { Root(profile, app.registry, request) { request=null } }
+                    key(profile.group.isBlank()) { Root(profile, app.registry, request) { request=null } }
                 }
             }
         }
@@ -106,13 +108,50 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Unit) {
     val onboarding = p.group.isBlank()
-    val tabs = registry.visible(p)
+    val normalTabs = registry.visible(p)
     val start = if (onboarding) registry.all.first { it.id == "onboarding" } else registry.start(p)
-    val stack = rememberNavBackStack(start.root)
+    val schedule = registry.tabs.first { it.id == "schedule" }.root
+    val normalStack = rememberNavBackStack(start.root)
+    val tourStack = rememberNavBackStack(schedule)
+    val context = LocalContext.current
+    val tourPreferences = remember(context) { context.getSharedPreferences("app_tour", Context.MODE_PRIVATE) }
+    val offeredKey = "automatic_offer_shown"
+    var choosingTour by rememberSaveable { mutableStateOf(!onboarding && !tourPreferences.getBoolean(offeredKey, false)) }
+    var manualChooser by rememberSaveable { mutableStateOf(false) }
+    var tourMode by rememberSaveable { mutableStateOf("") }
+    var tourIndex by rememberSaveable { mutableIntStateOf(0) }
+    val finishTour = {
+        tourMode = ""
+        tourIndex = 0
+        choosingTour = false
+        manualChooser = false
+    }
+    val enabledIds = registry.enabled(p).map { it.id }.toSet()
+    val steps = remember(tourMode, registry, enabledIds) {
+        if (tourMode.isEmpty()) emptyList() else tourSteps(tourMode, registry, enabledIds)
+    }
+    val step = steps.getOrNull(tourIndex)
+    var targetBounds by remember(step) { mutableStateOf<Rect?>(null) }
+    val target = remember(step) { step?.let { TourTarget(it.anchor) { bounds -> targetBounds = bounds } } }
+    val stack = if (step == null) normalStack else tourStack
     val nav = remember(stack) { Navigator(stack) }
+    val tabs = if (tourMode == DetailedTour) {
+        val ids = normalTabs.map { it.id }.toSet() + setOf("tasks", "catalog")
+        p.sorted(registry.tabs.filter { it.id in ids }, Opt.tabs) { it.id }.let { ordered ->
+            val required = setOf("schedule", "settings", "tasks", "catalog")
+            val extra = ordered.firstOrNull { it.id !in required }
+            ordered.filter { it.id in required || it == extra }
+        }
+    } else normalTabs
+    LaunchedEffect(choosingTour) {
+        if (choosingTour) tourPreferences.edit().putBoolean(offeredKey, true).apply()
+    }
+    LaunchedEffect(step, nav) {
+        if (step != null) nav.select(step.screen)
+    }
     val enabledModuleIds = registry.enabled(p).filterIsInstance<ModuleFeature>().map { it.id }.toSet()
-    LaunchedEffect(request,onboarding,enabledModuleIds) {
-        if(!onboarding && request!=null) {
+    LaunchedEffect(request,onboarding,enabledModuleIds,choosingTour,step != null) {
+        if(!onboarding && !choosingTour && step == null && request!=null) {
             if (request !is ModuleKey || request.id in enabledModuleIds) nav.push(request)
             consume()
         }
@@ -122,16 +161,15 @@ private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Un
     val colors = MaterialTheme.colorScheme
     val rhythm = LocalRhythm.current
     val provider = koinEntryProvider<NavKey>()
-    LaunchedEffect(tabs,p[Opt.hidden],onboarding,enabledModuleIds) {
+    LaunchedEffect(p[Opt.hidden],onboarding,enabledModuleIds,start.root) {
         if (!onboarding) {
             val hidden = (registry.available - registry.enabled(p).toSet()).map { it.root }
-            val blocked = stack.filter { it in hidden || (it is ModuleKey && it.id !in enabledModuleIds) }
-            if (stack.firstOrNull() in blocked || (stack.firstOrNull()==CatalogKey && !p[Opt.catalogTab])) {
-                if (stack.firstOrNull()==CatalogKey && !p[Opt.catalogTab]) stack.removeAt(0)
-                stack.removeAll { it == start.root }
-                stack.add(0, start.root)
+            val blocked = normalStack.filter { it in hidden || (it is ModuleKey && it.id !in enabledModuleIds) }
+            if (normalStack.firstOrNull() in blocked) {
+                normalStack.removeAll { it == start.root }
+                normalStack.add(0, start.root)
             }
-            stack.removeAll { it in blocked }
+            normalStack.removeAll { it in blocked }
         }
     }
     val content: @Composable () -> Unit = {
@@ -163,10 +201,13 @@ private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Un
                 item(selected = selected, onClick = {
                     if (!selected) pulse()
                     nav.select(feature.root)
-                }, icon = { Glyph(feature.icon, label = if (iconsOnly || (!selected && p[Opt.labels] == "selected")) feature.title else null) },
+                }, icon = {
+                    Box(Modifier.tourAnchor("tab/${feature.id}")) {
+                        Glyph(feature.icon, label = if (iconsOnly || (!selected && p[Opt.labels] == "selected")) feature.title else null)
+                    }
+                },
                     label = if (iconsOnly) null else {
                         { val text = when(feature.id) {
-                            "schedule" -> if(availableLabelWidth < (if (glass) 78f else 66f) * density.fontScale) "Пары" else feature.title
                             "guide" -> "Справка"
                             "catchup" -> "Догнать"
                             "career" -> "Работа"
@@ -187,13 +228,37 @@ private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Un
                     }, alwaysShowLabel = p[Opt.labels] == "all")
             }
     }
-    CompositionLocalProvider(LocalNavigator provides nav) {
-        LiquidGlassHost {
-            if (onboarding) content() else AkNavigation(
-                glass, active is ScheduleDayKey || active == registry.all.firstOrNull { it.id == "schedule" }?.root,
-                navigationItems, content
-            )
+    val openTour = { manualChooser = true; choosingTour = true }
+    CompositionLocalProvider(LocalNavigator provides nav, LocalTourTarget provides target,
+        LocalOpenTour provides openTour) {
+        Box(Modifier.fillMaxSize()) {
+            Box(if (step == null) Modifier.fillMaxSize() else Modifier.fillMaxSize().clearAndSetSemantics {}) {
+                LiquidGlassHost {
+                    if (onboarding) content() else AkNavigation(
+                        glass, active is ScheduleDayKey || active == schedule, navigationItems, content
+                    )
+                }
+            }
+            if (step != null) {
+                BackHandler(onBack = finishTour)
+                TourOverlay(step, tourIndex, steps.size,
+                    targetBounds.takeIf { active == step.screen },
+                    skip = finishTour, next = {
+                        if (tourIndex == steps.lastIndex) finishTour() else tourIndex++
+                    })
+            }
         }
+    }
+    if (choosingTour) {
+        TourChooser(manualChooser, finishTour, start = { mode ->
+            Navigator(tourStack).select(schedule)
+            tourIndex = 0
+            tourMode = mode
+            choosingTour = false
+        }, reset = {
+            tourPreferences.edit().remove(offeredKey).apply()
+            finishTour()
+        })
     }
 }
 

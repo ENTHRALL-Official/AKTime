@@ -46,12 +46,15 @@ class Registry(features: List<AkFeature>) {
     fun enabled(p: Profile) = available.filter { it.isRequired || it.id !in p[Opt.hidden] }
     fun catalog(p: Profile) = enabled(p).filterNot { it.id=="catalog" }
     fun enabledWidgets(p: Profile) = enabled(p).flatMap { it.widgets }
-    fun pinned(p: Profile) = p[Opt.pins].ifBlank { tabs.joinToString(",") { it.id } }.split(",")
+    fun pinned(p: Profile) = p[Opt.pins].split(",").filter(String::isNotEmpty)
+    fun showsCatalogTab(p: Profile) = p[Opt.catalogTab] ||
+        (!p.hasSaved(Opt.catalogTab) && "catalog" in pinned(p))
     fun visible(p: Profile): List<AkFeature> {
         val ids = pinned(p)
-        val primary = mandatory.map { it.id }.filter { it!="catalog" || p[Opt.catalogTab] }
+        val catalogTab = showsCatalogTab(p)
+        val primary = mandatory.map { it.id }.filter { it!="catalog" || catalogTab }
         val candidates = enabled(p).filter {
-            (it.id!="catalog" || p[Opt.catalogTab]) && (it.id in ids || it.id in primary)
+            (it.id!="catalog" || catalogTab) && (it.id in ids || it.id in primary)
         }
         val ordered = p.sorted(candidates.sortedBy { ids.indexOf(it.id).let { i -> if (i < 0) Int.MAX_VALUE else i } }, Opt.tabs) { it.id }
         val extra = ordered.filter { it.id !in primary }.take((5 - primary.size).coerceAtLeast(0))

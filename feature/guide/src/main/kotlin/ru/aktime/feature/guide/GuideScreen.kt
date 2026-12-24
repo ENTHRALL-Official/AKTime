@@ -102,7 +102,7 @@ private fun Questions(list:List<GuideAnswer>,topic:String,missing:Boolean) {
     LazyColumn(Modifier.fillMaxSize(),state=state,contentPadding=PaddingValues(start=16.dp,end=16.dp,bottom=24.dp),
         verticalArrangement=Arrangement.spacedBy(8.dp)) {
         item("search","search") {
-            OutlinedTextField(query,{query=it.take(180)},Modifier.fillMaxWidth(),label={ Text("Что хочешь узнать?") },
+            OutlinedTextField(query,{query=it.take(180)},Modifier.fillMaxWidth().tourAnchor("guide/search"),label={ Text("Что хочешь узнать?") },
                 singleLine=true,leadingIcon={ Glyph(Art.drawable.ic_search) },trailingIcon={
                     if(query.isNotEmpty()) Action(Art.drawable.ic_close,"Очистить поиск") {query=""}
                 })

@@ -170,7 +170,7 @@ private fun Summary(day: DayDigest, now: LocalDateTime) {
         Phase.FREE -> "День без пар"
         Phase.UNTIMED -> "Есть пары без времени"
     }
-    Panel(Modifier.fillMaxWidth()) {
+    Panel(Modifier.fillMaxWidth().tourAnchor("today/summary")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Glyph(when(day.phase) {

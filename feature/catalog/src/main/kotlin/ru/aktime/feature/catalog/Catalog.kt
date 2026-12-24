@@ -65,7 +65,7 @@ object Feature : AkFeature {
             if (feature == null) Button(nav::back) { Text("Модуль недоступен · назад") }
             else if (feature !in LocalRegistry.current.enabled(LocalProfile.current)) Configure(feature.id)
             else Column(Modifier.widthIn(max=920.dp).fillMaxSize().imePadding()) {
-                Top(feature.title) {
+                Top(feature.title, "module/${feature.id}") {
                     Action(Art.drawable.ic_info,"Справка") {
                         val help = moduleHelp[feature.id]
                         nav.push(if(feature.topic=="app" && help!=null) GuideKey(questionId=help) else GuideKey(feature.topic))
@@ -78,7 +78,7 @@ object Feature : AkFeature {
     }
 }
 
-@Composable private fun Top(title:String, actions:@Composable RowScope.()->Unit={}) {
+@Composable private fun Top(title:String, anchor:String?=null, actions:@Composable RowScope.()->Unit={}) {
     val nav = LocalNavigator.current
     val density=androidx.compose.ui.platform.LocalDensity.current
     val width=androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width/density.density
@@ -99,7 +99,8 @@ object Feature : AkFeature {
     }
     Row(Modifier.fillMaxWidth().padding(horizontal=8.dp).heightIn(min=56.dp),verticalAlignment=Alignment.CenterVertically) {
         if(nav.stack.size>1) Action(Art.drawable.ic_arrow_back,"Назад",onClick=nav::back)
-        Text(heading,Modifier.weight(1f).padding(horizontal=4.dp).semantics {
+        val target = if (anchor == null) Modifier else Modifier.tourAnchor(anchor)
+        Text(heading,Modifier.weight(1f).then(target).padding(horizontal=4.dp).semantics {
             heading()
             if(narrow) contentDescription=title
         },style=if(narrow) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleLarge)
@@ -126,7 +127,9 @@ internal val kits = linkedMapOf(
     var query by rememberSaveable { mutableStateOf("") }
     var kit by rememberSaveable { mutableStateOf("") }
     var undo by rememberSaveable { mutableStateOf<List<String>?>(null) }
-    val entries = registry.catalog(p)
+    val tour = LocalTourTarget.current
+    val tourRow = tour?.id?.takeIf { it.startsWith("catalog/row/") }?.substringAfterLast('/')
+    val entries = if (tourRow == null) registry.catalog(p) else registry.available.filterNot { it == Feature }
     val options = registry.available.filterNot { it == Feature }
     val answers by koinInject<GuideRepository>().answers.collectAsStateWithLifecycle(emptyList())
     val hiddenHelp = remember(p[Opt.hidden]) { p[Opt.hidden].mapNotNull { moduleHelp[it] }.toSet() }
@@ -135,32 +138,40 @@ internal val kits = linkedMapOf(
             GuideSearch(answers.filterNot { it.id in hiddenHelp }).find(query).take(5)
         }
     }
-    val groups = remember(query,entries) {
+    val visibleQuery = if (tourRow == null) query else ""
+    val groups = remember(visibleQuery,entries) {
         val words=mapOf("tasks" to "дз домашка задания дедлайн","commute" to "автобус дорога кабинет корпус как добраться",
             "catchup" to "пропустил болел догнать прогул","exams" to "экзамен зачёт билеты","contacts" to "справка куда идти общага",
             "support" to "стипуха деньги льготы","materials" to "файлы методички лекции конспекты","debts" to "хвосты пересдать",
             "reader" to "голос слушать озвучить","changes" to "отмена перенесли заменили",
             "review" to "карточки запомнить","career" to "резюме вакансии","planner" to "окна свободное время",
             "shifts" to "подработка график")
-        entries.filter { (it.title + " " + words[it.id].orEmpty()+" "+ (it as? ModuleFeature)?.let { f -> f.description+" "+f.category }.orEmpty()).searchKey().contains(query.searchKey()) }
+        entries.filter { (it.title + " " + words[it.id].orEmpty()+" "+ (it as? ModuleFeature)?.let { f -> f.description+" "+f.category }.orEmpty()).searchKey().contains(visibleQuery.searchKey()) }
             .groupBy { (it as? ModuleFeature)?.category ?: "Основные" }
     }
     val enabled = registry.enabled(p)
     val notes by koinInject<Workbook>().notes.collectAsStateWithLifecycle(emptyList())
     val counts = remember(notes,p) { notes.filter { it.forStudent(p.group,p.subgroup) }.groupingBy { it.module }.eachCount() }
+    val listState = rememberLazyListState()
+    val rowIndex = if (tourRow == null) -1 else groups.entries.flatMap { (title, features) ->
+        listOf("group/$title") + features.map { it.id }
+    }.indexOf(tourRow)
+    LaunchedEffect(rowIndex) {
+        if (rowIndex >= 0) listState.scrollToItem(rowIndex)
+    }
     Column(Modifier.widthIn(max=840.dp).fillMaxSize().imePadding()) {
         Top("Модули") { TextButton({ kit="+" }) { Text("Наборы") } }
-        OutlinedTextField(query,{query=it},Modifier.fillMaxWidth().padding(horizontal=16.dp),
+        OutlinedTextField(visibleQuery,{query=it},Modifier.fillMaxWidth().padding(horizontal=16.dp).tourAnchor("catalog/search"),
             placeholder={ Text("Модуль или вопрос АКТ") },singleLine=true,leadingIcon={ Glyph(Art.drawable.ic_search) },
             trailingIcon={ if(query.isNotEmpty()) Action(Art.drawable.ic_close,"Очистить поиск"){query=""} })
-        LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            undo?.let { saved ->
+        LazyColumn(Modifier.fillMaxSize(),state=listState,contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            undo?.takeIf { tourRow == null }?.let { saved ->
                 item("undo","undo") { TextButton({scope.launch {
                     prefs.configure(saved[0].split(',').filter(String::isNotEmpty).toSet(),saved[1],saved[2],order=saved[3])
                     undo=null
                 }}) { Text("Отменить применение набора") } }
             }
-            items(hits,key={"answer/"+it.id},contentType={"guide"}) { a ->
+            items(if (tourRow == null) hits else emptyList(),key={"answer/"+it.id},contentType={"guide"}) { a ->
                 TextButton({nav.push(GuideKey(questionId=a.id))}) { Text(a.title) }
             }
             if(hits.isEmpty() && groups.isEmpty()) item("empty","label"){
@@ -170,14 +181,14 @@ internal val kits = linkedMapOf(
             groups.forEach { (title,features) ->
                 item("group/$title","label") { Text(title,Modifier.padding(top=8.dp).semantics { heading() },style=MaterialTheme.typography.titleMedium) }
                 items(features,key={it.id},contentType={"module"}) { f ->
-
-                    Panel(Modifier.fillMaxWidth()) {
+                    Panel(Modifier.fillMaxWidth().tourAnchor("catalog/row/${f.id}")) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
-                            Row(Modifier.weight(1f).clickable { nav.push(f.root) }
+                            Row(Modifier.weight(1f).clickable(enabled = f in enabled) { nav.push(f.root) }
                                 .heightIn(min=56.dp).padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                                 Glyph(f.icon,tint=MaterialTheme.colorScheme.primary)
                                 Column(Modifier.padding(start=12.dp)) {
                                     Text(f.title,style=MaterialTheme.typography.titleMedium)
+                                    if (f !in enabled) Text("Отключён",style=MaterialTheme.typography.labelMedium)
                                     if(f is ModuleFeature) {
                                         Text(f.description,style=MaterialTheme.typography.bodyMedium)
                                         counts[f.id]?.let { Text("Записей · $it",style=MaterialTheme.typography.labelMedium) }

@@ -196,7 +196,8 @@ private fun TaskRoute(vm: TaskVm = koinViewModel(),seed:NewTaskKey?=null) {
             }
         }
         SnackbarHost(snackbar,Modifier.align(Alignment.BottomCenter).padding(bottom=84.dp))
-        FloatingActionButton(onClick = { pulse(); editId = 0L }, modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 16.dp),
+        FloatingActionButton(onClick = { pulse(); editId = 0L },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 16.dp).tourAnchor("tasks/add"),
             containerColor = MaterialTheme.colorScheme.primary) { Glyph(Art.drawable.ic_add, label = "Добавить задание") }
     }
     editId?.let { id ->

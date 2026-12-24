@@ -42,7 +42,7 @@ import kotlinx.coroutines.Dispatchers
 
 object Feature : AkFeature {
     override val id = "schedule"
-    override val title = "Расписание"
+    override val title = "Пары"
     override val icon = Art.drawable.ic_calendar_month
     override val defaultOrder = 1
     override val root = Schedule

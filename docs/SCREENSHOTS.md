@@ -2,14 +2,14 @@
 
 Экраны приложения показаны в тёмном режиме со стилем «Жидкое стекло». Учебные записи, расписание, работы и суммы в примерах демонстрационные. Нажмите на изображение, чтобы открыть его в полном размере.
 
-[Руководство](USER_GUIDE.md) · [Модули](MODULES.md) · [Изменения 1.1.2](CHANGELOG.md#112)
+[Руководство](USER_GUIDE.md) · [Модули](MODULES.md) · [Изменения 1.1.3](CHANGELOG.md#113)
 
 ## Расписание и справочник
 
 <table>
   <tr>
     <td width="33%" align="center" valign="top">
-      <strong>Расписание на день</strong><br>
+      <strong>Пары на сегодня</strong><br>
       <a href="screenshots/day.png"><img src="screenshots/day.png" alt="Время занятий, аудитории и подгруппы" width="230"></a>
     </td>
     <td width="33%" align="center" valign="top">
@@ -22,6 +22,16 @@
     </td>
   </tr>
 </table>
+
+**[Пары на завтра](screenshots/tomorrow.png)**
+
+[![Расписание на завтра с шестью парами](screenshots/tomorrow.png)](screenshots/tomorrow.png)
+
+## Гайды
+
+| Выбор гайда | Шаг подробного гайда | Запуск из настроек |
+| --- | --- | --- |
+| [![Простой и подробный гайды](screenshots/tour-choice.png)](screenshots/tour-choice.png) | [![Подсветка вкладки «Задания»](screenshots/tour-step.png)](screenshots/tour-step.png) | [![Гайд в настройках](screenshots/tour-settings.png)](screenshots/tour-settings.png) |
 
 ## План недели и дорога
 

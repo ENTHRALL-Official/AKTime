@@ -76,6 +76,7 @@ private data class Section(val id: String, val label: String, val icon: Int,
 
 @Composable
 private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="") {
+    val openTour = LocalOpenTour.current
     val p = LocalProfile.current
     val registry = LocalRegistry.current
     val sections = remember(registry,p[Opt.hidden]) {
@@ -146,6 +147,10 @@ private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="
                     verticalArrangement = Arrangement.spacedBy(gap)) {
                     if (section == null) {
                         Panel {
+                            if (openTour != null && matches("Гайд обучение")) {
+                                Line("Гайд", leading = Art.drawable.ic_menu_book,
+                                    modifier = Modifier.tourAnchor("settings/tour"), click = openTour)
+                            }
                             if (matches("Моя группа " + p.name)) Line("Моя группа", p.name, Art.drawable.ic_group) { page = "group" }
                             if (matches("Подгруппа")) Line("Подгруппа", if (p.subgroup == 0) "Обе" else p.subgroup.toString(),
                                 Art.drawable.ic_school) { sub = true }
@@ -166,7 +171,8 @@ private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="
                         }
                         if (search && query.isNotEmpty() && searchOptions.isEmpty() && sections.none { matches(it.label) } &&
                             listOf("Моя группа " + p.name,"Подгруппа","Сокращённые дни звонки",weekdayLabelsTitle,
-                                storageSearch,"Резервная копия восстановление","Управление модулями Подключённые модули").none(matches)) Text("Ничего не найдено")
+                                storageSearch,"Резервная копия восстановление","Управление модулями Подключённые модули",
+                                "Гайд обучение").none(matches)) Text("Ничего не найдено")
                     }
                     if (page == "look") {
                         Panel(Modifier.fillMaxWidth(), color = colors.primaryContainer) {
@@ -239,9 +245,10 @@ private fun WeekdayLabels(profile: Profile, save: (DayOfWeek, String) -> Unit) {
 }
 
 @Composable
-private fun Line(title: String, value: String = "", leading: Int? = null, end: Int = Art.drawable.ic_chevron_right, click: () -> Unit) {
+private fun Line(title: String, value: String = "", leading: Int? = null, end: Int = Art.drawable.ic_chevron_right,
+                 modifier: Modifier = Modifier, click: () -> Unit) {
     val pulse = rememberPulse()
-    Row(Modifier.fillMaxWidth().clickable { pulse(); click() }.heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 6.dp),
+    Row(modifier.fillMaxWidth().clickable { pulse(); click() }.heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         if (leading != null) Glyph(leading, tint = MaterialTheme.colorScheme.primary)
         Text(title, Modifier.weight(1f))
@@ -373,7 +380,7 @@ private fun ModuleManager(vm:SettingsVm,registry:Registry,p:Profile) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom=24.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Panel(Modifier.fillMaxWidth()) {
-            Toggle(Opt.catalogTab.title,p[Opt.catalogTab]) { vm.set(Opt.catalogTab,it) }
+            Toggle(Opt.catalogTab.title,registry.showsCatalogTab(p)) { vm.set(Opt.catalogTab,it) }
             Line("Открыть каталог",leading=Art.drawable.ic_widgets) { nav.push(CatalogKey) }
         }
         OutlinedTextField(filter,{filter=it},Modifier.fillMaxWidth(),singleLine=true,

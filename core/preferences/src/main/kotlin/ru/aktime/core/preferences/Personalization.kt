@@ -35,6 +35,7 @@ data class Profile(private val data: Preferences = emptyPreferences()) {
     val last get() = data[lastKey] ?: "today"
     fun weekdayLabel(day: DayOfWeek): String? = data[weekdayLabelKeys.getValue(day)]
     operator fun <T : Any> get(option: Option<T>): T = data[option.key] ?: option.default
+    fun hasSaved(option: Option<*>): Boolean = option.key in data
     fun <T> sorted(items: List<T>, order: Order, id: (T) -> String): List<T> {
         val keys = get(order).split(",")
         return items.sortedBy { item -> keys.indexOf(id(item)).takeIf { it >= 0 } ?: Int.MAX_VALUE }

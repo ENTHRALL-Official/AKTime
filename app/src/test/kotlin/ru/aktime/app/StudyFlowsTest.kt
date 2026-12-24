@@ -1,6 +1,8 @@
 package ru.aktime.app
 
 import android.graphics.Bitmap
+import androidx.datastore.preferences.core.preferencesOf
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.compose.runtime.*
 import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -20,6 +22,7 @@ import ru.aktime.core.designsystem.AkTheme
 import ru.aktime.core.model.*
 import ru.aktime.core.navigation.*
 import ru.aktime.core.preferences.Profile
+import ru.aktime.core.preferences.Opt
 import ru.aktime.core.common.MoscowClock
 import java.io.File
 
@@ -53,10 +56,12 @@ class StudyFlowsTest {
                 "before" to "№ 2 · 103","after" to "№ 2 · 405","date" to now.toString(),"newDate" to now.toString()),
                 updated=fixed.atZone(java.time.ZoneId.of("Europe/Moscow")).toInstant().toEpochMilli()))
         }
+        val classic = Profile(preferencesOf(stringPreferencesKey(Opt.preset.id) to "classic"))
+        if (id == "budget") runBlocking { app.preferences.set(Opt.preset, "classic") }
         ui.setContent {
             nav=Navigator(rememberNavBackStack(target))
             CompositionLocalProvider(LocalNavigator provides nav, LocalRegistry provides app.registry) {
-                val profile = if (id == "budget") app.preferences.flow.collectAsState(Profile()).value else Profile()
+                val profile = if (id == "budget") app.preferences.flow.collectAsState(classic).value else classic
                 AkTheme(profile) { Surface { feature.Screen(target) } }
             }
         }

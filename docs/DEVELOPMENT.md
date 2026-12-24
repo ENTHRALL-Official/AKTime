@@ -38,7 +38,7 @@ aapt dump badging AKTime.apk
 apksigner verify --verbose --print-certs AKTime.apk
 ```
 
-В GitHub Releases используйте тег вида `v1.1.2`. Прикладывайте подписанный файл с постоянным именем **AKTime.apk**, чтобы кнопка загрузки в README вела на свежую версию. Перед публикацией сравните подпись APK с подписью предыдущего официального выпуска. После загрузки проверьте SHA-256 вложения. Ключи, пароли и личные резервные копии храните вне репозитория.
+В GitHub Releases используйте тег вида `v1.1.3`. Прикладывайте подписанный файл с постоянным именем **AKTime.apk**, чтобы кнопка загрузки в README вела на свежую версию. Перед публикацией сравните подпись APK с подписью предыдущего официального выпуска. После загрузки проверьте SHA-256 вложения. Ключи, пароли и личные резервные копии храните вне репозитория.
 
 ## Проверки
 
@@ -103,6 +103,14 @@ python tools/guide/test_audit.py
 
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest --tests '*DocumentationScreenshotsTest'
+```
+
+Для снимков вместе с нижней панелью и гайдами запустите отдельный набор на демонстрационном профиле.
+
+```powershell
+$env:AKTIME_CAPTURE_RELEASE_GALLERY = '1'
+.\gradlew.bat :app:testDebugUnitTest --tests '*ReleaseGalleryTest'
+Remove-Item Env:AKTIME_CAPTURE_RELEASE_GALLERY
 ```
 
 Файлы размером 360 × 800 появляются в `app/build/documentation-screenshots/`. Проверьте текст, контраст и содержимое кадра. Затем замените одноимённые PNG в [галерее](screenshots). Снимки виджетов рабочего стола получают отдельно, а эталоны регрессионных тестов хранятся в каталогах `reference`. Для выпуска проверьте [журнал изменений](CHANGELOG.md), добавьте ссылку на [галерею](SCREENSHOTS.md) в описание GitHub Releases и проверьте скачивание APK без входа.
