@@ -15,30 +15,15 @@
   Android 8.0+ · <a href="docs/CHANGELOG.md#111">Что нового в 1.1.1</a> · <a href="docs/README.md">Документация</a>
 </p>
 
-## Виджеты на рабочем столе
-
-**«Сегодня»** и **«Завтра»** можно разместить рядом. В каждом виджете 4×2 помещаются до восьми пар без прокрутки, со временем начала и окончания, предметом и кабинетом.
-
-Откройте **«Модули» → «Виджеты»**, выберите день и нажмите «Добавить на рабочий стол». Тему, цвет акцента и прозрачность можно менять отдельно. Оформление уже добавленного виджета обновляется сразу.
+## Скриншоты
 
 <table>
   <tr>
-    <td width="50%" align="center" valign="top">
-      <strong>Сегодня и завтра</strong><br>
-      <a href="docs/screenshots/widgets-home.png"><img src="docs/screenshots/widgets-home.png" alt="Тёмный виджет на восемь пар и светлый виджет на завтра" width="260"></a>
-    </td>
-    <td width="50%" align="center" valign="top">
-      <strong>Настройка оформления</strong><br>
-      <a href="docs/screenshots/widgets-settings.png"><img src="docs/screenshots/widgets-settings.png" alt="Выбор дня, предпросмотр и настройки темы виджета" width="260"></a>
+    <td colspan="3" align="center">
+      <a href="docs/screenshots/widget-today.png"><img src="docs/screenshots/widget-today.png" alt="Виджет «Сегодня», восемь пар" width="290"></a>
+      <a href="docs/screenshots/widget-tomorrow.png"><img src="docs/screenshots/widget-tomorrow.png" alt="Виджет «Завтра», расписание со второй пары" width="290"></a>
     </td>
   </tr>
-</table>
-
-## Скриншоты
-
-Экраны AKTime 1.1.0 в тёмной теме с демонстрационными данными. [Все 19 экранов](docs/SCREENSHOTS.md)
-
-<table>
   <tr>
     <td width="33%" align="center" valign="top">
       <strong>Расписание на день</strong><br>
@@ -74,6 +59,7 @@
 1. [Скачайте AKTime.apk](https://github.com/ENTHRALL-Official/AKTime/releases/latest/download/AKTime.apk) на телефон, откройте файл и нажмите «Установить». Если AKTime уже установлен, выберите «Обновить».
 2. Найдите группу, например «РПО-62», и выберите подгруппу. Вариант «Обе» покажет все аудитории и всех преподавателей пары.
 3. Откройте **«Расписание»** с доступом к интернету. AKTime загрузит текущую и следующую недели с [сайта АКТ](https://arcotel.ru/studentam/raspisanie-i-grafiki/raspisanie-zanyatiy-studentov-ochnoy-i-vecherney-form-obucheniya). Сохранённые дни можно смотреть без сети.
+4. Чтобы добавить расписание на рабочий стол, откройте «Модули» → «Виджеты», выберите «Сегодня» или «Завтра» и нажмите «Добавить на рабочий стол».
 
 ## Что умеет AKTime
 
