@@ -1,0 +1,7 @@
+<resources>
+    <string name="schedule_widget_name">AKTime · Расписание</string>
+    <string name="schedule_widget_today">Сегодня</string>
+    <string name="schedule_widget_tomorrow">Завтра</string>
+    <string name="schedule_widget_description">Все пары на сегодня или завтра</string>
+    <string name="schedule_widget_loading">Расписание загружается</string>
+</resources>

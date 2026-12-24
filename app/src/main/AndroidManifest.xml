@@ -25,6 +25,7 @@
                 <data android:scheme="aktime"/>
                 <data android:host="guide"/>
                 <data android:host="modules"/>
+                <data android:host="schedule"/>
             </intent-filter>
         </activity>
     </application>

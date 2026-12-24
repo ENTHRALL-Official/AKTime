@@ -22,7 +22,8 @@ class RegistryTest {
 
     @Test fun moduleDiscoveryAndWidgets() {
         val registry=Registry(installed)
-        assertEquals(16,registry.modules.size)
+        assertEquals(17,registry.modules.size)
+        assertTrue(registry.modules.single { it.id == "widgets" }.widgets.isEmpty())
         assertTrue(registry.all.none { it.id in setOf("board","teamwork","helpdesk","inbox") })
         assertEquals(5,registry.visible(Profile()).size)
         assertTrue(registry.visible(Profile()).all { it.id in setOf("schedule","settings","today","tasks","catalog") })
@@ -32,7 +33,7 @@ class RegistryTest {
             assertFalse(m.isRequired)
         }
         registry.modules.forEach { m ->
-            val id=m.widgets.single().id
+            val id=m.widgets.singleOrNull()?.id ?: return@forEach
             val key=stringSetPreferencesKey("nav.hidden")
             all[key]=emptySet()
             assertTrue(registry.home(Profile(all)).any { it.id==id })

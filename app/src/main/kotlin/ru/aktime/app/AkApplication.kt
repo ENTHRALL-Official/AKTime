@@ -1,6 +1,7 @@
 package ru.aktime.app
 
 import android.app.Application
+import android.content.res.Configuration
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.koin.android.ext.koin.androidContext
@@ -12,6 +13,7 @@ import ru.aktime.core.data.*
 import ru.aktime.core.navigation.Registry
 import ru.aktime.core.network.Arcotel
 import ru.aktime.core.preferences.*
+import ru.aktime.feature.widgets.ScheduleWidgets
 
 class AkApplication : Application(), SyncHost, androidx.work.Configuration.Provider {
     override val workManagerConfiguration by lazy { androidx.work.Configuration.Builder().build() }
@@ -19,6 +21,11 @@ class AkApplication : Application(), SyncHost, androidx.work.Configuration.Provi
     override val repository by lazy { LocalRepository.create(this, Arcotel()) }
     override val preferences by lazy { Personalization(akPreferences) }
     val registry = Registry(installed)
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        ScheduleWidgets.onConfigurationChanged(this)
+    }
+
     override fun onCreate() {
         super.onCreate()
         startKoin {
@@ -31,6 +38,7 @@ class AkApplication : Application(), SyncHost, androidx.work.Configuration.Provi
             } + installed.map { it.koinModule })
         }
         scope.launch { repository.initialize() }
+        scope.launch { ScheduleWidgets.observe(this@AkApplication, preferences, repository) }
         SyncWorker.schedule(this)
         scope.launch { preferences.flow.collect { ModuleWorker.update(this@AkApplication,it) } }
         scope.launch {

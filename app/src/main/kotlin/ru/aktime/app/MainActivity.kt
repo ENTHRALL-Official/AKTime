@@ -60,6 +60,8 @@ class MainActivity : ComponentActivity() {
             when (uri.host) {
                 "guide" -> GuideKey(questionId=id)
                 "modules" -> if(id.isEmpty()) CatalogKey else ModuleKey(id)
+                "schedule" -> runCatching { LocalDate.parse(id) }.getOrNull()
+                    ?.takeIf { it.year in 1..9999 }?.let { ScheduleDayKey(it.toString()) }
                 else -> null
             }
         }
