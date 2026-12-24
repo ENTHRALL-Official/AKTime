@@ -20,8 +20,8 @@
 <table>
   <tr>
     <td colspan="3" align="center">
-      <a href="docs/screenshots/widget-today.png"><img src="docs/screenshots/widget-today.png" alt="Виджет «Сегодня», восемь пар" width="290"></a>
-      <a href="docs/screenshots/widget-tomorrow.png"><img src="docs/screenshots/widget-tomorrow.png" alt="Виджет «Завтра», расписание со второй пары" width="290"></a>
+      <a href="docs/screenshots/widget-today.png"><img src="docs/screenshots/widget-today.png" alt="Виджет «Сегодня» с расписанием в тёмной теме" width="290"></a>
+      <a href="docs/screenshots/widget-tomorrow.png"><img src="docs/screenshots/widget-tomorrow.png" alt="Виджет «Завтра» с расписанием в тёмной теме" width="290"></a>
     </td>
   </tr>
   <tr>
