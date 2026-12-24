@@ -1,13 +1,12 @@
 package ru.aktime.app
 
 import android.graphics.Bitmap
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Surface
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -28,6 +27,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.LooperMode
 import ru.aktime.core.designsystem.AkTheme
+import ru.aktime.core.designsystem.LiquidGlassHost
 import ru.aktime.core.guide.GuideRepository
 import ru.aktime.core.model.*
 import ru.aktime.core.navigation.*
@@ -66,6 +66,8 @@ class DocumentationScreenshotsTest {
     }
     private val profile = Profile(preferencesOf(
         stringPreferencesKey("look.theme") to "dark",
+        stringPreferencesKey("look.preset") to "glass",
+        stringPreferencesKey("schedule.weekdayLabel.4") to "День практики",
         stringPreferencesKey("student.group") to group,
         stringPreferencesKey("student.name") to "Демонстрационная группа",
         stringPreferencesKey("budget.basis") to "all",
@@ -132,7 +134,11 @@ class DocumentationScreenshotsTest {
         ui.setContent {
             val nav = Navigator(rememberNavBackStack(key))
             CompositionLocalProvider(LocalNavigator provides nav, LocalRegistry provides registry) {
-                AkTheme(profile) { Surface(Modifier.fillMaxSize(), content = screen) }
+                AkTheme(profile) {
+                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+                        LiquidGlassHost(content = screen)
+                    }
+                }
             }
         }
     }
