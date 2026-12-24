@@ -11,6 +11,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.WindowInsetsRulers
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.painterResource
@@ -37,18 +39,24 @@ import ru.aktime.core.designsystem.*
 import ru.aktime.core.designsystem.R as Art
 import ru.aktime.core.navigation.*
 import android.os.Bundle
+import android.os.Build
 import android.content.Intent
 import androidx.compose.ui.graphics.luminance
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.navigationsuite.*
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.*
 import androidx.navigation3.ui.NavDisplay
 import org.koin.compose.navigation3.koinEntryProvider
+
+private val GlassBarMargin = 10.dp
+private val GlassBarContentPadding = 4.dp
 
 
 class MainActivity : ComponentActivity() {
@@ -127,7 +135,8 @@ private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Un
         }
     }
     val content: @Composable () -> Unit = {
-        Scaffold(containerColor = colors.background, contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)) { padding ->
+        Scaffold(containerColor = Color.Transparent, contentColor = colors.onBackground,
+            contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)) { padding ->
             Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
                 NavDisplay(backStack = stack, onBack = nav::back, entryProvider = provider, entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()
@@ -141,12 +150,13 @@ private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Un
     }
     val density=LocalDensity.current
     val screenWidth=LocalWindowInfo.current.containerSize.width / density.density
-    val availableLabelWidth=minOf(80f, screenWidth / tabs.size.coerceAtLeast(1))
+    val glass = p[Opt.preset] == "glass"
+    val navigationWidth = screenWidth - if (glass) 2 * (GlassBarMargin + GlassBarContentPadding).value else 0f
+    val availableLabelWidth=minOf(80f, navigationWidth / tabs.size.coerceAtLeast(1))
     // Preserve the accessible name when a scaled label would be clipped.
     val iconsOnly=p[Opt.labels]=="none" || density.fontScale>1.35f ||
         availableLabelWidth < 54f * density.fontScale
-    CompositionLocalProvider(LocalNavigator provides nav) {
-        if (onboarding) content() else NavigationSuiteScaffold(navigationSuiteItems = {
+    val navigationItems: NavigationSuiteScope.() -> Unit = {
             tabs.forEach { feature ->
                 val selected = active == feature.root || (active is ScheduleDayKey && feature.id=="schedule") ||
                     (active !is ScheduleDayKey && feature.id=="catalog" && tabs.none { it.root==active })
@@ -156,7 +166,7 @@ private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Un
                 }, icon = { Glyph(feature.icon, label = if (iconsOnly || (!selected && p[Opt.labels] == "selected")) feature.title else null) },
                     label = if (iconsOnly) null else {
                         { val text = when(feature.id) {
-                            "schedule" -> if(availableLabelWidth < 66f*density.fontScale) "Пары" else feature.title
+                            "schedule" -> if(availableLabelWidth < (if (glass) 78f else 66f) * density.fontScale) "Пары" else feature.title
                             "guide" -> "Справка"
                             "catchup" -> "Догнать"
                             "career" -> "Работа"
@@ -171,11 +181,72 @@ private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Un
                             "contacts" -> "Контакты"
                             else -> feature.title
                         }
-                        BasicText(text, maxLines = 1,
+                        BasicText(text, maxLines = 1, overflow = if (glass) TextOverflow.Ellipsis else TextOverflow.Clip,
                             autoSize = TextAutoSize.StepBased(10.sp, 12.sp, .5.sp),
                             style = MaterialTheme.typography.labelSmall.copy(color = LocalContentColor.current)) }
                     }, alwaysShowLabel = p[Opt.labels] == "all")
             }
-        }, containerColor = colors.background, content = content)
+    }
+    CompositionLocalProvider(LocalNavigator provides nav) {
+        LiquidGlassHost {
+            if (onboarding) content() else AkNavigation(
+                glass, active is ScheduleDayKey || active == registry.all.firstOrNull { it.id == "schedule" }?.root,
+                navigationItems, content
+            )
+        }
+    }
+}
+
+@Composable
+private fun AkNavigation(glass: Boolean, schedule: Boolean, items: NavigationSuiteScope.() -> Unit, content: @Composable () -> Unit) {
+    val type = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())
+    val isBar = type == NavigationSuiteType.NavigationBar
+    val insets = if (isBar) NavigationBarDefaults.windowInsets else NavigationRailDefaults.windowInsets
+    val ink = MaterialTheme.colorScheme.onSurface
+    val latestContent by rememberUpdatedState(content)
+    val screen = remember { movableContentOf { latestContent() } }
+    val glassTabs: @Composable () -> Unit = {
+        NavigationSuite(modifier = Modifier.padding(horizontal = if (isBar) GlassBarContentPadding else 0.dp),
+            layoutType = type, colors = NavigationSuiteDefaults.colors(
+                navigationBarContainerColor = Color.Transparent, navigationBarContentColor = ink,
+                navigationRailContainerColor = Color.Transparent, navigationRailContentColor = ink
+            ), content = items)
+    }
+    val glassInsets = Modifier.windowInsetsPadding(insets).padding(
+        horizontal = if (isBar) GlassBarMargin else 6.dp, vertical = if (isBar) 4.dp else 8.dp
+    )
+    if (glass && isBar && !LocalProfile.current[Opt.contrast] && Build.VERSION.SDK_INT >= 31) {
+        val backdrop = rememberLiveGlassBackdrop()
+        var barHeight by remember { mutableIntStateOf(0) }
+        val clearance = with(LocalDensity.current) { barHeight.toDp() }
+        Layout(modifier = Modifier.fillMaxSize(), content = {
+            Box(Modifier.consumeWindowInsets(insets)
+                .then(if (schedule) Modifier.captureForGlass(backdrop) else Modifier)) {
+                CompositionLocalProvider(LocalScheduleBottomOverlay provides if (schedule) clearance else 0.dp) { screen() }
+            }
+            Box(Modifier.onSizeChanged { barHeight = it.height }) {
+                if (schedule) LiveGlassNavigationSurface(backdrop, glassInsets, glassTabs)
+                else GlassNavigationSurface(glassInsets, glassTabs)
+            }
+        }) { measurables, constraints ->
+            val bar = measurables[1].measure(constraints.copy(minHeight = 0))
+            val width = constraints.maxWidth
+            val height = constraints.maxHeight
+            val contentHeight = if (schedule) height else (height - bar.height).coerceAtLeast(0)
+            val body = measurables[0].measure(Constraints.fixed(width, contentHeight))
+            layout(width, height) {
+                body.placeRelative(0, 0)
+                bar.placeRelative(0, height - bar.height)
+            }
+        }
+    } else {
+        NavigationSuiteScaffoldLayout(
+            navigationSuiteType = type,
+            navigationSuite = {
+                if (glass) GlassNavigationSurface(glassInsets, glassTabs)
+                else NavigationSuite(layoutType = type, content = items)
+            },
+            content = { Box(Modifier.consumeWindowInsets(insets)) { screen() } }
+        )
     }
 }

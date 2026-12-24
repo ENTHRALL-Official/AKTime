@@ -14,6 +14,8 @@ class Hidden(id: String, title: String) : Option<Set<String>>(id, title, emptySe
 
 object Opt {
     val theme = Choice("look.theme","Тема","system","system" to "Системная","light" to "Светлая","dark" to "Тёмная")
+    val preset = Choice("look.preset", "Стиль оформления", "classic",
+        "classic" to "Классический", "glass" to "Жидкое стекло", "minimal" to "Минимализм", "pastel" to "Пастель")
     val dynamic = Flag("look.dynamic","Цвета обоев",false)
     val accent = Choice("look.accent","Акцент","teal","teal" to "Бирюзовый","blue" to "Синий","green" to "Зелёный","purple" to "Фиолетовый","pink" to "Розовый","orange" to "Оранжевый")
     val corner = Choice("look.corner","Скругление","normal","small" to "Небольшое","normal" to "Обычное","large" to "Большое")
@@ -24,7 +26,7 @@ object Opt {
     val amoled = Flag("look.amoled","Чёрный фон AMOLED",false)
     val motion = Choice("look.motion","Анимации","full","full" to "Полные","reduced" to "Минимальные","off" to "Отключены")
     val haptic = Flag("look.haptic","Виброотклик")
-    val look = listOf(theme, dynamic, accent, corner, space, font, contrast, surface, amoled, motion, haptic)
+    val look = listOf(preset, theme, dynamic, accent, corner, space, font, contrast, surface, amoled, motion, haptic)
 
     val start = Choice("nav.start","Стартовый экран","schedule")
     val tabs = Order("nav.order","Порядок вкладок")

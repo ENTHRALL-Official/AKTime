@@ -10,7 +10,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
@@ -67,23 +69,69 @@ internal fun neutralScheme(dark: Boolean, amoled: Boolean, contrast: Boolean, ac
     )
 }
 
+internal fun presetScheme(base: ColorScheme, preset: String, dark: Boolean, amoled: Boolean): ColorScheme {
+    fun Color.tinted(alpha: Float) = base.primary.copy(alpha = alpha).compositeOver(this)
+    val neutralGlass = if (dark) Color(0xFF252D3A) else Color(0xFFF7F9FC)
+    return when (preset) {
+        "glass" -> base.copy(
+            background = if (dark) base.background else Color(0xFFF0F4FA),
+            surface = (if (dark && amoled) Color(0xFF151B24) else neutralGlass).tinted(.025f),
+            surfaceContainer = neutralGlass.tinted(.035f),
+            surfaceContainerHigh = (if (dark) Color(0xFF2B3442) else Color(0xFFF4F7FB)).tinted(.045f),
+            primaryContainer = neutralGlass.tinted(if (dark) .18f else .12f),
+            secondaryContainer = neutralGlass.tinted(.10f),
+            outlineVariant = if (base.outlineVariant == base.outline) base.outlineVariant
+                else if (dark) Color(0xFF596674) else Color(0xFFAFBCCC)
+        )
+        "minimal" -> base.copy(
+            background = if (dark && amoled) base.background else base.surfaceContainerLow,
+            surfaceContainer = base.surfaceContainerLow,
+            surfaceContainerHigh = base.surfaceVariant
+        )
+        "pastel" -> base.copy(
+            background = when {
+                !dark -> base.surface.tinted(.12f)
+                amoled -> base.background
+                else -> base.background.tinted(.12f)
+            },
+            surface = base.surface.tinted(.07f),
+            surfaceVariant = (if (dark) base.surfaceVariant else base.surfaceContainerLow).tinted(.09f),
+            surfaceContainer = base.surfaceContainer.tinted(.10f),
+            surfaceContainerHigh = (if (dark) base.surfaceContainerHigh else base.surfaceContainerLow).tinted(.08f),
+            primaryContainer = (if (dark) base.primaryContainer else base.surface).tinted(.14f),
+            secondaryContainer = (if (dark) base.secondaryContainer else base.surface).tinted(.12f),
+            tertiaryContainer = (if (dark) base.tertiaryContainer else base.surface).tinted(.10f)
+        )
+        else -> base
+    }
+}
+
 @Composable
 fun AkTheme(profile: Profile, content: @Composable () -> Unit) {
     val system = isSystemInDarkTheme()
     val dark = when (profile[Opt.theme]) { "system" -> system; "dark" -> true; else -> false }
     val context = LocalContext.current
-    val colors = remember(profile, dark, context) {
-        val pair = accents[profile[Opt.accent]] ?: accents.getValue("teal")
-        val accent = if (profile[Opt.dynamic] && Build.VERSION.SDK_INT >= 31) {
+    val accentId = profile[Opt.accent]
+    val dynamic = profile[Opt.dynamic]
+    val amoled = profile[Opt.amoled]
+    val contrast = profile[Opt.contrast]
+    val preset = profile[Opt.preset]
+    val colors = remember(accentId, dynamic, amoled, contrast, preset, dark, context) {
+        val pair = accents[accentId] ?: accents.getValue("teal")
+        val accent = if (dynamic && Build.VERSION.SDK_INT >= 31) {
             if (dark) dynamicDarkColorScheme(context).primary else dynamicLightColorScheme(context).primary
         } else if (dark) pair.second else pair.first
-        neutralScheme(dark, profile[Opt.amoled], profile[Opt.contrast], accent)
+        presetScheme(neutralScheme(dark, amoled, contrast, accent), preset, dark, amoled)
     }
     val density = LocalDensity.current
     val scale = when (profile[Opt.font]) { "small" -> .92f; "large" -> 1.14f; else -> 1f }
     val rhythm = Rhythm(
         when(profile[Opt.space]) { "compact" -> 8.dp; "wide" -> 16.dp; else -> 12.dp },
-        when(profile[Opt.corner]) { "small" -> 10.dp; "large" -> 28.dp; else -> 20.dp },
+        when(profile[Opt.corner]) {
+            "small" -> 10.dp
+            "large" -> 28.dp
+            else -> when (preset) { "minimal" -> 12.dp; "glass" -> 24.dp; else -> 20.dp }
+        },
         if (android.animation.ValueAnimator.areAnimatorsEnabled()) profile[Opt.motion] else "off"
     )
     CompositionLocalProvider(LocalProfile provides profile, LocalRhythm provides rhythm,
@@ -109,11 +157,30 @@ fun Action(id: Int, label: String, enabled: Boolean = true, onClick: () -> Unit)
 @Composable
 fun Panel(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.surface,
           border: BorderStroke? = null, content: @Composable ColumnScope.() -> Unit) {
-    val style = LocalProfile.current[Opt.surface]
-    Surface(modifier, shape = RoundedCornerShape(LocalRhythm.current.radius), color = color,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        border = border ?: if (style == "outline") BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
-        shadowElevation = if (style == "shadow") 3.dp else 0.dp) { Column(content = content) }
+    val profile = LocalProfile.current
+    val colors = MaterialTheme.colorScheme
+    val style = profile[Opt.surface]
+    val glass = profile[Opt.preset] == "glass"
+    val radius = LocalRhythm.current.radius
+    val panelBorder = border ?: if (style == "outline") BorderStroke(1.dp, colors.outlineVariant) else null
+    Surface(modifier, shape = RoundedCornerShape(radius), color = if (glass) Color.Transparent else color,
+        contentColor = colors.onSurface, border = panelBorder,
+        shadowElevation = when {
+            style == "shadow" -> if (glass) 5.dp else 3.dp
+            glass -> 2.dp
+            else -> 0.dp
+        }) {
+        if (glass) GlassPlane(enabled = true, radius = radius, tint = color) {
+            Column(content = content)
+        } else Column(content = content)
+    }
+}
+
+@Composable
+fun GlassNavigationSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val radius = 30.dp
+    Box(modifier.shadow(8.dp, RoundedCornerShape(radius), clip = false)
+        .liquidMaterial(radius, MaterialTheme.colorScheme.surface, raised = true), content = { content() })
 }
 
 @Composable
@@ -125,15 +192,22 @@ fun Heading(text: String, modifier: Modifier = Modifier) {
 fun Segments(labels: List<String>, selected: Int, modifier: Modifier = Modifier, choose: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val pulse = rememberPulse()
-    Row(modifier.fillMaxWidth().background(colors.surfaceContainerHigh, RoundedCornerShape(24.dp)).padding(3.dp)) {
+    val glass = LocalProfile.current[Opt.preset] == "glass"
+    val rail = if (glass) {
+        Modifier.liquidMaterial(24.dp, colors.surfaceContainerHigh, raised = true)
+    } else Modifier.background(colors.surfaceContainerHigh, RoundedCornerShape(24.dp))
+    Row(modifier.fillMaxWidth().then(rail).padding(3.dp)) {
         labels.forEachIndexed { i, title ->
             val isSelected = i == selected
-            val bg by animateColorAsState(if (isSelected) colors.primary else Color.Transparent,
+            val selectedColor = if (glass) colors.primaryContainer else colors.primary
+            val selectedInk = if (glass) colors.onPrimaryContainer else colors.onPrimary
+            val bg by animateColorAsState(if (isSelected) selectedColor else Color.Transparent,
                 tween(LocalRhythm.current.ms), label = "Выбор")
             Surface(onClick = { pulse(); choose(i) }, shape = RoundedCornerShape(24.dp), color = bg,
+                border = if (glass && isSelected) BorderStroke(1.dp, colors.primary.copy(alpha = .60f)) else null,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics { this.selected = isSelected }) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(title, color = if (isSelected) colors.onPrimary else colors.onSurface,
+                    Text(title, color = if (isSelected) selectedInk else colors.onSurface,
                         style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
@@ -144,7 +218,8 @@ fun Segments(labels: List<String>, selected: Int, modifier: Modifier = Modifier,
 @Composable
 fun Empty(message: String, icon: Int, modifier: Modifier = Modifier, action: String? = null, onClick: () -> Unit = {}) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.verticalScroll(rememberScrollState()).padding(12.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier
+            .glassSurface(24.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
             Glyph(icon, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(12.dp))
             Text(message, style = MaterialTheme.typography.titleMedium)
@@ -157,6 +232,7 @@ private val ru = Locale.forLanguageTag("ru")
 private val dayFormat = DateTimeFormatter.ofPattern("d MMMM, EEE", ru)
 private val monthFormat = DateTimeFormatter.ofPattern("LLLL yyyy", ru)
 fun LocalDate.label() = format(dayFormat)
+fun DayOfWeek.label() = getDisplayName(java.time.format.TextStyle.FULL, ru).replaceFirstChar { it.uppercase(ru) }
 fun YearMonth.label() = format(monthFormat).replaceFirstChar { it.uppercase() }
 val weekDays = listOf("Пн","Вт","Ср","Чт","Пт","Сб","Вс")
 

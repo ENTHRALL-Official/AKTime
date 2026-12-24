@@ -103,34 +103,47 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
         else -> -1
     }
     val color = MaterialTheme.colorScheme
+    val glass = p[Opt.preset] == "glass"
+    val glassMonth = selected != null && glass
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val low = maxHeight < 320.dp
-        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp)) {
+        val showDays = selected == null && p[Opt.strip] && focus.returnMonth == null && !low &&
+            (maxHeight >= 540.dp || slots.size <= 5)
+        val content: @Composable ColumnScope.() -> Unit = {
             if (focus.returnMonth == null && !low) {
                 Segments(listOf("Сегодня","Завтра","Месяц"), selectedIndex) {
                     if (it == 2) month(YearMonth.from(date)) else day(today.plusDays(it.toLong()), it, null)
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (focus.returnMonth != null) Action(Art.drawable.ic_arrow_back,"К месяцу") { month(focus.returnMonth) }
-                Action(Art.drawable.ic_chevron_left, if (selected == null) "Предыдущая неделя" else "Предыдущий месяц") {
-                    if (selected != null) month(selected.minusMonths(1)) else shift(-7)
+            if (showDays && glass) Spacer(Modifier.height(3.dp))
+            val dateBar = if (selected == null && glass) Modifier.fillMaxWidth().glassSurface(22.dp) else Modifier
+            Column(dateBar) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (focus.returnMonth != null) Action(Art.drawable.ic_arrow_back,"К месяцу") { month(focus.returnMonth) }
+                    Action(Art.drawable.ic_chevron_left, if (selected == null) "Предыдущая неделя" else "Предыдущий месяц") {
+                        if (selected != null) month(selected.minusMonths(1)) else shift(-7)
+                    }
+                    TextButton(onClick = { pulse(); if (selected == null) month(YearMonth.from(date)) else day(today,0,null) },
+                        modifier = Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(remember(selected,date) { selected?.label() ?: date.label() }, fontWeight = FontWeight.SemiBold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                color = if (glass) color.onSurface else Color.Unspecified)
+                            if (selected == null) p.weekdayLabel(date.dayOfWeek)?.let { label ->
+                                Text(label, style = MaterialTheme.typography.labelMedium,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            }
+                        }
+                    }
+                    Action(Art.drawable.ic_chevron_right, if (selected == null) "Следующая неделя" else "Следующий месяц") {
+                        if (selected != null) month(selected.plusMonths(1)) else shift(7)
+                    }
+                    if (hasHidden && selected == null) Action(if (reveal) Art.drawable.ic_visibility_off else Art.drawable.ic_visibility,
+                        if (reveal) "Скрыть прошедшие" else "Показать прошедшие") { reveal = !reveal }
                 }
-                TextButton(onClick = { pulse(); if (selected == null) month(YearMonth.from(date)) else day(today,0,null) },
-                    modifier = Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) {
-                    Text(remember(selected,date) { selected?.label() ?: date.label() }, fontWeight = FontWeight.SemiBold,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                }
-                Action(Art.drawable.ic_chevron_right, if (selected == null) "Следующая неделя" else "Следующий месяц") {
-                    if (selected != null) month(selected.plusMonths(1)) else shift(7)
-                }
-                if (hasHidden && selected == null) Action(if (reveal) Art.drawable.ic_visibility_off else Art.drawable.ic_visibility,
-                    if (reveal) "Скрыть прошедшие" else "Показать прошедшие") { reveal = !reveal }
+                if (showDays) Days(date, today, p[Opt.weekend]) { pulse(); day(it, null, null) }
             }
-            if (selected == null && p[Opt.strip] && focus.returnMonth == null && !low && (this@BoxWithConstraints.maxHeight >= 540.dp || slots.size <= 5)) {
-                Days(date, today, p[Opt.weekend]) { pulse(); day(it, null, null) }
-                Spacer(Modifier.height(6.dp))
-            }
+            if (showDays) Spacer(Modifier.height(if (glass) 3.dp else 6.dp))
             if(selected==null && LocalActions.current) ScheduleDayActions(date,LocalEdits.current.size)
             if(selected!=null && !low && selected.mondays().any { weeks.onDate(it)==null })
                 Text("— нет данных   ·   0 пар нет   ·   • классный час",style=MaterialTheme.typography.labelMedium)
@@ -141,7 +154,10 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                 }
             }
             if (load.failed && (weeks.isNotEmpty() || selected != null)) {
-                TextButton(onClick = refresh) { Glyph(Art.drawable.ic_refresh); Text(if (weeks.isEmpty()) "Повторить загрузку" else "Обновить · сохранённые данные") }
+                TextButton(onClick = refresh, modifier = Modifier.glassSurface(20.dp)) {
+                    Glyph(Art.drawable.ic_refresh)
+                    Text(if (weeks.isEmpty()) "Повторить загрузку" else "Обновить · сохранённые данные")
+                }
             }
             PullToRefreshBox(isRefreshing = load.loading && weeks.isNotEmpty(), onRefresh = refresh,
                 modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -180,25 +196,37 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                                 week == null -> Empty("Расписание ещё не загружено", Art.drawable.ic_calendar_month,
                                     action = "Повторить", onClick = refresh)
                                 list.isEmpty() -> Empty("Пар нет", Art.drawable.ic_check_circle, action = "Следующий день") { shift(1) }
-                                list.visible(now, hide).isEmpty() -> Column(Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()),
+                                list.visible(now, hide).isEmpty() -> Column(Modifier.align(Alignment.Center).glassSurface(24.dp)
+                                    .verticalScroll(rememberScrollState()).then(if (glass) Modifier.padding(16.dp) else Modifier),
                                     horizontalAlignment=Alignment.CenterHorizontally) {
                                     Glyph(Art.drawable.ic_done_all)
                                     Heading("На сегодня всё")
                                     TextButton({reveal=true}) { Text("Показать прошедшие · ${list.size}") }
                                     Button({day(today.plusDays(1),1,null)}) { Text("На завтра") }
                                 }
-                                else -> AdaptiveScheduleLayout(list, now, hide) { detail = it }
+                                else -> AdaptiveScheduleLayout(list, now, hide, fitAboveOverlay = d == today) { detail = it }
                             }
                         }
                     }
                 }
             }
         }
+        val monthFrame = if (glassMonth) Modifier.padding(horizontal = 8.dp, vertical = 4.dp) else Modifier
+        GlassPlane(glassMonth, Modifier.fillMaxSize().then(monthFrame)) {
+            Column(Modifier.fillMaxSize().padding(
+                horizontal = if (glassMonth) 8.dp else 12.dp, vertical = if (glassMonth) 8.dp else 4.dp
+            ), content = content)
+        }
     }
     detail?.let { slot ->
-        ModalBottomSheet(onDismissRequest = { detail = null }) {
+        GlassBottomSheet(
+            onDismissRequest = { detail = null },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = glass)
+        ) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(slot.date.label() + (slot.bell?.let { " · " + it.label } ?: ""), color = color.primary)
+                Text(slot.date.label() + (slot.bell?.let { " · " + it.label } ?: ""),
+                    color = if (glass) color.onSurfaceVariant else color.primary,
+                    style = if (glass) MaterialTheme.typography.labelLarge else LocalTextStyle.current)
                 slot.courses.forEach { course ->
                     Heading(course.title)
                     LocalEdits.current.filter { it["newSlot"]==slot.number.toString() && it["subject"]==course.title &&
@@ -207,13 +235,29 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                             Text(listOf(n["before"],n["after"]).filter(String::isNotBlank).joinToString(" → "),color=color.primary)
                         }
                     course.variants.forEach { item ->
-                        Text(listOfNotNull(item.subgroup?.let { "Подгруппа $it" }, item.kind, item.teacher, item.room,
-                            item.building).filter { it.isNotBlank() }.joinToString(" · "))
+                        if (glass) LessonDetails(item) else {
+                            Text(listOfNotNull(item.subgroup?.let { "Подгруппа $it" }, item.kind, item.teacher, item.room,
+                                item.building).filter { it.isNotBlank() }.joinToString(" · "))
+                        }
                     }
                     if(LocalActions.current) LessonActions(slot,course,today) { detail=null }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LessonDetails(lesson: Lesson) {
+    val colors = MaterialTheme.colorScheme
+    val typography = MaterialTheme.typography
+    val type = listOfNotNull(lesson.subgroup?.let { "Подгруппа $it" }, lesson.kind)
+        .filter(String::isNotBlank).joinToString(" · ")
+    val location = listOf(lesson.room, lesson.building).filter(String::isNotBlank).joinToString(" · ")
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (type.isNotEmpty()) Text(type, style = typography.labelLarge, color = colors.onSurfaceVariant)
+        if (lesson.teacher.isNotBlank()) Text(lesson.teacher, style = typography.bodyLarge)
+        if (location.isNotEmpty()) Text(location, style = typography.bodyMedium, color = colors.onSurfaceVariant)
     }
 }
 
@@ -227,12 +271,12 @@ private fun ScheduleDayActions(date:LocalDate,changes:Int) {
     val nav=LocalNavigator.current
     var expanded by remember { mutableStateOf(false) }
     Box {
-        TextButton({ expanded=true }) {
+        TextButton({ expanded=true }, modifier = Modifier.glassSurface(20.dp)) {
             Glyph(Art.drawable.ic_calendar_view_day)
             Text("План дня",Modifier.padding(start=8.dp))
             if(changes>0) Text(" · замен $changes")
         }
-        DropdownMenu(expanded,{ expanded=false }) {
+        GlassDropdownMenu(expanded,{ expanded=false }) {
             visible.forEach { (id,label) ->
                 DropdownMenuItem(text={ Text(label) },onClick={ expanded=false;nav.push(ModuleKey(id,date.toString())) })
             }
@@ -243,16 +287,22 @@ private fun ScheduleDayActions(date:LocalDate,changes:Int) {
 @Composable
 private fun Days(date: LocalDate, today: LocalDate, weekend: Boolean, select: (LocalDate) -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val glass = LocalProfile.current[Opt.preset] == "glass"
     BoxWithConstraints(Modifier.fillMaxWidth()) {
     val width = maxOf(maxWidth,336.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))
-    Row(Modifier.horizontalScroll(rememberScrollState()).width(width)) {
+    val strip = if (glass) Modifier.fillMaxWidth().padding(horizontal = 4.dp)
+        else Modifier.horizontalScroll(rememberScrollState()).width(width)
+    Row(strip) {
         weekDays.forEachIndexed { i, title ->
             val day = date.monday().plusDays(i.toLong())
             val active = day == date
-            Column(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp))
-                .background(if (active) colors.primary else Color.Transparent).clickable { select(day) }
+            val shape = RoundedCornerShape(16.dp)
+            val fill = if (glass) colors.primaryContainer else colors.primary
+            val outline = if (glass && active) Modifier.border(1.dp, colors.primary.copy(alpha = .60f), shape) else Modifier
+            Column(Modifier.weight(1f).heightIn(min = 52.dp).clip(shape)
+                .background(if (active) fill else Color.Transparent).then(outline).clickable { select(day) }
                 .semantics { selected = active }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                val ink = when { active -> colors.onPrimary; day == today -> colors.primary
+                val ink = when { active -> if (glass) colors.onPrimaryContainer else colors.onPrimary; day == today -> colors.primary
                     weekend && i >= 5 -> colors.onSurfaceVariant; else -> colors.onSurface }
                 Text(title, style = MaterialTheme.typography.labelSmall, color = ink)
                 Text(day.dayOfMonth.toString(), fontWeight = FontWeight.Bold, color = ink)
@@ -267,48 +317,71 @@ fun CalendarGrid(month: YearMonth, selected: LocalDate, today: LocalDate, weeks:
     val p = LocalProfile.current
     val colors = MaterialTheme.colorScheme
     val rows = remember(month) { month.mondays() }
+    val glass = p[Opt.preset] == "glass"
+    val overlay = LocalScheduleBottomOverlay.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val width = maxOf(maxWidth,336.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))
-        val cellHeight = ((maxHeight - 36.dp) / rows.size).coerceIn(56.dp, 100.dp)
-        Column(Modifier.verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState()).width(width)) {
-            Row(Modifier.heightIn(min = 32.dp)) {
-                weekDays.forEach { Text(it, Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant) }
+        val gap = if (glass) 4.dp else 0.dp
+        val usableHeight = maxHeight - overlay - 36.dp - gap * rows.size
+        val cellHeight = (usableHeight / rows.size).coerceIn(56.dp, if (glass) 82.dp else 100.dp)
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = overlay),
+            verticalArrangement = Arrangement.spacedBy(gap)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 32.dp),
+                horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+                weekDays.forEach {
+                    Text(it, Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        maxLines = 1, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                }
             }
             rows.forEach { monday ->
-                Row {
-                    repeat(7) { i ->
-                        val day = monday.plusDays(i.toLong())
-                        if (YearMonth.from(day) != month) Spacer(Modifier.weight(1f)) else {
-                            val slots = remember(weeks, day, p.subgroup) { weeks.onDate(day)?.slots(day, p.subgroup, false) }
-                            val n = slots?.count { it.number != 0 }
-                            val extra = slots?.any { it.number == 0 } == true
-                            val bg = when {
-                                day == today -> colors.primary
-                                p[Opt.intensity] && n != null -> colors.primary.copy(alpha = .03f * n.coerceAtMost(6))
-                                else -> Color.Transparent
-                            }
-                            val fg = when {
-                                day == today -> colors.onPrimary
-                                n == 0 || (i >= 5 && p[Opt.weekend]) -> colors.onSurfaceVariant
-                                else -> colors.onSurface
-                            }
-                            val shape = RoundedCornerShape(16.dp)
-                            Column(Modifier.weight(1f).heightIn(min = cellHeight).clip(shape).background(bg)
-                                .then(if (day == selected) Modifier.border(2.dp, if (day == today) colors.onPrimary else colors.primary,shape) else Modifier)
-                                .clickable { select(day) }.semantics(mergeDescendants = true) {
-                                    this.selected = day == selected
-                                    contentDescription = day.label() + (n?.let { ", пар: $it" } ?: ", нет данных") + if (extra) ", классный час" else ""
-                                }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                Text(day.dayOfMonth.toString(), color = fg, fontWeight = FontWeight.SemiBold)
-                                Text((n?.toString() ?: "—") + if (extra) " •" else "",
-                                    style = MaterialTheme.typography.labelMedium, color = if (day == today || n == null || n == 0) fg else colors.primary)
-                            }
-                        }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    repeat(7) { index ->
+                        val date = monday.plusDays(index.toLong())
+                        if (YearMonth.from(date) != month) Spacer(Modifier.weight(1f))
+                        else CalendarCell(date, today, selected, weeks, Modifier.weight(1f), cellHeight, glass, select)
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CalendarCell(
+    date: LocalDate, today: LocalDate, selectedDate: LocalDate, weeks: List<Week>,
+    modifier: Modifier, height: Dp, glass: Boolean, select: (LocalDate) -> Unit
+) {
+    val p = LocalProfile.current
+    val colors = MaterialTheme.colorScheme
+    val slots = remember(weeks, date, p.subgroup) { weeks.onDate(date)?.slots(date, p.subgroup, false) }
+    val count = slots?.count { it.number != 0 }
+    val extra = slots?.any { it.number == 0 } == true
+    val current = date == today
+    val selected = date == selectedDate
+    val bg = when {
+        current -> if (glass) colors.primaryContainer else colors.primary
+        p[Opt.intensity] && count != null && count > 0 -> colors.primary.copy(alpha = .03f * count.coerceAtMost(6))
+        glass -> colors.surfaceContainerHigh.copy(alpha = .42f)
+        else -> Color.Transparent
+    }
+    val fg = when {
+        current -> if (glass) colors.onPrimaryContainer else colors.onPrimary
+        count == 0 || (date.dayOfWeek.value >= 6 && p[Opt.weekend]) -> colors.onSurfaceVariant
+        else -> colors.onSurface
+    }
+    val shape = RoundedCornerShape(if (glass) 12.dp else 16.dp)
+    val outline = when {
+        glass && (current || selected) -> Modifier.border(if (selected) 2.dp else 1.dp, colors.primary.copy(alpha = .72f), shape)
+        selected -> Modifier.border(2.dp, if (current) colors.onPrimary else colors.primary, shape)
+        else -> Modifier
+    }
+    Column(modifier.heightIn(min = height).clip(shape).background(bg).then(outline)
+        .clickable { select(date) }.semantics(mergeDescendants = true) {
+            this.selected = selected
+            contentDescription = date.label() + (count?.let { ", пар: $it" } ?: ", нет данных") + if (extra) ", классный час" else ""
+        }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text(date.dayOfMonth.toString(), color = fg, fontWeight = FontWeight.SemiBold)
+        Text((count?.toString() ?: "—") + if (extra) " •" else "", maxLines = 1,
+            style = MaterialTheme.typography.labelMedium, color = if (current || count == null || count == 0) fg else colors.primary)
     }
 }
 

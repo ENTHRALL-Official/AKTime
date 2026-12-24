@@ -66,6 +66,7 @@ class SettingsVm(repo: ScheduleRepository, private val prefs: Personalization) :
     fun sub(index: Int) { viewModelScope.launch { prefs.subgroup(index) } }
     fun moduleEnabled(id: String, enabled: Boolean) { viewModelScope.launch { prefs.moduleEnabled(id, enabled) } }
     fun short(date: LocalDate) { viewModelScope.launch { prefs.toggleShort(date.toString()) } }
+    fun weekdayLabel(day: DayOfWeek, label: String) { viewModelScope.launch { prefs.setWeekdayLabel(day, label) } }
     fun reset(options: List<Option<*>>) { viewModelScope.launch { prefs.reset(options) } }
     fun <T : Any> set(option: Option<T>, value: T) { viewModelScope.launch { prefs.set(option,value) } }
 }
@@ -93,6 +94,7 @@ private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="
     val gap = LocalRhythm.current.gap
     val all = registry.all.flatMap { it.settings }
     val colors = MaterialTheme.colorScheme
+    val weekdayLabelsTitle = "Подписи дней недели"
     fun back() { if(initialPage.isNotEmpty() && page==initialPage) managerNav.back() else if (page.isNotEmpty()) page = "" else { search = false; query = "" } }
     BackHandler(page.isNotEmpty() || search) { back() }
     Column(Modifier.widthIn(max = 680.dp).fillMaxSize().fitInside(WindowInsetsRulers.Ime.current)
@@ -107,6 +109,7 @@ private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="
                 Heading(section?.label ?: when (page) {
                     "group" -> "Моя группа"
                     "short" -> "Сокращённые дни"
+                    "weekdayLabels" -> weekdayLabelsTitle
                     "storage" -> "Хранилище"
                     "backup" -> "Резервная копия"
                         "modules" -> "Управление модулями"
@@ -119,6 +122,7 @@ private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="
             "storage" -> ru.aktime.core.files.StorageScreen()
             "backup" -> BackupScreen(all)
             "modules" -> ModuleManager(vm,registry,p)
+            "weekdayLabels" -> WeekdayLabels(p, vm::weekdayLabel)
             "group" -> {
                 val groups by vm.groups.collectAsStateWithLifecycle(emptyList())
                 GroupPicker(groups,p) { id,name,index -> vm.choose(id,name,index); back() }
@@ -147,6 +151,9 @@ private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="
                                 Art.drawable.ic_school) { sub = true }
                             if (matches("Сокращённые дни звонки")) Line("Сокращённые дни", p.shortDays.size.toString(),
                                 Art.drawable.ic_calendar_today) { page = "short" }
+                            if (matches(weekdayLabelsTitle)) Line(weekdayLabelsTitle, leading = Art.drawable.ic_calendar_view_day) {
+                                page = "weekdayLabels"
+                            }
                         }
                         Panel {
                             if (matches("Управление модулями Подключённые модули") && Opt.hidden !in list)
@@ -158,7 +165,8 @@ private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="
                             }
                         }
                         if (search && query.isNotEmpty() && searchOptions.isEmpty() && sections.none { matches(it.label) } &&
-                            listOf("Моя группа " + p.name,"Подгруппа","Сокращённые дни звонки",storageSearch,"Резервная копия восстановление","Управление модулями Подключённые модули").none(matches)) Text("Ничего не найдено")
+                            listOf("Моя группа " + p.name,"Подгруппа","Сокращённые дни звонки",weekdayLabelsTitle,
+                                storageSearch,"Резервная копия восстановление","Управление модулями Подключённые модули").none(matches)) Text("Ничего не найдено")
                     }
                     if (page == "look") {
                         Panel(Modifier.fillMaxWidth(), color = colors.primaryContainer) {
@@ -195,6 +203,42 @@ private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="
 }
 
 @Composable
+private fun WeekdayLabels(profile: Profile, save: (DayOfWeek, String) -> Unit) {
+    var editingDay by rememberSaveable { mutableStateOf<DayOfWeek?>(null) }
+    var draft by rememberSaveable { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        Panel {
+            DayOfWeek.entries.forEach { day ->
+                Line(day.label(), profile.weekdayLabel(day).orEmpty()) {
+                    draft = profile.weekdayLabel(day).orEmpty()
+                    editingDay = day
+                }
+            }
+        }
+    }
+    editingDay?.let { day ->
+        GlassAlertDialog(
+            onDismissRequest = { editingDay = null },
+            title = { Text(day.label()) },
+            text = {
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { draft = it.limitWeekdayLabel() },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Подпись") },
+                    singleLine = true,
+                    supportingText = { Text("${draft.codePointCount(0, draft.length)} / $WEEKDAY_LABEL_LIMIT · Пустое поле сбрасывает подпись") }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { save(day, draft); editingDay = null }) { Text("Сохранить") }
+            },
+            dismissButton = { TextButton(onClick = { editingDay = null }) { Text("Отмена") } }
+        )
+    }
+}
+
+@Composable
 private fun Line(title: String, value: String = "", leading: Int? = null, end: Int = Art.drawable.ic_chevron_right, click: () -> Unit) {
     val pulse = rememberPulse()
     Row(Modifier.fillMaxWidth().clickable { pulse(); click() }.heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 6.dp),
@@ -211,7 +255,7 @@ private fun Line(title: String, value: String = "", leading: Int? = null, end: I
 private fun Choices(title: String, choices: List<Pair<String,String>>, current: String,
                     dismiss: () -> Unit, option: Choice? = null, owner: AkFeature? = null, set: (String) -> Unit) {
     val pulse = rememberPulse()
-    AlertDialog(onDismissRequest = dismiss, title = { Text(title) }, confirmButton = {},
+    GlassAlertDialog(onDismissRequest = dismiss, title = { Text(title) }, confirmButton = {},
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 choices.forEach { (key,label) ->

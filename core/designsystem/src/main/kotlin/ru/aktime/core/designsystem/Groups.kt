@@ -10,6 +10,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.painterResource
@@ -23,7 +26,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
+import kotlinx.coroutines.flow.first
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GroupPicker(groups: List<CatalogItem>, current: Profile, save: (String, String, Int) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -33,14 +38,29 @@ fun GroupPicker(groups: List<CatalogItem>, current: Profile, save: (String, Stri
     val choice = groups.find { it.id == selected }
     val colors = MaterialTheme.colorScheme
     val gap = LocalRhythm.current.gap
+    val searchFocus = remember { FocusRequester() }
+    val window = LocalWindowInfo.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    var searchFocused by remember { mutableStateOf(false) }
+    var restoreKeyboard by rememberSaveable { mutableStateOf(false) }
+    var observedKeyboard by remember { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 430.dp
-        val search: @Composable () -> Unit = {
-            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
-                shape = RoundedCornerShape(20.dp), placeholder = { Text("Найти группу") },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                leadingIcon = { Glyph(R.drawable.ic_search) },
-                trailingIcon = { if (query.isNotEmpty()) Action(R.drawable.ic_close, "Очистить") { query = "" } })
+        val imeVisible = WindowInsets.isImeVisible
+        LaunchedEffect(Unit) {
+            if (restoreKeyboard) {
+                snapshotFlow { window.isWindowFocused }.first { it }
+                searchFocus.requestFocus()
+                keyboard?.show()
+            }
+        }
+        // Ignore inset changes from losing the window. A dismissal in the active window
+        // clears the saved state so reopening the activity won't show the keyboard again.
+        LaunchedEffect(window.isWindowFocused, searchFocused, imeVisible) {
+            if (window.isWindowFocused) {
+                if (searchFocused && imeVisible) observedKeyboard = true
+                if (observedKeyboard) restoreKeyboard = searchFocused && imeVisible
+            }
         }
         val footer: @Composable () -> Unit = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -52,10 +72,15 @@ fun GroupPicker(groups: List<CatalogItem>, current: Profile, save: (String, Stri
                 }
             }
         }
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(gap)) {
-            if (!compact) search()
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else gap)) {
+            // Keep the same focus target when the keyboard changes the available height.
+            OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth()
+                .focusRequester(searchFocus).onFocusChanged { searchFocused = it.isFocused }, singleLine = true,
+                shape = RoundedCornerShape(20.dp), placeholder = { Text("Найти группу") },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                leadingIcon = { Glyph(R.drawable.ic_search) },
+                trailingIcon = { if (query.isNotEmpty()) Action(R.drawable.ic_close, "Очистить") { query = "" } })
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (compact) item("search","search") { search() }
                 if (filtered.isEmpty()) item("empty","message") { Text(if (groups.isEmpty()) "Загружаем группы…" else "Группа не найдена") }
                 items(filtered, key = { it.id }, contentType = { "group" }) { group ->
                     val active = group.id == selected

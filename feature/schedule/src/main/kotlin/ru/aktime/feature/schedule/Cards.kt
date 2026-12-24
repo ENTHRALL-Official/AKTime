@@ -56,8 +56,12 @@ private val scales = listOf(
 )
 
 @Composable
-fun AdaptiveScheduleLayout(slots: List<Slot>, now: LocalDateTime, hide: Boolean, onClick: (Slot) -> Unit) {
+fun AdaptiveScheduleLayout(
+    slots: List<Slot>, now: LocalDateTime, hide: Boolean,
+    fitAboveOverlay: Boolean = false, onClick: (Slot) -> Unit
+) {
     val rhythm = LocalRhythm.current
+    val overlay = LocalScheduleBottomOverlay.current
     val visible = slots.visible(now, hide)
     val weights = slots.map { slot ->
         key(slot.number) {
@@ -66,8 +70,11 @@ fun AdaptiveScheduleLayout(slots: List<Slot>, now: LocalDateTime, hide: Boolean,
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val height = constraints.maxHeight
-        val share = maxHeight / maxOf(visible.size, 1)
+        val density = LocalDensity.current
+        val height = with(density) {
+            (constraints.maxHeight - if (fitAboveOverlay) overlay.roundToPx() else 0).coerceAtLeast(0)
+        }
+        val share = with(density) { height.toDp() } / maxOf(visible.size, 1)
         val start = when {
             share >= 300.dp -> 0
             share >= 180.dp -> 1
@@ -85,9 +92,8 @@ fun AdaptiveScheduleLayout(slots: List<Slot>, now: LocalDateTime, hide: Boolean,
         // Keep only the winning scale in the hierarchy after the first fitting pass.
         val active = visible.firstOrNull { it.current(now) }?.number
         val profile = LocalProfile.current
-        val density = LocalDensity.current
-        var chosen by remember(visible, active, profile, density, constraints) { mutableIntStateOf(start) }
-        SubcomposeLayout(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) { bounds ->
+        var chosen by remember(visible, active, profile, density, constraints, height) { mutableIntStateOf(start) }
+        SubcomposeLayout(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = overlay)) { bounds ->
             val width = bounds.maxWidth
             val gapPx = gap.roundToPx()
             val fractions = weights.map { it.value }
@@ -331,13 +337,15 @@ internal fun VariantLine(item: Lesson, multiple: Boolean, active: Boolean, meta:
 internal fun RoomBadge(text: String, active: Boolean, size: Int, expanded: Boolean = false, square: Boolean = true) {
     if (text.isBlank()) return
     val c = MaterialTheme.colorScheme
-    val style = LocalProfile.current[Opt.room]
+    val profile = LocalProfile.current
+    val style = profile[Opt.room]
+    val glass = profile[Opt.preset] == "glass"
     val pill = style == "pill"
     val dense = size <= 14
     val shape = if (expanded) RoundedCornerShape(if (square) 16.dp else 13.dp) else RoundedCornerShape(50)
     Surface(shape = shape, color = when {
         !pill -> Color.Transparent
-        active -> c.primary
+        active -> if (glass) c.primaryContainer else c.primary
         else -> c.surfaceContainerHigh
     }, border = if (style == "outline") BorderStroke(1.dp, c.primary) else null) {
         Box(Modifier.widthIn(max = if (expanded) 118.dp else 110.dp)
@@ -346,7 +354,12 @@ internal fun RoomBadge(text: String, active: Boolean, size: Int, expanded: Boole
             contentAlignment = Alignment.Center) {
             Text(text, Modifier.clearAndSetSemantics { contentDescription = "Аудитория $text" },
                 fontWeight = FontWeight.Bold, fontSize = size.sp, lineHeight = (size + 3).sp,
-                style = TextStyle(fontFeatureSettings = "tnum"), color = if (active && pill) c.onPrimary else c.primary)
+                style = TextStyle(fontFeatureSettings = "tnum"), color = when {
+                    glass && active && pill -> c.onPrimaryContainer
+                    glass && pill -> c.onSurface
+                    active && pill -> c.onPrimary
+                    else -> c.primary
+                })
         }
     }
 }

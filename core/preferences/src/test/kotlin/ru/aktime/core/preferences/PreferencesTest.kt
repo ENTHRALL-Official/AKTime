@@ -8,6 +8,7 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.time.DayOfWeek
 
 class PreferencesTest {
     @get:Rule val folder = TemporaryFolder()
@@ -17,8 +18,8 @@ class PreferencesTest {
         var scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         fun open() = Personalization(PreferenceDataStoreFactory.create(scope = scope) { file })
         val svc = open()
-        val options = (Opt.look + Opt.navigation + Opt.today + Opt.schedule + Opt.tasks).filter { it != Opt.theme && it != Opt.dynamic }
-        assertEquals(39, options.distinctBy { it.id }.size)
+        val options = (Opt.look + Opt.navigation + Opt.today + Opt.schedule + Opt.tasks).filter { it != Opt.dynamic }
+        assertEquals(41, options.distinctBy { it.id }.size)
         svc.choose("55716", "ИСПП-31", 2)
         svc.toggleShort("2026-12-17")
         for (opt in options) when (opt) {
@@ -33,7 +34,11 @@ class PreferencesTest {
         scope.coroutineContext.job.cancelAndJoin()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         val reopened = open()
-        assertEquals(before,reopened.flow.first())
+        val restored = reopened.flow.first()
+        assertEquals(before, restored)
+        assertEquals("glass", restored[Opt.preset])
+        assertEquals("light", restored[Opt.theme])
+        assertEquals("blue", restored[Opt.accent])
         val backup=reopened.exportSettings()
         reopened.reset(options)
         reopened.importSettings(backup,options)
@@ -55,5 +60,40 @@ class PreferencesTest {
         assertEquals(2,reset.subgroup)
         assertTrue("2026-12-17" in reset.shortDays)
         scope.coroutineContext.job.cancelAndJoin()
+    }
+
+    @Test fun weekdayLabelsAreIndependentAndSurviveReopening() = runTest {
+        val file = folder.root.resolve("labels.preferences_pb")
+        val monday = " Хуевый ДЕНЬ "
+        val thirtyCharacters = "🙂".repeat(WEEKDAY_LABEL_LIMIT)
+        suspend fun withStore(block: suspend (Personalization) -> Unit) {
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            try {
+                block(Personalization(PreferenceDataStoreFactory.create(scope = scope) { file }))
+            } finally {
+                scope.coroutineContext.job.cancelAndJoin()
+            }
+        }
+        withStore { service ->
+            assertNull(service.flow.first().weekdayLabel(DayOfWeek.MONDAY))
+            service.setWeekdayLabel(DayOfWeek.MONDAY, monday)
+            service.setWeekdayLabel(DayOfWeek.FRIDAY, thirtyCharacters + "x")
+        }
+        withStore { service ->
+            val saved = service.flow.first()
+            assertEquals(monday, saved.weekdayLabel(DayOfWeek.MONDAY))
+            assertEquals(thirtyCharacters, saved.weekdayLabel(DayOfWeek.FRIDAY))
+            val backup = service.exportSettings()
+            service.setWeekdayLabel(DayOfWeek.MONDAY, "")
+            assertNull(service.flow.first().weekdayLabel(DayOfWeek.MONDAY))
+            service.importSettings(backup, Opt.look)
+            assertEquals(monday, service.flow.first().weekdayLabel(DayOfWeek.MONDAY))
+            service.setWeekdayLabel(DayOfWeek.MONDAY, "")
+        }
+        withStore { service ->
+            val saved = service.flow.first()
+            assertNull(saved.weekdayLabel(DayOfWeek.MONDAY))
+            assertEquals(thirtyCharacters, saved.weekdayLabel(DayOfWeek.FRIDAY))
+        }
     }
 }

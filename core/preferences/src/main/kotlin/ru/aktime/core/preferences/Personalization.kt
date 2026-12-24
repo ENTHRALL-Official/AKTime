@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.*
 import java.io.IOException
+import java.time.DayOfWeek
 
 val Context.akPreferences by preferencesDataStore(name = "aktime")
 
@@ -14,6 +15,17 @@ private val nameKey = stringPreferencesKey("student.name")
 private val subgroupKey = intPreferencesKey("student.subgroup")
 private val shortKey = stringSetPreferencesKey("student.short")
 private val lastKey = stringPreferencesKey("schedule.last")
+private val weekdayLabelKeys = DayOfWeek.entries.associateWith { stringPreferencesKey("schedule.weekdayLabel.${it.value}") }
+
+const val WEEKDAY_LABEL_LIMIT = 30
+
+fun String.limitWeekdayLabel(): String =
+    if (codePointCount(0, length) <= WEEKDAY_LABEL_LIMIT) this
+    else substring(0, offsetByCodePoints(0, WEEKDAY_LABEL_LIMIT))
+
+private fun MutablePreferences.writeWeekdayLabel(key: Preferences.Key<String>, label: String) {
+    if (label.isEmpty()) remove(key) else this[key] = label.limitWeekdayLabel()
+}
 
 data class Profile(private val data: Preferences = emptyPreferences()) {
     val group get() = data[groupKey].orEmpty()
@@ -21,6 +33,7 @@ data class Profile(private val data: Preferences = emptyPreferences()) {
     val subgroup get() = data[subgroupKey] ?: 0
     val shortDays get() = data[shortKey].orEmpty()
     val last get() = data[lastKey] ?: "today"
+    fun weekdayLabel(day: DayOfWeek): String? = data[weekdayLabelKeys.getValue(day)]
     operator fun <T : Any> get(option: Option<T>): T = data[option.key] ?: option.default
     fun <T> sorted(items: List<T>, order: Order, id: (T) -> String): List<T> {
         val keys = get(order).split(",")
@@ -46,6 +59,9 @@ class Personalization(private val store: DataStore<Preferences>) {
             target[shortKey]=data[shortKey.name].orEmpty().filter { runCatching { java.time.LocalDate.parse(it) }.isSuccess }.toSet()
             target.remove(lastKey)
             data[lastKey.name]?.singleOrNull()?.takeIf { it in setOf("today","tomorrow","month") }?.let { target[lastKey]=it }
+            weekdayLabelKeys.values.forEach { key ->
+                target.writeWeekdayLabel(key, data[key.name]?.singleOrNull().orEmpty())
+            }
             (options+Opt.pins).distinctBy { it.id }.forEach { option ->
                 target.remove(option.key)
                 val items=data[option.id] ?: return@forEach
@@ -87,6 +103,9 @@ class Personalization(private val store: DataStore<Preferences>) {
         }
     }
     suspend fun last(mode: String) { store.edit { it[lastKey] = mode } }
+    suspend fun setWeekdayLabel(day: DayOfWeek, label: String) {
+        store.edit { it.writeWeekdayLabel(weekdayLabelKeys.getValue(day), label) }
+    }
     suspend fun <T : Any> set(option: Option<T>, value: T) {
         store.edit {
             it[option.key] = value

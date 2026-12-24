@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -68,6 +69,27 @@ class ComposeTest {
             last.assertIsDisplayed()
             Assert.assertTrue(last.fetchSemanticsNode().boundsInRoot.bottom <= 492f * rule.density.density)
         }
+    }
+
+    @Test fun todayFitsAllLessonsAboveFloatingNavigation() {
+        val lessons = (1..6).map { number ->
+            val subject = "Пара $number"
+            Lesson("$day", number, subject, subject, teacher = "Иванов А. В.", room = "307")
+        }
+        rule.setContent {
+            AkTheme(Profile()) {
+                CompositionLocalProvider(LocalScheduleBottomOverlay provides 88.dp) {
+                    Box(Modifier.size(380.dp, 820.dp)) {
+                        ScheduleScreen(ScreenDate(day), listOf(week.copy(lessons = lessons)), day.atTime(7, 0),
+                            Load(loading = false), { _, _, _ -> }, {}, {}, {})
+                    }
+                }
+            }
+        }
+        for (number in 1..6) rule.onNodeWithText("Пара $number").assertIsDisplayed()
+        val list = rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+        Assert.assertEquals(0f, list.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].maxValue(), 0f)
+        Assert.assertTrue(rule.onNodeWithText("Пара 6").getUnclippedBoundsInRoot().bottom <= 732.dp)
     }
 
     private val title = "Учебная практика. Эксплуатация информационно-телекоммуникационных систем и сетей АКТ"
@@ -145,6 +167,23 @@ class ComposeTest {
         } }
         rule.onNodeWithContentDescription("16 декабря, ср, пар: 1").performClick()
         Assert.assertEquals(day,selected)
+    }
+    @Test fun monthFitsSundayOnSmallScreenWithoutHorizontalScroll() {
+        val sunday = LocalDate.of(2026, 2, 1)
+        var selected: LocalDate? = null
+        rule.setContent {
+            AkTheme(Profile()) {
+                Box(Modifier.size(320.dp, 440.dp)) {
+                    CalendarGrid(YearMonth.from(sunday), sunday, sunday, emptyList()) { selected = it }
+                }
+            }
+        }
+        val header = rule.onNodeWithText("Вс").assertIsDisplayed()
+        val cell = rule.onNodeWithContentDescription(sunday.label() + ", нет данных").assertIsDisplayed()
+        Assert.assertTrue(header.getUnclippedBoundsInRoot().right <= 320.dp)
+        Assert.assertTrue(cell.getUnclippedBoundsInRoot().right <= 320.dp)
+        cell.performClick()
+        Assert.assertEquals(sunday, selected)
     }
     @Test fun emptyOffline() {
         rule.setContent { AkTheme(Profile()) {

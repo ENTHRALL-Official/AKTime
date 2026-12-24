@@ -24,4 +24,30 @@ class PaletteTest {
         }
         assertEquals(Color.Black,neutralScheme(true,true,false,Color.White).background)
     }
+
+    @Test fun presetsKeepAccentAndReadableTextInBothModes() {
+        for (dark in listOf(false, true)) for (amoled in listOf(false, true)) {
+            for ((accentId, pair) in accents) {
+                val accent = if (dark) pair.second else pair.first
+                val base = neutralScheme(dark, amoled, contrast = false, accent = accent)
+                for (preset in listOf("glass", "minimal", "pastel")) {
+                    val colors = presetScheme(base, preset, dark, amoled)
+                    assertEquals(accent, colors.primary)
+                    if (dark && amoled) assertEquals(Color.Black, colors.background)
+                    for ((ink, paper) in listOf(
+                        colors.onSurface to colors.surface,
+                        colors.onBackground to colors.background,
+                        colors.onPrimaryContainer to colors.primaryContainer,
+                        colors.primary to colors.surfaceContainerHigh,
+                        colors.onSecondaryContainer to colors.secondaryContainer
+                    )) {
+                        val a = ink.luminance()
+                        val b = paper.luminance()
+                        assertTrue("$preset, $accentId, dark=$dark: $ink / $paper",
+                            (maxOf(a, b) + .05f) / (minOf(a, b) + .05f) >= 4.5f)
+                    }
+                }
+            }
+        }
+    }
 }

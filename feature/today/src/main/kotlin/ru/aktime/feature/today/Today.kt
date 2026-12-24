@@ -121,8 +121,14 @@ private fun TodayRoute(vm: TodayVm = koinViewModel()) {
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(rhythm.gap)) {
         item("header","header") {
-            Column(Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) {
+            val header = if (p[Opt.preset] == "glass") {
+                Modifier.fillMaxWidth().glassSurface(24.dp).padding(horizontal = 14.dp, vertical = 12.dp)
+            } else Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+            Column(header) {
                 Heading(label)
+                p.weekdayLabel(date.dayOfWeek)?.let {
+                    Text(it, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium)
+                }
                 Text(meta, Modifier.padding(top = 4.dp), color = colors.onSurfaceVariant)
             }
         }

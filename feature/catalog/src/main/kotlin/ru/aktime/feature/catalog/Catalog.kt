@@ -281,7 +281,7 @@ internal val kits = linkedMapOf(
 @Composable private fun <T> Picker(title:String, values:List<Pair<T,String>>, selected:T, set:(T)->Unit) {
     var show by remember { mutableStateOf(false) }
     OutlinedButton({show=true},Modifier.fillMaxWidth()) { Text(title+" · "+values.find { it.first==selected }?.second.orEmpty()) }
-    DropdownMenu(show,{show=false}) { values.forEach { (value,label) ->
+    GlassDropdownMenu(show,{show=false}) { values.forEach { (value,label) ->
         DropdownMenuItem({Text(label)},{show=false;set(value)})
     } }
 }
