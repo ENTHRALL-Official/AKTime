@@ -19,35 +19,35 @@
 
 <table>
   <tr>
-    <td colspan="3" align="center">
-      <a href="docs/screenshots/widget-today.png"><img src="docs/screenshots/widget-today.png" alt="Виджет «Сегодня» с расписанием в тёмной теме" width="290"></a>
-      <a href="docs/screenshots/widget-tomorrow.png"><img src="docs/screenshots/widget-tomorrow.png" alt="Виджет «Завтра» с расписанием в тёмной теме" width="290"></a>
-    </td>
+    <td width="50%" align="center"><a href="docs/screenshots/schedule-widget-today-dark.png"><img src="docs/screenshots/schedule-widget-today-dark.png" alt="Виджет «Сегодня» с расписанием в тёмной теме" width="250"></a></td>
+    <td width="50%" align="center"><a href="docs/screenshots/schedule-widget-tomorrow-dark.png"><img src="docs/screenshots/schedule-widget-tomorrow-dark.png" alt="Виджет «Завтра» с расписанием в тёмной теме" width="250"></a></td>
   </tr>
   <tr>
-    <td width="33%" align="center" valign="top">
+    <td width="50%" align="center" valign="top">
       <strong>Расписание на день</strong><br>
       <a href="docs/screenshots/day.png"><img src="docs/screenshots/day.png" alt="Время занятий, аудитории и подгруппы" width="230"></a>
     </td>
-    <td width="33%" align="center" valign="top">
+    <td width="50%" align="center" valign="top">
       <strong>План недели</strong><br>
       <a href="docs/screenshots/planner.png"><img src="docs/screenshots/planner.png" alt="Календарь, свободное время и личные дела" width="230"></a>
     </td>
-    <td width="33%" align="center" valign="top">
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
       <strong>Материалы</strong><br>
       <a href="docs/screenshots/materials.png"><img src="docs/screenshots/materials.png" alt="Конспекты, файлы и поиск по предмету" width="230"></a>
     </td>
-  </tr>
-  <tr>
-    <td width="33%" align="center" valign="top">
+    <td width="50%" align="center" valign="top">
       <strong>Практика</strong><br>
       <a href="docs/screenshots/practice.png"><img src="docs/screenshots/practice.png" alt="Дневник, часы, подписи и комплект" width="230"></a>
     </td>
-    <td width="33%" align="center" valign="top">
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
       <strong>Куда обратиться</strong><br>
       <a href="docs/screenshots/contacts.png"><img src="docs/screenshots/contacts.png" alt="Телефон, адрес и документы" width="230"></a>
     </td>
-    <td width="33%" align="center" valign="top">
+    <td width="50%" align="center" valign="top">
       <strong>До стипендии</strong><br>
       <a href="docs/screenshots/budget.png"><img src="docs/screenshots/budget.png" alt="Расчёт дневного лимита и прогноз" width="230"></a>
     </td>
