@@ -40,6 +40,8 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 
 internal val LocalEdits=compositionLocalOf<List<Note>> { emptyList() }
 private val LocalActions=compositionLocalOf { false }
@@ -158,8 +160,24 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                     Text(if (weeks.isEmpty()) "Повторить загрузку" else "Обновить · сохранённые данные")
                 }
             }
-            PullToRefreshBox(isRefreshing = load.loading && weeks.isNotEmpty(), onRefresh = refresh,
-                modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val refreshing = load.loading && weeks.isNotEmpty()
+            val pullState = rememberPullToRefreshState()
+            PullToRefreshBox(isRefreshing = refreshing, onRefresh = refresh,
+                modifier = Modifier.weight(1f).fillMaxWidth(), state = pullState,
+                indicator = {
+                    if (focus.month == null) {
+                        PullToRefreshDefaults.Indicator(
+                            state = pullState, isRefreshing = refreshing, modifier = Modifier.align(Alignment.TopCenter)
+                        )
+                    } else {
+                        val pulling by remember(pullState) { derivedStateOf { pullState.distanceFraction > 0f } }
+                        val progressBar = Modifier.align(Alignment.TopCenter).fillMaxWidth().height(2.dp)
+                        if (refreshing) LinearProgressIndicator(progressBar)
+                        else if (pulling) LinearProgressIndicator(
+                            progress = { pullState.distanceFraction.coerceIn(0f, 1f) }, modifier = progressBar
+                        )
+                    }
+                }) {
                 AnimatedContent(targetState = focus to weeks,
                     contentKey = { it.first.month ?: it.first.day },
                     modifier = Modifier.fillMaxSize(), transitionSpec = {
