@@ -37,6 +37,13 @@ fun Modifier.glassSurface(
 ): Modifier = if (LocalProfile.current[Opt.preset] == "glass") liquidMaterial(radius, tint, raised) else this
 
 @Composable
+fun GlassBannerSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val radius = 24.dp
+    Box(modifier.shadow(6.dp, RoundedCornerShape(radius), clip = false)
+        .liquidMaterial(radius, MaterialTheme.colorScheme.surface, raised = true)) { content() }
+}
+
+@Composable
 fun LiquidGlassHost(content: @Composable () -> Unit) {
     val profile = LocalProfile.current
     val wallpaper = profile[Opt.preset] == "glass" && !profile[Opt.contrast]

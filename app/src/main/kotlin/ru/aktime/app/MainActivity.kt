@@ -24,11 +24,17 @@ import ru.aktime.core.preferences.*
 import ru.aktime.core.model.*
 import java.time.*
 import androidx.activity.compose.BackHandler
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.lazy.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import androidx.navigation3.runtime.NavKey
@@ -43,6 +49,9 @@ import android.os.Bundle
 import android.os.Build
 import android.content.Context
 import android.content.Intent
+import android.content.ActivityNotFoundException
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.ui.graphics.luminance
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -63,6 +72,27 @@ private val GlassBarContentPadding = 4.dp
 
 class MainActivity : ComponentActivity() {
     private var request by mutableStateOf<NavKey?>(null)
+    private val updates by lazy { ViewModelProvider(this)[AppUpdates::class.java] }
+    private val allowUpdates = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        val ready = updates.status.value as? UpdateStatus.Ready
+        if (ready != null && packageManager.canRequestPackageInstalls()) installUpdate(ready)
+    }
+
+    private fun installUpdate(ready: UpdateStatus.Ready) {
+        updates.installerRequested(ready)
+        if (!ready.apk.isFile) {
+            updates.installationUnavailable(ready)
+            return
+        }
+        try {
+            if (packageManager.canRequestPackageInstalls()) startActivity(updateInstallIntent(this, ready.apk))
+            else allowUpdates.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.fromParts("package", packageName, null)))
+        } catch (_: ActivityNotFoundException) {
+            updates.installationUnavailable(ready)
+        } catch (_: SecurityException) {
+            updates.installationUnavailable(ready)
+        }
+    }
 
     private fun destination(i: Intent): NavKey? = when(i.action) {
         Intent.ACTION_VIEW -> i.data?.takeIf { it.scheme=="aktime" }?.let { uri ->
@@ -87,6 +117,19 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if(savedInstanceState==null) request=destination(intent)
         val app = application as AkApplication
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                launch {
+                    while (true) {
+                        updates.check()
+                        delay(60_000)
+                    }
+                }
+                updates.status.collect { status ->
+                    if (status is UpdateStatus.Ready && status.openInstaller) installUpdate(status)
+                }
+            }
+        }
         setContent {
             val state by app.preferences.flow.collectAsStateWithLifecycle(null)
             val profile = state ?: return@setContent
@@ -98,7 +141,15 @@ class MainActivity : ComponentActivity() {
                     controller.isAppearanceLightNavigationBars = !dark
                 }
                 CompositionLocalProvider(LocalRegistry provides app.registry) {
-                    key(profile.group.isBlank()) { Root(profile, app.registry, request) { request=null } }
+                    val updateStatus by updates.status.collectAsStateWithLifecycle()
+                    key(profile.group.isBlank()) {
+                        Root(profile, app.registry, request, { request = null }) {
+                            val status = updateStatus ?: return@Root
+                            UpdateBanner(status, updates::dismiss, updates::download, ::installUpdate,
+                                Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                                    .padding(horizontal = 12.dp, vertical = 8.dp).widthIn(max = 400.dp).fillMaxWidth())
+                        }
+                    }
                 }
             }
         }
@@ -106,7 +157,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Unit) {
+private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Unit, updateBanner: @Composable () -> Unit) {
     val onboarding = p.group.isBlank()
     val normalTabs = registry.visible(p)
     val start = if (onboarding) registry.all.first { it.id == "onboarding" } else registry.start(p)
@@ -237,6 +288,9 @@ private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Un
                     if (onboarding) content() else AkNavigation(
                         glass, active is ScheduleDayKey || active == schedule, navigationItems, content
                     )
+                    if (!onboarding && !choosingTour && step == null) {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) { updateBanner() }
+                    }
                 }
             }
             if (step != null) {
