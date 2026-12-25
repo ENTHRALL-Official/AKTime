@@ -1,33 +1,78 @@
 version: 2
 updates:
+  # build-logic shares ../gradle/libs.versions.toml, so a separate /build-logic
+  # entry creates duplicate colliding PRs against the same version catalog.
   - package-ecosystem: gradle
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Updating these AARs requires regenerating SHA-256 pins in
+      # build-logic/src/main/kotlin/RecognitionBindings.kt and NativeManifest.kt.
+      - dependency-name: "cz.adaptech.tesseract4android:tesseract4android"
+      - dependency-name: "com.alphacephei:vosk-android"
+      - dependency-name: "net.java.dev.jna:jna"
     groups:
-      gradle-dependencies:
+      toolchain:
+        patterns:
+          - "com.android.tools.build:*"
+          - "com.android.tools.screenshot:*"
+          - "org.jetbrains.kotlin:*"
+          - "com.google.devtools.ksp*"
+          - "androidx.compose*"
+          - "androidx.benchmark:*"
+          - "androidx.baselineprofile*"
+          - "org.ow2.asm:*"
+          - "gradle-wrapper"
+      gradle-minor-patch:
         patterns:
           - "*"
+        exclude-patterns:
+          - "com.android.tools.build:*"
+          - "com.android.tools.screenshot:*"
+          - "org.jetbrains.kotlin:*"
+          - "com.google.devtools.ksp*"
+          - "androidx.compose*"
+          - "androidx.benchmark:*"
+          - "androidx.baselineprofile*"
+          - "org.ow2.asm:*"
+          - "gradle-wrapper"
+        update-types:
+          - minor
+          - patch
+      gradle-major:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "com.android.tools.build:*"
+          - "com.android.tools.screenshot:*"
+          - "org.jetbrains.kotlin:*"
+          - "com.google.devtools.ksp*"
+          - "androidx.compose*"
+          - "androidx.benchmark:*"
+          - "androidx.baselineprofile*"
+          - "org.ow2.asm:*"
+          - "gradle-wrapper"
+        update-types:
+          - major
     open-pull-requests-limit: 5
-
-  - package-ecosystem: gradle
-    directory: /build-logic
-    schedule:
-      interval: weekly
-    groups:
-      build-logic-dependencies:
-        patterns:
-          - "*"
-    open-pull-requests-limit: 3
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     groups:
-      actions:
+      actions-minor-patch:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
+      actions-major:
+        patterns:
+          - "*"
+        update-types:
+          - major
     open-pull-requests-limit: 3
 
   - package-ecosystem: pip
@@ -35,7 +80,15 @@ updates:
     schedule:
       interval: weekly
     groups:
-      guide-tools:
+      guide-tools-minor-patch:
         patterns:
           - "*"
+        update-types:
+          - minor
+          - patch
+      guide-tools-major:
+        patterns:
+          - "*"
+        update-types:
+          - major
     open-pull-requests-limit: 3
