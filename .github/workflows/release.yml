@@ -39,7 +39,7 @@ jobs:
             echo "Tag version ($VERSION) does not match app/build.gradle.kts versionName ($GRADLE_VERSION)" >&2
             exit 1
           fi
-          if ! grep -qE "^## ${VERSION//./\\.}$" docs/CHANGELOG.md; then
+          if ! grep -qE "^## ${VERSION//./\\.}[[:space:]]*$" docs/CHANGELOG.md; then
             echo "Missing section '## $VERSION' in docs/CHANGELOG.md" >&2
             exit 1
           fi
@@ -109,7 +109,7 @@ jobs:
           BADGING="$("$BT/aapt2" dump packagename AKTime.apk)"
           echo "package=$BADGING"
           [[ "$BADGING" == "ru.aktime.app" ]] || { echo "Unexpected package name: $BADGING" >&2; exit 1; }
-          FULL_BADGING="$("$BT/aapt" dump badging AKTime.apk | head -n1)"
+          FULL_BADGING="$("$BT/aapt2" dump badging AKTime.apk | head -n1)"
           echo "$FULL_BADGING"
           [[ "$FULL_BADGING" == *"versionName='$VERSION'"* ]] || { echo "Unexpected versionName" >&2; exit 1; }
           sha256sum AKTime.apk > SHA256SUMS.txt

@@ -8,7 +8,7 @@
   <a href="https://github.com/ENTHRALL-Official/AKTime/actions/workflows/ci.yml"><img src="https://github.com/ENTHRALL-Official/AKTime/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/ENTHRALL-Official/AKTime/releases/latest"><img src="https://img.shields.io/github/v/release/ENTHRALL-Official/AKTime?label=%D0%B2%D1%8B%D0%BF%D1%83%D1%81%D0%BA" alt="Последний выпуск"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/ENTHRALL-Official/AKTime?label=%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F" alt="Лицензия MIT"></a>
-  <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white" alt="Android 8.0+">
+  <img src="https://img.shields.io/badge/Android-8.0%2B%20%28API%2026%29-3DDC84?logo=android&logoColor=white" alt="Android 8.0+">
 </p>
 
 <p align="center">

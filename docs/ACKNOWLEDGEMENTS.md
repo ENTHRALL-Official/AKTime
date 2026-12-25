@@ -43,14 +43,22 @@
 
 ## Тесты и инструменты
 
-| Компонент                               | Версия            | Лицензия                                                             |
-| --------------------------------------- | ----------------- | -------------------------------------------------------------------- |
-| JUnit 4                                 | `4.13.2`          | EPL-1.0                                                              |
-| Robolectric                             | `4.18.1`          | MIT                                                                  |
-| AndroidX Benchmark Macro / UI Automator | `1.5.0` / `2.4.1` | Apache-2.0 (не закэшированы локально, стандартная лицензия AndroidX) |
-| `requests` (Python)                     | `>=2.32,<3`       | Apache-2.0                                                           |
-| `lxml` (Python)                         | `>=5,<7`          | BSD-3-Clause                                                         |
-| `PyMuPDF` (Python)                      | `>=1.24,<2`       | AGPL-3.0                                                             |
+| Компонент                                                        | Версия            | Лицензия                                                             |
+| ---------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------- |
+| Android Gradle Plugin (`com.android.tools.build:gradle`)         | `9.5.3`           | Apache-2.0                                                           |
+| Kotlin (`kotlin-gradle-plugin`, Compose Compiler, Serialization) | `2.4.21`          | Apache-2.0                                                           |
+| KSP (`symbol-processing-gradle-plugin`)                          | `2.3.15`          | Apache-2.0                                                           |
+| AndroidX Baseline Profile plugin (`androidx.baselineprofile`)    | `1.5.0`           | Apache-2.0                                                           |
+| AndroidX Compose UI Tooling (`shottooling`)                      | `1.13.1`          | Apache-2.0                                                           |
+| Android Screenshot Validation API (`screenshot-validation-api`)  | `0.0.1-alpha18`   | Apache-2.0                                                           |
+| AndroidX Test Runner / Ext JUnit                                 | `1.7.0` / `1.3.0` | Apache-2.0                                                           |
+| Kotlinx Coroutines Test                                          | `1.11.0`          | Apache-2.0                                                           |
+| JUnit 4                                                          | `4.13.2`          | EPL-1.0                                                              |
+| Robolectric                                                      | `4.18.1`          | MIT                                                                  |
+| AndroidX Benchmark Macro / UI Automator                          | `1.5.0` / `2.4.1` | Apache-2.0 (не закэшированы локально, стандартная лицензия AndroidX) |
+| `requests` (Python)                                              | `>=2.32,<3`       | Apache-2.0                                                           |
+| `lxml` (Python)                                                  | `>=5,<7`          | BSD-3-Clause                                                         |
+| `PyMuPDF` (Python)                                               | `>=1.24,<2`       | AGPL-3.0                                                             |
 
 ## Материалы колледжа
 
