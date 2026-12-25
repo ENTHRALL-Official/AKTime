@@ -22,24 +22,30 @@ jobs:
     env:
       EVENT_NAME: ${{ github.event_name }}
       REF_NAME: ${{ github.ref_name }}
+      EXPECTED_CERT_SHA256: d683eae4927066cada191557a8fe466c2914e6d8fff5df144d86fead3b950f37
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - name: Verify tag, versionName, changelog and signing secrets
+      - name: Verify tag, versionName, versionCode, changelog, release state and secrets
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           GRADLE_VERSION="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n1)"
-          if [[ -z "$GRADLE_VERSION" ]]; then
-            echo "Could not read versionName from app/build.gradle.kts" >&2
+          GRADLE_CODE="$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -n1)"
+          if [[ -z "$GRADLE_VERSION" || -z "$GRADLE_CODE" ]]; then
+            echo "Could not read versionName/versionCode from app/build.gradle.kts" >&2
             exit 1
           fi
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             VERSION="$GRADLE_VERSION"
             TAG_NAME="v$VERSION"
-            echo "Dry-run mode enabled for $TAG_NAME (no GitHub Release will be published)"
+            PUBLISH="false"
+            echo "Dry-run mode enabled for $TAG_NAME (versionCode=$GRADLE_CODE; no GitHub Release will be published)"
           else
             TAG_NAME="$REF_NAME"
             if [[ ! "$TAG_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
@@ -51,6 +57,13 @@ jobs:
               echo "Tag version ($VERSION) does not match app/build.gradle.kts versionName ($GRADLE_VERSION)" >&2
               exit 1
             fi
+            if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "Release $TAG_NAME already exists; preserving published assets."
+              echo "Release $TAG_NAME already exists; skipping publish." >> "$GITHUB_STEP_SUMMARY"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            PUBLISH="true"
           fi
           if ! grep -qE "^## ${VERSION//./\\.}[[:space:]]*$" docs/CHANGELOG.md; then
             echo "Missing section '## $VERSION' in docs/CHANGELOG.md" >&2
@@ -63,31 +76,74 @@ jobs:
             fi
           done
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$GRADLE_CODE" >> "$GITHUB_ENV"
           echo "TAG_NAME=$TAG_NAME" >> "$GITHUB_ENV"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        if: steps.check.outputs.skip != 'true'
         with:
           distribution: temurin
           java-version: '25'
           cache: gradle
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        if: steps.check.outputs.skip != 'true'
         with:
           packages: 'platform-tools'
 
       - name: Install Android SDK packages
+        if: steps.check.outputs.skip != 'true'
         run: sdkmanager "platforms;android-37.1" "build-tools;36.0.0"
 
-      - uses: actions/setup-python@v6
+      - name: Check versionCode increases over latest release
+        if: steps.check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BT="$SDK_ROOT/build-tools/36.0.0"
+          LATEST_TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq '.tagName' 2>/dev/null || true)"
+          if [[ -z "$LATEST_TAG" ]]; then
+            echo "No previous published release found; skipping versionCode comparison."
+            exit 0
+          fi
+          PREV_APK="$RUNNER_TEMP/prev-AKTime.apk"
+          if ! gh release download "$LATEST_TAG" --repo "$GITHUB_REPOSITORY" --pattern 'AKTime.apk' --output "$PREV_APK"; then
+            echo "Could not download AKTime.apk from latest release $LATEST_TAG" >&2
+            exit 1
+          fi
+          PREV_BADGING="$("$BT/aapt2" dump badging "$PREV_APK" | head -n1)"
+          rm -f "$PREV_APK"
+          PREV_CODE="$(printf '%s\n' "$PREV_BADGING" | sed -n "s/.*versionCode='\([0-9][0-9]*\)'.*/\1/p")"
+          if [[ -z "$PREV_CODE" ]]; then
+            echo "Could not parse versionCode from previous release $LATEST_TAG: $PREV_BADGING" >&2
+            exit 1
+          fi
+          echo "Latest release $LATEST_TAG has versionCode=$PREV_CODE; current branch has versionCode=$VERSION_CODE"
+          if (( VERSION_CODE <= PREV_CODE )); then
+            if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+              echo "::warning::versionCode ($VERSION_CODE) is not greater than latest release $LATEST_TAG ($PREV_CODE). Bump versionCode before tagging a release."
+            else
+              echo "versionCode ($VERSION_CODE) must be greater than latest release $LATEST_TAG ($PREV_CODE)" >&2
+              exit 1
+            fi
+          fi
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        if: steps.check.outputs.skip != 'true'
         with:
           python-version: '3.12'
 
       - name: Run guide audit tests
+        if: steps.check.outputs.skip != 'true'
         run: |
           python -m pip install -r tools/guide/requirements.txt
           python tools/guide/test_audit.py
 
       - name: Run checks and build release APK
+        if: steps.check.outputs.skip != 'true'
         run: >-
           ./gradlew testDebugUnitTest lintDebug
           :feature:schedule:testDebugScreenshotTestDefaultTestSuite
@@ -96,6 +152,7 @@ jobs:
           --console=plain
 
       - name: Align, sign and verify AKTime.apk
+        if: steps.check.outputs.skip != 'true'
         id: sign
         run: |
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
@@ -115,9 +172,13 @@ jobs:
             "$ALIGNED"
           CERT_OUT="$("$BT/apksigner" verify --verbose --print-certs AKTime.apk)"
           echo "$CERT_OUT"
-          CERT_SHA256="$(printf '%s\n' "$CERT_OUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1)"
+          CERT_SHA256="$(printf '%s\n' "$CERT_OUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1 | tr '[:upper:]' '[:lower:]')"
           if [[ -z "$CERT_SHA256" ]]; then
             echo "Could not extract certificate SHA-256" >&2
+            exit 1
+          fi
+          if [[ "$CERT_SHA256" != "${EXPECTED_CERT_SHA256,,}" ]]; then
+            echo "Certificate SHA-256 mismatch: got $CERT_SHA256, expected $EXPECTED_CERT_SHA256" >&2
             exit 1
           fi
           BADGING="$("$BT/aapt2" dump packagename AKTime.apk)"
@@ -126,6 +187,7 @@ jobs:
           FULL_BADGING="$("$BT/aapt2" dump badging AKTime.apk | head -n1)"
           echo "$FULL_BADGING"
           [[ "$FULL_BADGING" == *"versionName='$VERSION'"* ]] || { echo "Unexpected versionName" >&2; exit 1; }
+          [[ "$FULL_BADGING" == *"versionCode='$VERSION_CODE'"* ]] || { echo "Unexpected versionCode" >&2; exit 1; }
           sha256sum AKTime.apk > SHA256SUMS.txt
           APK_SHA256="$(awk '{print $1}' SHA256SUMS.txt)"
           echo "apk_sha256=$APK_SHA256" >> "$GITHUB_OUTPUT"
@@ -133,9 +195,10 @@ jobs:
 
       - name: Remove temporary signing files
         if: always()
-        run: rm -f "$RUNNER_TEMP/release.p12" "$RUNNER_TEMP/app-release-aligned.apk"
+        run: rm -f "$RUNNER_TEMP/release.p12" "$RUNNER_TEMP/app-release-aligned.apk" "$RUNNER_TEMP/prev-AKTime.apk"
 
       - name: Generate release notes
+        if: steps.check.outputs.skip != 'true'
         env:
           APK_SHA256: ${{ steps.sign.outputs.apk_sha256 }}
           CERT_SHA256: ${{ steps.sign.outputs.cert_sha256 }}
@@ -162,13 +225,24 @@ jobs:
           out.write_text(body + "\n", encoding="utf-8")
           PY
 
+      - name: Upload dry-run release artifact
+        if: github.event_name == 'workflow_dispatch' && steps.check.outputs.skip != 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: aktime-dry-run-release
+          path: |
+            AKTime.apk
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Dry-run summary
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && steps.check.outputs.skip != 'true'
         run: |
           {
             echo "## Dry-run release check ($TAG_NAME)"
             echo ""
-            echo "No GitHub Release or tag was created."
+            echo "No GitHub Release or tag was created. Signed APK is attached as workflow artifact \`aktime-dry-run-release\`."
             echo ""
             echo '```text'
             cat SHA256SUMS.txt
@@ -178,10 +252,15 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish GitHub Release
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        if: steps.check.outputs.publish == 'true' && steps.check.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh release create "$TAG_NAME" AKTime.apk SHA256SUMS.txt
-          --title "AKTime $VERSION"
-          --notes-file "$RUNNER_TEMP/release-notes.md"
+        run: |
+          if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG_NAME already exists; preserving published assets."
+            exit 0
+          fi
+          gh release create "$TAG_NAME" AKTime.apk SHA256SUMS.txt \
+            --verify-tag \
+            --title "AKTime $VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"

@@ -40,7 +40,7 @@ apksigner verify --verbose --print-certs AKTime.apk
 
 Публикуйте стабильный выпуск в [GitHub Releases](https://github.com/ENTHRALL-Official/AKTime/releases) с тегом вида `v1.1.5`, совпадающим с `versionName` APK после префикса `v`. Приложите подписанный файл **AKTime.apk** и `SHA256SUMS.txt`. Эти имена используют прямая ссылка в README и встроенное обновление. Для установки поверх предыдущего выпуска используйте совместимую подпись и больший `versionCode`. Укажите в описании выпуска SHA-256 файла и сертификата, а также ссылку на [галерею](SCREENSHOTS.md). Ключи, пароли и личные резервные копии храните вне репозитория.
 
-При запуске по тегу `v*` workflow [release.yml](../.github/workflows/release.yml) проверяет совпадение тега с `versionName`, прогоняет тесты JVM, Lint, скриншот-тесты и `test_audit.py`, собирает `:app:assembleRelease`, подписывает APK через `zipalign` и `apksigner`, формирует `SHA256SUMS.txt`, добавляет отпечаток сертификата и ссылку на галерею и публикует выпуск. Для его работы настройте в GitHub Secrets значения `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` и `KEY_PASSWORD`.
+При запуске по тегу `v*` workflow [release.yml](../.github/workflows/release.yml) проверяет совпадение тега с `versionName`, отсутствие уже опубликованного выпуска, возрастание `versionCode` относительно последнего релиза, прогоняет тесты JVM, Lint, скриншот-тесты и `test_audit.py`, собирает `:app:assembleRelease`, подписывает APK через `zipalign` и `apksigner`, сверяет закреплённый SHA-256 сертификата подписи (`d683eae4927066cada191557a8fe466c2914e6d8fff5df144d86fead3b950f37`), формирует `SHA256SUMS.txt`, добавляет отпечаток и ссылку на галерею и публикует выпуск с `--verify-tag`. При ручном запуске (`workflow_dispatch`) подписанный APK и `SHA256SUMS.txt` сохраняются в артефакт `aktime-dry-run-release` на 7 дней без публикации релиза. Все GitHub Actions зафиксированы по SHA коммитов. Для работы workflow настройте в GitHub Secrets значения `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` и `KEY_PASSWORD`.
 
 ## Проверки
 
@@ -80,14 +80,14 @@ python tools/guide/test_audit.py
 
 ## Устройство проекта
 
-| Каталог | Что в нём |
-| --- | --- |
-| [app](../app) | Запуск приложения, навигация, фоновые задачи и регистрация функций |
-| [feature](../feature) | Экраны и подключаемые модули |
-| [core](../core) | Общие модели, данные, сетевой клиент, интерфейс, справочник и файлы |
-| [build-logic](../build-logic) | Настройки сборки и плагины Gradle |
+| Каталог                               | Что в нём                                                                         |
+| ------------------------------------- | --------------------------------------------------------------------------------- |
+| [app](../app)                         | Запуск приложения, навигация, фоновые задачи и регистрация функций                |
+| [feature](../feature)                 | Экраны и подключаемые модули                                                      |
+| [core](../core)                       | Общие модели, данные, сетевой клиент, интерфейс, справочник и файлы               |
+| [build-logic](../build-logic)         | Настройки сборки и плагины Gradle                                                 |
 | [baselineprofile](../baselineprofile) | Сценарий запуска для задачи `:app:generateBaselineProfile` на тестовом устройстве |
-| [tools](../tools) | Проверка источников и сборка пакетов распознавания |
+| [tools](../tools)                     | Проверка источников и сборка пакетов распознавания                                |
 
 [Архитектура и добавление модуля](ARCHITECTURE.md) · [Дизайн-система](DESIGN.md) · [Источники справочника](GUIDE_SOURCES.md) · [Версии зависимостей](../gradle/libs.versions.toml)
 
