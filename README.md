@@ -5,6 +5,13 @@
 <h1 align="center">AKTime</h1>
 
 <p align="center">
+  <a href="https://github.com/ENTHRALL-Official/AKTime/actions/workflows/ci.yml"><img src="https://github.com/ENTHRALL-Official/AKTime/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/ENTHRALL-Official/AKTime/releases/latest"><img src="https://img.shields.io/github/v/release/ENTHRALL-Official/AKTime?label=%D0%B2%D1%8B%D0%BF%D1%83%D1%81%D0%BA" alt="Последний выпуск"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/ENTHRALL-Official/AKTime?label=%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F" alt="Лицензия MIT"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white" alt="Android 8.0+">
+</p>
+
+<p align="center">
   Расписание, виджеты и задания для студентов<br>
   Архангельского колледжа телекоммуникаций им. Б. Л. Розинга
 </p>
@@ -12,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/ENTHRALL-Official/AKTime/releases/latest/download/AKTime.apk"><img src="docs/download.png" width="212" height="48" alt="Скачать APK для Android"></a>
   <br>
-  Android 8.0+ · <a href="docs/CHANGELOG.md#114">Что нового в 1.1.4</a> · <a href="docs/README.md">Документация</a>
+  Android 8.0+ · <a href="docs/CHANGELOG.md#115">Что нового в 1.1.5</a> · <a href="docs/README.md">Документация</a>
 </p>
 
 ## Скриншоты
@@ -93,4 +100,4 @@
 
 ## Лицензия
 
-Код и документация AKTime доступны по [лицензии MIT](LICENSE). Сторонние компоненты распространяются на условиях их собственных лицензий. [Сторонние материалы и источники](docs/DEVELOPMENT.md#сторонние-ресурсы)
+Код и документация AKTime доступны по [лицензии MIT](LICENSE). Сторонние компоненты распространяются на условиях их собственных лицензий. [Сторонние компоненты и лицензии](docs/ACKNOWLEDGEMENTS.md) · [Правила сообщества](.github/CODE_OF_CONDUCT.md) · [Безопасность](.github/SECURITY.md)

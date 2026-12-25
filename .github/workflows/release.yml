@@ -1,0 +1,154 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      TAG_NAME: ${{ github.ref_name }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Verify tag, versionName, changelog and signing secrets
+        run: |
+          if [[ ! "$TAG_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid release tag: $TAG_NAME" >&2
+            exit 1
+          fi
+          VERSION="${TAG_NAME#v}"
+          GRADLE_VERSION="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n1)"
+          if [[ "$GRADLE_VERSION" != "$VERSION" ]]; then
+            echo "Tag version ($VERSION) does not match app/build.gradle.kts versionName ($GRADLE_VERSION)" >&2
+            exit 1
+          fi
+          if ! grep -qE "^## ${VERSION//./\\.}$" docs/CHANGELOG.md; then
+            echo "Missing section '## $VERSION' in docs/CHANGELOG.md" >&2
+            exit 1
+          fi
+          for var in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!var}" ]]; then
+              echo "Missing GitHub Secret: $var" >&2
+              exit 1
+            fi
+          done
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-37.1" "build-tools;36.0.0"
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Run guide audit tests
+        run: |
+          python -m pip install -r tools/guide/requirements.txt
+          python tools/guide/test_audit.py
+
+      - name: Run checks and build release APK
+        run: >-
+          ./gradlew testDebugUnitTest lintDebug
+          :feature:schedule:testDebugScreenshotTestDefaultTestSuite
+          :feature:guide:testDebugScreenshotTestDefaultTestSuite
+          :app:assembleRelease
+          --console=plain
+
+      - name: Align, sign and verify AKTime.apk
+        id: sign
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BT="$SDK_ROOT/build-tools/36.0.0"
+          KEYSTORE="$RUNNER_TEMP/release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          UNSIGNED="app/build/outputs/apk/release/app-release-unsigned.apk"
+          ALIGNED="$RUNNER_TEMP/app-release-aligned.apk"
+          "$BT/zipalign" -p -f 4 "$UNSIGNED" "$ALIGNED"
+          "$BT/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out AKTime.apk \
+            "$ALIGNED"
+          CERT_OUT="$("$BT/apksigner" verify --verbose --print-certs AKTime.apk)"
+          echo "$CERT_OUT"
+          CERT_SHA256="$(printf '%s\n' "$CERT_OUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1)"
+          if [[ -z "$CERT_SHA256" ]]; then
+            echo "Could not extract certificate SHA-256" >&2
+            exit 1
+          fi
+          BADGING="$("$BT/aapt" dump badging AKTime.apk | head -n1)"
+          echo "$BADGING"
+          [[ "$BADGING" == *"name='ru.aktime.app'"* ]] || { echo "Unexpected package name" >&2; exit 1; }
+          [[ "$BADGING" == *"versionName='$VERSION'"* ]] || { echo "Unexpected versionName" >&2; exit 1; }
+          sha256sum AKTime.apk > SHA256SUMS.txt
+          APK_SHA256="$(awk '{print $1}' SHA256SUMS.txt)"
+          echo "apk_sha256=$APK_SHA256" >> "$GITHUB_OUTPUT"
+          echo "cert_sha256=$CERT_SHA256" >> "$GITHUB_OUTPUT"
+
+      - name: Remove temporary signing files
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/app-release-aligned.apk"
+
+      - name: Generate release notes
+        env:
+          APK_SHA256: ${{ steps.sign.outputs.apk_sha256 }}
+          CERT_SHA256: ${{ steps.sign.outputs.cert_sha256 }}
+        run: |
+          python - <<'PY'
+          import os, pathlib, re
+          version = os.environ["VERSION"]
+          tag = os.environ["TAG_NAME"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          apk_sha = os.environ["APK_SHA256"]
+          cert_sha = os.environ["CERT_SHA256"]
+          text = pathlib.Path("docs/CHANGELOG.md").read_text(encoding="utf-8")
+          m = re.search(rf"^## {re.escape(version)}\s*\n(.*?)(?=^## |^\[[0-9]+\.[0-9]+\.[0-9]+\]:|\Z)", text, flags=re.M | re.S)
+          if not m:
+              raise SystemExit(f"Could not extract changelog for {version}")
+          body = m.group(1).strip()
+          body += (
+              f"\n\n### Проверка файла\n\n"
+              f"- **AKTime.apk SHA-256:** `{apk_sha}`\n"
+              f"- **Сертификат SHA-256:** `{cert_sha}`\n"
+              f"- [Скриншоты выпуска](https://github.com/{repo}/blob/{tag}/docs/SCREENSHOTS.md)\n"
+          )
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "release-notes.md"
+          out.write_text(body + "\n", encoding="utf-8")
+          PY
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$TAG_NAME" AKTime.apk SHA256SUMS.txt
+          --title "AKTime $VERSION"
+          --notes-file "$RUNNER_TEMP/release-notes.md"
