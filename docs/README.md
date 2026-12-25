@@ -2,7 +2,7 @@
 
 [Скачать APK для Android 8.0+](https://github.com/ENTHRALL-Official/AKTime/releases/latest/download/AKTime.apk) · [Что изменилось](https://github.com/ENTHRALL-Official/AKTime/releases) · [Главная страница](../README.md)
 
-О выпуске 1.1.3 читайте в [истории изменений](CHANGELOG.md#113). Экраны приложения собраны в [галерее «Жидкое стекло»](SCREENSHOTS.md).
+В [истории изменений](CHANGELOG.md) описаны выпуски AKTime. Экраны приложения собраны в [галерее «Жидкое стекло»](SCREENSHOTS.md).
 
 ## Студентам
 

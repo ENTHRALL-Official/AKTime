@@ -43,9 +43,11 @@
 
 Стиль применяется по умолчанию при отсутствии сохранённого выбора.
 
-[LiquidGlassHost](../core/designsystem/src/main/kotlin/ru/aktime/core/designsystem/LiquidGlass.kt) рисует общий фон и предоставляет слои для чтения содержимого под карточками и окнами. Используйте `Panel`, `glassSurface`, `GlassAlertDialog`, `GlassDropdownMenu` и `GlassBottomSheet`, чтобы экран наследовал выбранный стиль.
+[LiquidGlassHost](../core/designsystem/src/main/kotlin/ru/aktime/core/designsystem/LiquidGlass.kt) на Android 13 и новее готовит общую размытую текстуру фона. Статичные карточки преломляют свой участок этой текстуры по краям. Текст и иконки рисуются поверх.
 
-На Android 12 `RenderEffect` размывает нижний слой, а начиная с Android 13 `RuntimeShader` преломляет его у краёв. На версиях с Android 8 по Android 11 материал использует полупрозрачную заливку и контур. При повышенном контрасте заливка непрозрачна и вычисление размытия пропускается. Детали слоя и координат описаны в [LiveGlass.kt](../core/designsystem/src/main/kotlin/ru/aktime/core/designsystem/LiveGlass.kt).
+[LiveGlass.kt](../core/designsystem/src/main/kotlin/ru/aktime/core/designsystem/LiveGlass.kt) на Android 12 и новее размывает подвижное содержимое под нижней панелью расписания и за модальными окнами. На Android с API 26 по API 30 и на устройствах, которые система помечает как устройства с малым объёмом памяти, стекло рисуется градиентом. При повышенном контрасте его заливка непрозрачна.
+
+Используйте `Panel`, `glassSurface`, `GlassAlertDialog`, `GlassDropdownMenu` и `GlassBottomSheet`, чтобы экран наследовал выбранный стиль.
 
 ## Навигация и размеры окна
 
