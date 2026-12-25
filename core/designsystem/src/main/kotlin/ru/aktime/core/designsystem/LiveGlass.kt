@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -38,7 +37,10 @@ class LiveGlassBackdrop internal constructor(
 }
 
 @Composable
-fun rememberLiveGlassBackdrop(): LiveGlassBackdrop = rememberGlassLayer(LocalGlassBackdrop.current)
+fun rememberLiveGlassBackdrop(): LiveGlassBackdrop? {
+    val wallpaper = LocalGlassBackdrop.current
+    return if (wallpaper != null) rememberGlassLayer(wallpaper) else null
+}
 
 @Composable
 internal fun rememberGlassLayer(underneath: LiveGlassBackdrop? = null): LiveGlassBackdrop {
@@ -46,8 +48,8 @@ internal fun rememberGlassLayer(underneath: LiveGlassBackdrop? = null): LiveGlas
     return remember(layer, underneath) { LiveGlassBackdrop(layer, underneath) }
 }
 
-fun Modifier.captureForGlass(backdrop: LiveGlassBackdrop): Modifier =
-    onGloballyPositioned { backdrop.origin = it.localToScreen(Offset.Zero) }
+fun Modifier.captureForGlass(backdrop: LiveGlassBackdrop?): Modifier =
+    if (backdrop == null) this else onGloballyPositioned { backdrop.origin = it.localToScreen(Offset.Zero) }
         .drawWithContent {
             if (drawContext.canvas.nativeCanvas.isHardwareAccelerated) {
                 backdrop.layer.record { this@drawWithContent.drawContent() }
@@ -85,15 +87,7 @@ internal fun Modifier.sampleGlass(
                 val shift = bleed.toFloat()
                 val blur = RenderEffect.createBlurEffect(blurRadius.toPx(), blurRadius.toPx(), Shader.TileMode.CLAMP)
                 val effect = if (Build.VERSION.SDK_INT >= 33 && shader != null) {
-                    shader.setFloatUniform("bounds", size.width, size.height)
-                    shader.setFloatUniform("origin", shift, shift)
-                    shader.setFloatUniform("inputOffset", shift, shift)
-                    shader.setFloatUniform("radius", minOf(radius.toPx(), size.minDimension / 2))
-                    shader.setFloatUniform("unit", 1.dp.toPx())
-                    shader.setFloatUniform("strength", strength)
-                    shader.setFloatUniform("night", if (dark) 1f else 0f)
-                    shader.setFloatUniform("overlay", if (overlay) 1f else 0f)
-                    shader.setColorUniform("tint", tint.toArgb())
+                    configureLens(shader, size, shift, radius.toPx(), 1.dp.toPx(), tint, dark, strength, overlay)
                     RenderEffect.createChainEffect(RenderEffect.createRuntimeShaderEffect(shader, "backdrop"), blur)
                 } else blur
                 layer.renderEffect = effect.asComposeRenderEffect()
