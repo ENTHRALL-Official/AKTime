@@ -76,7 +76,7 @@ class DocumentationScreenshotsTest {
     @After fun finish() { stopKoin() }
 
     @Test fun day() = schedule("day", ScreenDate(day))
-    @Test fun month() = schedule("month", ScreenDate(day, month = YearMonth.from(day)))
+    @Test fun month() = schedule("month", ScreenDate(day, month = YearMonth.from(day)), refreshing = true)
     @Test fun guide() {
         setup()
         val key = GuideKey()
@@ -109,10 +109,14 @@ class DocumentationScreenshotsTest {
     @Test fun contacts() = module("contacts", "Секретарь учебной части", ref = "forms-study")
     @Test fun budget() = module("budget", "350,00 ₽ в день")
 
-    private fun schedule(name: String, focus: ScreenDate) {
+    private fun schedule(name: String, focus: ScreenDate, refreshing: Boolean = false) {
         setup()
         render(ScheduleDayKey(day.toString())) {
-            ScheduleScreen(focus, weeks, now, Load(loading = false), { _, _, _ -> }, {}, {}, {})
+            ScheduleScreen(focus, weeks, now, Load(loading = refreshing), { _, _, _ -> }, {}, {}, {})
+        }
+        if (refreshing) {
+            ui.mainClock.autoAdvance = false
+            ui.mainClock.advanceTimeBy(750)
         }
         capture(name)
     }

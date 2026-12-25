@@ -14,7 +14,7 @@
     </td>
     <td width="33%" align="center" valign="top">
       <strong>Календарь</strong><br>
-      <a href="screenshots/month.png"><img src="screenshots/month.png" alt="Учебный месяц с числом пар по дням" width="230"></a>
+      <a href="screenshots/month.png"><img src="screenshots/month.png" alt="Календарь с полосой обновления над датами" width="230"></a>
     </td>
     <td width="33%" align="center" valign="top">
       <strong>Справочник АКТ</strong><br>
