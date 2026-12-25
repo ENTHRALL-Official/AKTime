@@ -38,14 +38,16 @@ aapt dump badging AKTime.apk
 apksigner verify --verbose --print-certs AKTime.apk
 ```
 
-Публикуйте стабильный выпуск в [GitHub Releases](https://github.com/ENTHRALL-Official/AKTime/releases) с тегом вида `v1.1.5`, совпадающим с `versionName` APK после префикса `v`. Приложите подписанный файл **AKTime.apk**. Это имя используют прямая ссылка в README и встроенное обновление. Для установки поверх предыдущего выпуска используйте совместимую подпись и больший `versionCode`. Укажите в описании выпуска SHA-256 файла и сертификата. Ключи, пароли и личные резервные копии храните вне репозитория.
+Публикуйте стабильный выпуск в [GitHub Releases](https://github.com/ENTHRALL-Official/AKTime/releases) с тегом вида `v1.1.5`, совпадающим с `versionName` APK после префикса `v`. Приложите подписанный файл **AKTime.apk** и `SHA256SUMS.txt`. Эти имена используют прямая ссылка в README и встроенное обновление. Для установки поверх предыдущего выпуска используйте совместимую подпись и больший `versionCode`. Укажите в описании выпуска SHA-256 файла и сертификата, а также ссылку на [галерею](SCREENSHOTS.md). Ключи, пароли и личные резервные копии храните вне репозитория.
+
+При запуске по тегу `v*` workflow [release.yml](../.github/workflows/release.yml) проверяет совпадение тега с `versionName`, прогоняет тесты JVM, Lint, скриншот-тесты и `test_audit.py`, собирает `:app:assembleRelease`, подписывает APK через `zipalign` и `apksigner`, формирует `SHA256SUMS.txt`, добавляет отпечаток сертификата и ссылку на галерею и публикует выпуск. Для его работы настройте в GitHub Secrets значения `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` и `KEY_PASSWORD`.
 
 ## Проверки
 
-В [GitHub Actions](../.github/workflows/ci.yml) выполняются локальные тесты JVM и Robolectric, Android Lint, сравнение снимков расписания и справочника, а также тесты сборщика справочника.
+В [GitHub Actions](../.github/workflows/ci.yml) выполняются локальные тесты JVM и Robolectric, Android Lint, сравнение снимков расписания и справочника, сборка `:app:assembleRelease`, а также тесты сборщика справочника.
 
 ```sh
-./gradlew testDebugUnitTest lintDebug
+./gradlew testDebugUnitTest lintDebug :app:assembleRelease
 ./gradlew :feature:schedule:testDebugScreenshotTestDefaultTestSuite :feature:guide:testDebugScreenshotTestDefaultTestSuite
 python -m pip install -r tools/guide/requirements.txt
 python tools/guide/test_audit.py
@@ -74,7 +76,7 @@ python tools/guide/audit.py --report
 python tools/guide/test_audit.py
 ```
 
-Режим `--report` не обращается к сайту колледжа. Для проверки новых документов используйте [полный порядок сверки](GUIDE_SOURCES.md#повторная-проверка).
+Режим `--report` не обращается к сайту колледжа. Для проверки новых документов используйте [полный порядок сверки](GUIDE_SOURCES.md#повторная-проверка). Текущая редакция справочника (`edition 2`) проверена `2026-12-17` и требует повторной сверки до **`2027-01-16`** (`expires` в `core/guide/src/main/assets/akt-guide.json`).
 
 ## Устройство проекта
 
@@ -93,9 +95,7 @@ python tools/guide/test_audit.py
 
 Лицензия [MIT](../LICENSE) относится к собственному коду и документации AKTime. Материалы колледжа, на которые ссылается [справочник](GUIDE_SOURCES.md), сохраняют условия своих правообладателей.
 
-- [Material Symbols Rounded](../core/designsystem/MATERIAL-SYMBOLS-LICENSE.txt)
-- [Noto Sans](../core/files/src/main/assets/NotoSans-LICENSE.txt)
-- [Языковые данные Tesseract](../core/files/src/main/assets/tessdata/LICENSE)
+Полный список библиотек, встроенных ресурсов и инструментов разработки приведён в [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).
 
 ## Снимки для документации
 

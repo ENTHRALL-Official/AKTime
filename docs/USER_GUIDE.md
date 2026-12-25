@@ -1,6 +1,6 @@
 # Как пользоваться AKTime
 
-[Скачать APK](https://github.com/ENTHRALL-Official/AKTime/releases/latest/download/AKTime.apk) · [Документация](README.md) · [Что изменилось в 1.1.3](CHANGELOG.md#113) · [Скриншоты](SCREENSHOTS.md) · [Частые вопросы](#частые-вопросы)
+[Скачать APK](https://github.com/ENTHRALL-Official/AKTime/releases/latest/download/AKTime.apk) · [Документация](README.md) · [Что изменилось в 1.1.5](CHANGELOG.md#115) · [Скриншоты](SCREENSHOTS.md) · [Частые вопросы](#частые-вопросы)
 
 ## Установка и обновление
 
@@ -35,7 +35,7 @@
 
 <p align="center">
   <img src="screenshots/day.png" width="30%" alt="Две подгруппы на одной паре">
-  <img src="screenshots/month.png" width="30%" alt="Календарь с полосой обновления над датами">
+  <img src="screenshots/month.png" width="30%" alt="Календарь на декабрь 2026 с числом пар по дням">
 </p>
 
 </details>
