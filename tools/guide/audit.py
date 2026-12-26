@@ -169,7 +169,7 @@ def build(rooms):
     validate_catalog(answers)
     out = ROOT / "core/guide/src/main/assets/akt-guide.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(dict(edition=2, answers=answers, rooms=rooms), ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    out.write_text(json.dumps(dict(edition=3, answers=answers, rooms=rooms), ensure_ascii=False, indent=2) + "\n", encoding="utf8")
     report(answers, rooms)
 
 

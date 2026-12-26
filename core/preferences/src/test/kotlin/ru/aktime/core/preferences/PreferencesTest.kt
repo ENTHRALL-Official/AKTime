@@ -96,4 +96,23 @@ class PreferencesTest {
             assertEquals(thirtyCharacters, saved.weekdayLabel(DayOfWeek.FRIDAY))
         }
     }
+
+    @Test fun rawSnapshotUndoAndShortDayWorkAtomically() = runTest {
+        val file = folder.root.resolve("undo.preferences_pb")
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val service = Personalization(PreferenceDataStoreFactory.create(scope = scope) { file })
+            service.choose("55716", "РПО-62", 1)
+            val before = service.exportSettings()
+            service.applyOptionsSnapshot(mapOf(Opt.preset.id to "minimal", Opt.theme.id to "dark"), Opt.look)
+            service.setShortDay("2026-12-30", true)
+            assertEquals("minimal", service.flow.first().rawValue(Opt.preset))
+            assertTrue("2026-12-30" in service.flow.first().shortDays)
+            service.restoreRaw(before, Opt.look + Opt.navigation)
+            assertEquals("glass", service.flow.first()[Opt.preset])
+            assertFalse("2026-12-30" in service.flow.first().shortDays)
+        } finally {
+            scope.coroutineContext.job.cancelAndJoin()
+        }
+    }
 }

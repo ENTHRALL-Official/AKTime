@@ -143,6 +143,8 @@ internal fun GuideAnswer.link() = url + if(page>0 && type=="pdf") "#page=$page" 
                 {Text(if(a.favorite) "В избранном" else "В избранное")},Modifier.heightIn(min=48.dp))
             FilterChip(a.saved,{operate { repo.save(a.id) }},
                 {Text(if(a.saved) "Ответ сохранён" else "Сохранить офлайн")},Modifier.heightIn(min=48.dp))
+            if("ai" !in profile[Opt.hidden]) OutlinedButton({ nav.push(ModuleKey("ai","guide/${a.id}",a.title)) },
+                Modifier.heightIn(min=48.dp)) { Text("Спросить ИИ") }
         }
         if(a.saved) Text("Короткий ответ отмечен в разделе «Офлайн». Оригинал загружается отдельно.")
         if(a.steps.isNotEmpty()) {

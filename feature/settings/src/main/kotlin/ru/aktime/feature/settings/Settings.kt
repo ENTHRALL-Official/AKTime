@@ -163,6 +163,10 @@ private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="
                         Panel {
                             if (matches("Управление модулями Подключённые модули") && Opt.hidden !in list)
                                 Line("Управление модулями",leading=Art.drawable.ic_widgets) { page="modules" }
+                            if ("ai" !in p[Opt.hidden] && matches("ИИ помощник настройки агент"))
+                                Line("Помощник ИИ",leading=Art.drawable.ic_auto_awesome) {
+                                    managerNav.push(ModuleKey("ai","settings","Настройки AKTime"))
+                                }
                             if(matches(storageSearch)) Line("Хранилище",leading=Art.drawable.ic_storage) { page="storage" }
                             if(matches("Резервная копия восстановление")) Line("Резервная копия",leading=Art.drawable.ic_menu_book) { page="backup" }
                             sections.filter { matches(it.label) }.forEach { item ->

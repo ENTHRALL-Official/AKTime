@@ -79,15 +79,15 @@ class JourneyTest {
         rule.onNodeWithText("Гайд").performClick()
         waitFor("Гайд по AKTime")
         rule.onNodeWithText("Подробный").performClick()
-        waitFor("Шаг 1 из 27")
+        waitFor("Шаг 1 из 28")
         var sawDisabledModule = false
-        for (step in 1..27) {
-            waitFor("Шаг $step из 27")
+        for (step in 1..28) {
+            waitFor("Шаг $step из 28")
             if (rule.onAllNodesWithText("Сессия").fetchSemanticsNodes().isNotEmpty()) {
                 rule.onNodeWithText("Модуль отключён.", substring = true).assertExists()
                 sawDisabledModule = true
             }
-            rule.onNodeWithText(if (step == 27) "Готово" else "Далее").performClick()
+            rule.onNodeWithText(if (step == 28) "Готово" else "Далее").performClick()
         }
         Assert.assertTrue(sawDisabledModule)
         waitFor("Настройки")

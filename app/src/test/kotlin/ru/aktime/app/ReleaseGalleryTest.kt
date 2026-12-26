@@ -70,10 +70,22 @@ class ReleaseGalleryTest {
             save("tour-settings", screen())
             ui.onNodeWithText("Гайд").performClick()
             ui.onNodeWithText("Подробный").performClick()
-            waitFor("Шаг 1 из 27")
+            waitFor("Шаг 1 из 28")
             repeat(4) { ui.onNodeWithText("Далее").performClick() }
-            waitFor("Шаг 5 из 27")
+            waitFor("Шаг 5 из 28")
             save("tour-step", screen())
+
+            ui.onNodeWithText("Пропустить").performClick()
+            waitFor("Управление модулями")
+            ui.onNodeWithText("Управление модулями").performClick()
+            waitFor("Открыть каталог")
+            ui.onNodeWithText("Открыть каталог").performClick()
+            waitFor("Наборы")
+            ui.onNode(hasSetTextAction()).performTextInput("ИИ")
+            ui.waitUntil(12_000) { ui.onAllNodesWithContentDescription("Настроить · ИИ").fetchSemanticsNodes().isNotEmpty() }
+            ui.onNodeWithContentDescription("Настроить · ИИ").performClick()
+            ui.waitUntil(12_000) { ui.onAllNodesWithText("Лимит шагов агента", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            save("ai-options", screen())
         }
     }
 

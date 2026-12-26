@@ -236,6 +236,9 @@ private fun lessonNumber(number:Int)=if(number==0) "Классный час" els
                 if(readerEnabled && (note["text"].isNotBlank() || note["file"].isNotBlank())) FileAction("Режим чтения") {
                     nav.push(ModuleKey("reader",note["file"],note["text"].take(30000)))
                 }
+                if("ai" !in LocalProfile.current[Opt.hidden]) FileAction("Разобрать с ИИ") {
+                    nav.push(ModuleKey("ai","material/${note.id}",note.title))
+                }
                 FileAction("Новая версия",action=edit)
                 if(history.size>1) FileAction(if(showVersions) "Скрыть историю" else "История версий · ${history.size}") {
                     showVersions=!showVersions

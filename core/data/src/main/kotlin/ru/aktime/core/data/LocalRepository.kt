@@ -146,7 +146,7 @@ class LocalRepository(
         db.withTransaction { dao.remove(task.id);dao.deleteNote("taskExtras",task.id.toString()) }
     }
 
-    private val transientModules=setOf("checked","changes","snapshots","digest","taskExtras")
+    private val transientModules=setOf("checked","changes","snapshots","digest","taskExtras","aiChats")
     override suspend fun snapshot(settings:Map<String,List<String>>):StudyCopy=db.withTransaction {
         val items=tasks.first()
         val ids=items.map { it.id }.toSet()

@@ -407,6 +407,7 @@ private fun LessonActions(slot:Slot,course:Course,today:LocalDate,close:()->Unit
         }
         if("catchup" !in hidden && slot.date<=today) OutlinedButton({go("catchup",lesson.reference)}) {Text("Догнать эту пару")}
         if("review" !in hidden) OutlinedButton({go("review",course.title)}) {Text("Повторить")}
+        if("ai" !in hidden) OutlinedButton({go("ai",lesson.reference,course.title)}) {Text("Спросить ИИ")}
     }
 }
 

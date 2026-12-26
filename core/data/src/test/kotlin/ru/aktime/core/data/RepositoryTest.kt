@@ -63,6 +63,11 @@ class RepositoryTest {
             assertEquals(full,repo.tasks.first().single())
             repo.remove(task)
             assertTrue(repo.tasks.first().isEmpty())
+            repo.put(Note("aiChats", "chat-1", "Секретный чат", mapOf("json" to """{"id":"chat-1","title":"Секрет","messages":[]}""")))
+            repo.put(Note("materials", "mat-1", "Конспект", mapOf("text" to "Обычный материал")))
+            val copy = repo.snapshot(emptyMap())
+            assertTrue(copy.records.none { it.module == "aiChats" })
+            assertTrue(copy.records.any { it.module == "materials" && it.id == "mat-1" })
         } finally { db.close() }
     }
 }
