@@ -1,0 +1,26 @@
+name: Предложить улучшение
+description: Идея для приложения или дополнение к документации
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Что вы хотите сделать
+      description: Приведите пример из учёбы или работы с приложением.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Что мешает сейчас
+      description: Укажите экран или ссылку на раздел документации.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Какой результат был бы удобен
+      description: Опишите желаемое поведение без личных данных.
+    validations:
+      required: false

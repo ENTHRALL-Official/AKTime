@@ -2,6 +2,8 @@ name: CI
 
 on:
   push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
@@ -28,11 +30,12 @@ jobs:
           packages: 'platform-tools'
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-37.1" "build-tools;36.0.0"
-      - name: JVM, lint and screenshot tests
+      - name: JVM, lint, screenshot tests and release build
         run: >-
           ./gradlew testDebugUnitTest lintDebug
           :feature:schedule:testDebugScreenshotTestDefaultTestSuite
           :feature:guide:testDebugScreenshotTestDefaultTestSuite
+          :app:assembleRelease
           --console=plain
 
   guide:

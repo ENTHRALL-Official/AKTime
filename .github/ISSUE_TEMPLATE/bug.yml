@@ -1,0 +1,60 @@
+name: Сообщить об ошибке
+description: Проблема в приложении, расписании или справочнике АКТ
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Перед отправкой проверьте [частые вопросы](https://github.com/ENTHRALL-Official/AKTime/blob/main/docs/USER_GUIDE.md#%D1%87%D0%B0%D1%81%D1%82%D1%8B%D0%B5-%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B). Скройте личные данные на снимках; не прикладывайте резервные копии, пароли и документы студентов.
+  - type: input
+    id: aktime_version
+    attributes:
+      label: Версия AKTime
+      placeholder: например, 1.1.5
+    validations:
+      required: true
+  - type: input
+    id: android_version
+    attributes:
+      label: Версия Android
+      placeholder: например, Android 14
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Раздел
+      options:
+        - Расписание / календарь / замены
+        - Виджеты
+        - Справочник АКТ
+        - Обновление из приложения
+        - Дополнительный модуль
+        - Резервная копия / хранилище / распознавание
+        - Другое
+    validations:
+      required: true
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: Что произошло
+      description: Какой экран открыли, что ожидали увидеть и что произошло на самом деле.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как повторить
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Дополнительно
+      description: Для расписания укажите дату, номер пары, подгруппу и время обновления. Для справочника — название вопроса и ссылку на источник.
+    validations:
+      required: false
