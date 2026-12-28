@@ -15,7 +15,9 @@ class PaletteTest {
                     c.surfaceContainerLow,c.surfaceContainer,c.surfaceContainerHigh,c.outline,c.outlineVariant)
                 neutral.forEach { assertTrue(it.red == it.green && it.green == it.blue) }
                 for ((ink,paper) in listOf(c.onPrimary to c.primary, c.primary to c.surfaceContainerHigh,
-                    c.onSurfaceVariant to c.surface, c.onSurface to c.background)) {
+                    c.onSurfaceVariant to c.surface, c.onSurface to c.background,
+                    c.error to c.surface, c.error to c.background,
+                    c.onError to c.error, c.onErrorContainer to c.errorContainer)) {
                     val a = ink.luminance()
                     val b = paper.luminance()
                     assertTrue("contrast for $ink / $paper", (maxOf(a,b)+.05f)/(minOf(a,b)+.05f) >= 4.5f)
@@ -33,13 +35,18 @@ class PaletteTest {
                 for (preset in listOf("glass", "minimal", "pastel")) {
                     val colors = presetScheme(base, preset, dark, amoled)
                     assertEquals(accent, colors.primary)
+                    assertNotEquals(colors.primary, colors.error)
                     if (dark && amoled) assertEquals(Color.Black, colors.background)
                     for ((ink, paper) in listOf(
                         colors.onSurface to colors.surface,
                         colors.onBackground to colors.background,
                         colors.onPrimaryContainer to colors.primaryContainer,
                         colors.primary to colors.surfaceContainerHigh,
-                        colors.onSecondaryContainer to colors.secondaryContainer
+                        colors.onSecondaryContainer to colors.secondaryContainer,
+                        colors.error to colors.surface,
+                        colors.error to colors.background,
+                        colors.onError to colors.error,
+                        colors.onErrorContainer to colors.errorContainer
                     )) {
                         val a = ink.luminance()
                         val b = paper.luminance()

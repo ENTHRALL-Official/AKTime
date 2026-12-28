@@ -53,6 +53,19 @@ internal fun neutralScheme(dark: Boolean, amoled: Boolean, contrast: Boolean, ac
     val bg = gray(244, if (amoled) 0 else 13)
     val high = gray(233,43)
     val onAccent = if (dark) Color.Black else Color.White
+    val error = when {
+        dark && contrast -> Color(0xFFFFB4AB)
+        dark -> Color(0xFFF2B8B5)
+        contrast -> Color(0xFF9C1C14)
+        else -> Color(0xFFB3261E)
+    }
+    val onError = when {
+        dark && contrast -> Color(0xFF540B07)
+        dark -> Color(0xFF601410)
+        else -> Color.White
+    }
+    val errorContainer = if (dark) Color(0xFF8C1D18) else Color(0xFFF9DEDC)
+    val onErrorContainer = if (dark) Color(0xFFF9DEDC) else Color(0xFF410E0B)
     return base.copy(
         primary = accent, onPrimary = onAccent, primaryContainer = high, onPrimaryContainer = fg,
         inversePrimary = accent, secondary = accent, onSecondary = onAccent,
@@ -65,7 +78,7 @@ internal fun neutralScheme(dark: Boolean, amoled: Boolean, contrast: Boolean, ac
         surfaceContainer = surface, surfaceContainerHigh = high, surfaceContainerHighest = gray(225,55),
         outline = muted, outlineVariant = if (contrast) muted else gray(206,69),
         inverseSurface = fg, inverseOnSurface = bg, scrim = Color.Black,
-        error = accent, onError = onAccent, errorContainer = high, onErrorContainer = fg
+        error = error, onError = onError, errorContainer = errorContainer, onErrorContainer = onErrorContainer
     )
 }
 

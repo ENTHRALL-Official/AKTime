@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
 import androidx.core.content.FileProvider
@@ -29,6 +30,7 @@ private const val Repository = "ENTHRALL-Official/AKTime"
 private const val ApkName = "AKTime.apk"
 private const val MaxApkSize = 200L * 1024 * 1024
 private const val ApkType = "application/vnd.android.package-archive"
+internal const val OfficialCertSha256 = "d683eae4927066cada191557a8fe466c2914e6d8fff5df144d86fead3b950f37"
 
 internal data class AppRelease(val version: String, val url: String, val size: Long, val sha256: String?)
 
@@ -184,16 +186,46 @@ internal class AppUpdates(application: Application) : AndroidViewModel(applicati
             if (release.sha256 != null &&
                 !digest.digest().joinToString("") { "%02x".format(it) }.equals(release.sha256, ignoreCase = true)
             ) throw IOException("APK checksum mismatch")
-            val info = packages.getPackageArchiveInfo(partial.path, 0)
-            if (info == null || info.packageName != packageName ||
-                info.versionName != release.version || info.buildNumber() <= installed.buildNumber()
-            ) throw IOException("APK does not update the installed app")
+            val info = packages.getPackageArchiveInfo(partial.path, signingFlags())
+            if (!verifyDownloadedApk(info, packageName, release.version, installed.buildNumber())) {
+                throw IOException("APK does not validly update the installed app")
+            }
             if (!partial.renameTo(apk)) throw IOException("Could not save verified APK")
             return apk
         } finally {
             partial.delete()
         }
     }
+}
+
+@Suppress("DEPRECATION")
+private fun signingFlags(): Int =
+    if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES
+    else PackageManager.GET_SIGNATURES
+
+internal fun verifyDownloadedApk(
+    info: PackageInfo?,
+    expectedPackage: String,
+    expectedVersion: String,
+    installedBuild: Long,
+    expectedCertSha256: String = OfficialCertSha256
+): Boolean {
+    if (info == null || info.packageName != expectedPackage ||
+        info.versionName != expectedVersion || info.buildNumber() <= installedBuild
+    ) return false
+    return matchesPinnedSigner(info.signerSha256s(), expectedCertSha256)
+}
+
+internal fun matchesPinnedSigner(signers: Set<String>, expectedCertSha256: String): Boolean =
+    signers.size == 1 && signers.first().equals(expectedCertSha256, ignoreCase = true)
+
+@Suppress("DEPRECATION")
+private fun PackageInfo.signerSha256s(): Set<String> {
+    val certs = if (Build.VERSION.SDK_INT >= 28) signingInfo?.apkContentsSigners else signatures
+    return certs?.map { cert ->
+        MessageDigest.getInstance("SHA-256").digest(cert.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+    }?.toSet().orEmpty()
 }
 
 @Suppress("DEPRECATION")

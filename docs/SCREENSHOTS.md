@@ -27,10 +27,25 @@
 
 [![Расписание на завтра с шестью парами](screenshots/tomorrow.png)](screenshots/tomorrow.png)
 
+## Виджеты рабочего стола
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>Виджет «Сегодня»</strong><br>
+      <a href="screenshots/schedule-widget-today-dark.png"><img src="screenshots/schedule-widget-today-dark.png" alt="Виджет «Сегодня» с расписанием в тёмной теме" width="250"></a>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>Виджет «Завтра»</strong><br>
+      <a href="screenshots/schedule-widget-tomorrow-dark.png"><img src="screenshots/schedule-widget-tomorrow-dark.png" alt="Виджет «Завтра» с расписанием в тёмной теме" width="250"></a>
+    </td>
+  </tr>
+</table>
+
 ## Гайды
 
-| Выбор гайда | Шаг подробного гайда | Запуск из настроек |
-| --- | --- | --- |
+| Выбор гайда                                                                              | Шаг подробного гайда                                                                   | Запуск из настроек                                                                   |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | [![Простой и подробный гайды](screenshots/tour-choice.png)](screenshots/tour-choice.png) | [![Подсветка вкладки «Задания»](screenshots/tour-step.png)](screenshots/tour-step.png) | [![Гайд в настройках](screenshots/tour-settings.png)](screenshots/tour-settings.png) |
 
 ## План недели и дорога
