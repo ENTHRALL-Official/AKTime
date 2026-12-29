@@ -48,6 +48,61 @@ class ComposeTest {
             rule.onNodeWithContentDescription("Аудитория 226", useUnmergedTree = true).assertIsDisplayed()
         }
     }
+    @Test fun scheduleToolsStayUsableInGlassAndClassic() {
+        val preset = mutableStateOf("glass")
+        var opened = ""
+        rule.setContent {
+            val profile = Profile(androidx.datastore.preferences.core.preferencesOf(
+                androidx.datastore.preferences.core.stringPreferencesKey(Opt.preset.id) to preset.value))
+            AkTheme(profile) {
+                Box(Modifier.width(300.dp)) {
+                    ScheduleTools({ opened = "journal" }, { opened = "teachers" })
+                }
+            }
+        }
+        rule.onNodeWithText("Журнал оценок").assertIsDisplayed().performClick()
+        rule.runOnIdle { Assert.assertEquals("journal", opened); preset.value = "classic" }
+        rule.onNodeWithText("Преподаватели").assertIsDisplayed().performClick()
+        rule.runOnIdle { Assert.assertEquals("teachers", opened) }
+    }
+
+    @Test fun glassJournalShowsGradeAndChangesPeriod() {
+        val note = Note("grades", "example", "Математика", mapOf("grade" to "5", "received" to day.toString()))
+        rule.setContent {
+            AkTheme(Profile()) { GradeJournal(listOf(note), day, "Месяц") {} }
+        }
+        rule.onNodeWithText("Математика").assertIsDisplayed()
+        rule.onNodeWithText("Среднее 5,00").assertIsDisplayed()
+        rule.onNodeWithText("День").performClick()
+        rule.onNodeWithText("Математика").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Следующий период").performClick()
+        rule.onNodeWithText("За этот период оценок нет").assertIsDisplayed()
+    }
+
+    @Test fun contentHeightDoesNotDependOnTheNumberOfPairs() {
+        val count = mutableIntStateOf(2)
+        val key = androidx.datastore.preferences.core.stringPreferencesKey(Opt.cardHeight.id)
+        val profile = Profile(androidx.datastore.preferences.core.preferencesOf(key to "content"))
+        rule.setContent {
+            AkTheme(profile) {
+                val slots = (1..count.intValue).map { number ->
+                    val subject = "Сети $number"
+                    Slot(day, number, BellScheduleResolver.resolve(day.dayOfWeek, number),
+                        listOf(Course(subject, listOf(Lesson(day.toString(), number, subject, subject)))))
+                }
+                Box(Modifier.size(330.dp, 540.dp)) {
+                    AdaptiveScheduleLayout(slots, day.atTime(7, 0), false) {}
+                }
+            }
+        }
+        val card = rule.onNode(hasClickAction() and hasText("Сети 1"))
+        card.assertIsDisplayed()
+        val firstHeight = card.fetchSemanticsNode().boundsInRoot.height
+        rule.runOnIdle { count.intValue = 4 }
+        card.assertIsDisplayed()
+        Assert.assertEquals(firstHeight, card.fetchSemanticsNode().boundsInRoot.height, 0.1f)
+    }
+
     @Test fun fitsOneThroughSeven() {
         val count = mutableIntStateOf(1)
         rule.setContent {
@@ -163,6 +218,25 @@ class ComposeTest {
         rule.onNodeWithText("Сети").performClick()
         rule.onNodeWithText("Подгруппа 1",substring=true).assertIsDisplayed()
     }
+    @Test fun calendarDatesAlignWhenOneDayHasBothMarkers() {
+        val profile = Profile(androidx.datastore.preferences.core.preferencesOf(
+            androidx.datastore.preferences.core.stringPreferencesKey("student.group") to week.group))
+        val grade = Note(gradesModule, "grade", "Сети", mapOf("grade" to "5", "received" to day.toString()))
+        val absent = AttendancePair(week.group, day, 1, "Сети", null).note("absent", "10:05")
+        rule.setContent {
+            AkTheme(profile) {
+                CompositionLocalProvider(LocalStudyNotes provides listOf(grade, absent)) {
+                    CalendarGrid(YearMonth.from(day), day, day, listOf(week)) {}
+                }
+            }
+        }
+        rule.onNodeWithText("×1", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithText("★1", useUnmergedTree = true).assertIsDisplayed()
+        val marked = rule.onNodeWithText("16", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val adjacent = rule.onNodeWithText("17", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        Assert.assertEquals(marked.top, adjacent.top, .5f)
+    }
+
     @Test fun calendarCellOpensDay() {
         var selected: LocalDate? = null
         rule.setContent { AkTheme(Profile()) {

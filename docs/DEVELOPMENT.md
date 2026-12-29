@@ -38,7 +38,7 @@ aapt dump badging AKTime.apk
 apksigner verify --verbose --print-certs AKTime.apk
 ```
 
-Публикуйте стабильный выпуск в [GitHub Releases](https://github.com/ENTHRALL-Official/AKTime/releases) с тегом вида `v1.1.5`, совпадающим с `versionName` APK после префикса `v`. Приложите подписанный файл **AKTime.apk** и `SHA256SUMS.txt`. Эти имена используют прямая ссылка в README и встроенное обновление. Для установки поверх предыдущего выпуска используйте совместимую подпись и больший `versionCode`. Укажите в описании выпуска SHA-256 файла и сертификата, а также ссылку на [галерею](SCREENSHOTS.md). Ключи, пароли и личные резервные копии храните вне репозитория.
+Публикуйте стабильный выпуск в [GitHub Releases](https://github.com/ENTHRALL-Official/AKTime/releases) с тегом вида `vX.Y.Z`, совпадающим с `versionName` APK после префикса `v`. Приложите подписанный файл **AKTime.apk** и `SHA256SUMS.txt`. Эти имена используют прямая ссылка в README и встроенное обновление. Для установки поверх предыдущего выпуска используйте совместимую подпись и больший `versionCode`. Укажите в описании выпуска SHA-256 файла и сертификата, а также ссылку на [галерею](SCREENSHOTS.md). Ключи, пароли и личные резервные копии храните вне репозитория.
 
 При запуске по тегу `v*` workflow [release.yml](../.github/workflows/release.yml) проверяет совпадение тега с `versionName`, отсутствие уже опубликованного выпуска, возрастание `versionCode` относительно последнего релиза, прогоняет тесты JVM, Lint, скриншот-тесты и `test_audit.py`, собирает `:app:assembleRelease`, подписывает APK через `zipalign` и `apksigner`, сверяет закреплённый SHA-256 сертификата подписи (`d683eae4927066cada191557a8fe466c2914e6d8fff5df144d86fead3b950f37`), формирует `SHA256SUMS.txt`, добавляет отпечаток и ссылку на галерею и публикует выпуск с `--verify-tag`. При ручном запуске (`workflow_dispatch`) подписанный APK и `SHA256SUMS.txt` сохраняются в артефакт `aktime-dry-run-release` на 7 дней без публикации релиза. Все GitHub Actions зафиксированы по SHA коммитов. Для работы workflow настройте в GitHub Secrets значения `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` и `KEY_PASSWORD`.
 
@@ -105,12 +105,15 @@ python tools/guide/test_audit.py
 .\gradlew.bat :app:testDebugUnitTest --tests '*DocumentationScreenshotsTest'
 ```
 
-Для снимков вместе с нижней панелью и гайдами запустите отдельный набор на демонстрационном профиле.
+Для снимков вместе с нижней панелью, гайдами и параметрами модуля «ИИ» (`ai-options.png`) запустите отдельный набор на демонстрационном профиле.
 
 ```powershell
 $env:AKTIME_CAPTURE_RELEASE_GALLERY = '1'
-.\gradlew.bat :app:testDebugUnitTest --tests '*ReleaseGalleryTest'
+.\gradlew.bat :app:testDebugUnitTest --tests '*ReleaseGalleryTest.captureReleaseScreens'
+.\gradlew.bat :app:testDebugUnitTest --tests '*ReleaseGalleryTest.captureStudyScreens'
 Remove-Item Env:AKTIME_CAPTURE_RELEASE_GALLERY
 ```
+
+Запускайте `captureStudyScreens` после базовой галереи. Этот сценарий записывает актуальные снимки расписания и добавляет журнал, поиск преподавателей и настройки карточек.
 
 Файлы размером 360 × 800 появляются в `app/build/documentation-screenshots/`. Проверьте текст, контраст и содержимое кадра. Затем замените одноимённые PNG в [галерее](screenshots). Снимки виджетов рабочего стола получают отдельно, а эталоны регрессионных тестов хранятся в каталогах `reference`. Для выпуска проверьте [журнал изменений](CHANGELOG.md), добавьте ссылку на [галерею](SCREENSHOTS.md) в описание GitHub Releases и проверьте скачивание APK без входа.

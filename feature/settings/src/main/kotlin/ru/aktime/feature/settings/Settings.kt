@@ -163,6 +163,10 @@ private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="
                         Panel {
                             if (matches("Управление модулями Подключённые модули") && Opt.hidden !in list)
                                 Line("Управление модулями",leading=Art.drawable.ic_widgets) { page="modules" }
+                            if ("ai" !in p[Opt.hidden] && matches("ИИ помощник настройки агент"))
+                                Line("Помощник ИИ",leading=Art.drawable.ic_auto_awesome) {
+                                    managerNav.push(ModuleKey("ai","settings","Настройки AKTime"))
+                                }
                             if(matches(storageSearch)) Line("Хранилище",leading=Art.drawable.ic_storage) { page="storage" }
                             if(matches("Резервная копия восстановление")) Line("Резервная копия",leading=Art.drawable.ic_menu_book) { page="backup" }
                             sections.filter { matches(it.label) }.forEach { item ->
@@ -181,6 +185,11 @@ private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="
                                 Text("Компьютерные сети", style = MaterialTheme.typography.titleLarge)
                             }
                         }
+                    }
+                    if (page == "schedule") {
+                        Text("Предпросмотр карточки", style = MaterialTheme.typography.labelLarge,
+                            color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+                        section?.feature?.ChoicePreview(Opt.layout, p[Opt.layout])
                     }
                     if (list.isNotEmpty()) Panel {
                         list.filter { it != Opt.dynamic || Build.VERSION.SDK_INT >= 31 }.forEach { option ->

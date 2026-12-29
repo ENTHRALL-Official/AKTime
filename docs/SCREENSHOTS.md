@@ -2,7 +2,7 @@
 
 Экраны приложения показаны в тёмном режиме со стилем «Жидкое стекло». Учебные записи, расписание, работы и суммы в примерах демонстрационные. Нажмите на изображение, чтобы открыть его в полном размере.
 
-[Руководство](USER_GUIDE.md) · [Модули](MODULES.md) · [Изменения 1.1.5](CHANGELOG.md#115)
+[Руководство](USER_GUIDE.md) · [Модули](MODULES.md) · [Изменения 1.1.7](CHANGELOG.md#117)
 
 ## Расписание и справочник
 
@@ -14,7 +14,7 @@
     </td>
     <td width="33%" align="center" valign="top">
       <strong>Календарь</strong><br>
-      <a href="screenshots/month.png"><img src="screenshots/month.png" alt="Календарь с числом пар и отметками по дням" width="230"></a>
+      <a href="screenshots/month.png"><img src="screenshots/month.png" alt="Календарь с оценками, пропусками и счётчиками за месяц" width="230"></a>
     </td>
     <td width="33%" align="center" valign="top">
       <strong>Справочник АКТ</strong><br>
@@ -26,6 +26,12 @@
 **[Пары на завтра](screenshots/tomorrow.png)**
 
 [![Расписание на завтра с шестью парами](screenshots/tomorrow.png)](screenshots/tomorrow.png)
+
+## Учебные инструменты
+
+| Журнал оценок | Расписание преподавателя | Настройки «Пары» |
+| --- | --- | --- |
+| [![Оценки по предмету и среднее за месяц](screenshots/grade-journal.png)](screenshots/grade-journal.png) | [![Занятия преподавателя в двух демонстрационных группах](screenshots/teacher-schedule.png)](screenshots/teacher-schedule.png) | [![Предпросмотр пары и выбор высоты карточек](screenshots/schedule-options.png)](screenshots/schedule-options.png) |
 
 ## Виджеты рабочего стола
 
@@ -44,9 +50,9 @@
 
 ## Гайды
 
-| Выбор гайда                                                                              | Шаг подробного гайда                                                                   | Запуск из настроек                                                                   |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [![Простой и подробный гайды](screenshots/tour-choice.png)](screenshots/tour-choice.png) | [![Подсветка вкладки «Задания»](screenshots/tour-step.png)](screenshots/tour-step.png) | [![Гайд в настройках](screenshots/tour-settings.png)](screenshots/tour-settings.png) |
+| Выбор гайда                                                                              | Шаг подробного гайда                                                                                       | Запуск из настроек                                                                                             |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [![Простой и подробный гайды](screenshots/tour-choice.png)](screenshots/tour-choice.png) | [![Шаг 5 из 28 подробного гайда: вкладка «Задания»](screenshots/tour-step.png)](screenshots/tour-step.png) | [![Настройки с пунктами «Гайд» и «Помощник ИИ»](screenshots/tour-settings.png)](screenshots/tour-settings.png) |
 
 ## План недели и дорога
 
@@ -140,6 +146,31 @@
     <td width="33%" align="center" valign="top">
       <strong>До стипендии</strong><br>
       <a href="screenshots/budget.png"><img src="screenshots/budget.png" alt="Расчёт дневного лимита и прогноз" width="230"></a>
+    </td>
+  </tr>
+</table>
+
+## ИИ-помощник
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>Чат и быстрые переходы</strong><br>
+      <a href="screenshots/ai-chat.png"><img src="screenshots/ai-chat.png" alt="Сгруппированные шаги агента, ответ с форматированием и кнопка перехода к задаче" width="230"></a>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>Подтверждение изменений</strong><br>
+      <a href="screenshots/ai-plan.png"><img src="screenshots/ai-plan.png" alt="Карточка плана с высоким риском, блоками «Было» и «Стало» и выбором пунктов" width="230"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>Провайдеры и ключи</strong><br>
+      <a href="screenshots/ai-providers.png"><img src="screenshots/ai-providers.png" alt="Форма нового провайдера с пресетами и HTTPS-подключением" width="230"></a>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>Параметры и приватность</strong><br>
+      <a href="screenshots/ai-options.png"><img src="screenshots/ai-options.png" alt="Лимит шагов агента и отдельные разрешения на чтение личных данных" width="230"></a>
     </td>
   </tr>
 </table>

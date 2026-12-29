@@ -1,5 +1,5 @@
 {
-  "edition": 2,
+  "edition": 3,
   "answers": [
     {
       "documentId": "classes",
@@ -2712,6 +2712,34 @@
       "publisher": "AKTime",
       "type": "app",
       "section": "Как собрать резюме?",
+      "revision": "",
+      "checked": "",
+      "expires": "",
+      "checksum": "",
+      "related": [
+        "help-01",
+        "help-03",
+        "help-04",
+        "help-05"
+      ],
+      "actionIds": []
+    },
+    {
+      "id": "help-21",
+      "topicId": "app",
+      "title": "Как настроить ИИ-помощника?",
+      "answer": "Включи модуль «ИИ» в управлении модулями, добавь HTTPS-провайдер (AITunnel, DeepSeek, Google Gemini, OpenRouter, Groq или свой) и API-ключ. Ключи хранятся отдельно в Android Keystore и не попадают в бэкап. Любые изменения выполняются только после твоего подтверждения в карточке плана.",
+      "scope": "Личная функция AKTime",
+      "steps": [],
+      "documentId": "app-ai",
+      "keywords": "ai",
+      "version": "1",
+      "sourceTitle": "Помощь по AKTime",
+      "sourceUrl": "",
+      "url": "",
+      "publisher": "AKTime",
+      "type": "app",
+      "section": "Как настроить ИИ-помощника?",
       "revision": "",
       "checked": "",
       "expires": "",

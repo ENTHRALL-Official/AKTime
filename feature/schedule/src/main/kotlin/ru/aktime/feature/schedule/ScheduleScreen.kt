@@ -75,7 +75,7 @@ internal fun ScheduleRoute(requestedDay:String?=null,vm: ScheduleVm = koinViewMo
                 focus.day.toString() in setOf(it["date"],it["oldDate"],it["newDate"])
         }.sortedByDescending { it.updated }
     }
-    CompositionLocalProvider(LocalEdits provides edits,LocalActions provides true,LocalLessonNotes provides notes) {
+    CompositionLocalProvider(LocalEdits provides edits,LocalActions provides true,LocalLessonNotes provides notes, LocalStudyNotes provides notes) {
         ScheduleScreen(focus, weeks, now, if (range == status.range) status else Load(), vm::day,
             vm::month, vm::shift, vm::reload)
     }
@@ -94,6 +94,11 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
     val rhythm = LocalRhythm.current
     var reveal by rememberSaveable(date) { mutableStateOf(false) }
     var detail by remember { mutableStateOf<Slot?>(null) }
+    val studyNotes = LocalStudyNotes.current
+    var journal by rememberSaveable { mutableStateOf<String?>(null) }
+    var teachers by rememberSaveable { mutableStateOf(false) }
+    var attendance by rememberSaveable { mutableStateOf(false) }
+    var grade by remember { mutableStateOf<Note?>(null) }
     val slots = remember(weeks, date, p.subgroup, p.shortDays) {
         weeks.onDate(date)?.slots(date, p.subgroup, date.toString() in p.shortDays).orEmpty()
     }
@@ -145,7 +150,13 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                 }
                 if (showDays) Days(date, today, p[Opt.weekend]) { pulse(); day(it, null, null) }
             }
-            if (showDays) Spacer(Modifier.height(if (glass) 3.dp else 6.dp))
+            if (LocalActions.current) {
+                ScheduleTools(
+                    openJournal = { journal = "Месяц" },
+                    openTeachers = { teachers = true },
+                    modifier = Modifier.padding(vertical = 6.dp)
+                )
+            } else if (showDays) Spacer(Modifier.height(if (glass) 3.dp else 6.dp))
             if(selected!=null && !low && selected.mondays().any { weeks.onDate(it)==null })
                 Text("— нет данных   ·   0 пар нет   ·   • классный час",style=MaterialTheme.typography.labelMedium)
             if(date==today && selected==null && !low && slots.size<=5 && slots.any { it.finished(now) } && slots.none { it.current(now) }) {
@@ -196,32 +207,55 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                     }, label = "Дата") { (target, cached) ->
                     val targetMonth = target.month
                     if (targetMonth != null) {
-                        CalendarGrid(targetMonth, target.day, today, cached) { pulse(); day(it, null, targetMonth) }
+                        Column {
+                            if (LocalActions.current) AttendanceSummary(now) { attendance = true }
+                            CalendarGrid(targetMonth, target.day, today, cached) { pulse(); day(it, null, targetMonth) }
+                        }
                     } else {
                         val d = target.day
                         val week = cached.onDate(d)
                         val list = remember(week, d, p.subgroup, p.shortDays) { week?.slots(d, p.subgroup, d.toString() in p.shortDays).orEmpty() }
                         val hide = d == today && p[Opt.past] && !reveal
-                        Box(Modifier.fillMaxSize().pointerInput(d, pulse) {
-                            var delta = 0f
-                            detectHorizontalDragGestures(onDragStart = { delta = 0f }, onDragEnd = {
-                                if (kotlin.math.abs(delta) > 56.dp.toPx()) { pulse(); shift(if (delta < 0) 1 else -1) }
-                            }) { _, dx -> delta += dx }
-                        }) {
-                            when {
-                                week == null && load.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                                week == null -> Empty("Расписание ещё не загружено", Art.drawable.ic_calendar_month,
-                                    action = "Повторить", onClick = refresh)
-                                list.isEmpty() -> Empty("Пар нет", Art.drawable.ic_check_circle, action = "Следующий день") { shift(1) }
-                                list.visible(now, hide).isEmpty() -> Column(Modifier.align(Alignment.Center).glassSurface(24.dp)
-                                    .verticalScroll(rememberScrollState()).then(if (glass) Modifier.padding(16.dp) else Modifier),
-                                    horizontalAlignment=Alignment.CenterHorizontally) {
-                                    Glyph(Art.drawable.ic_done_all)
-                                    Heading("На сегодня всё")
-                                    TextButton({reveal=true}) { Text("Показать прошедшие · ${list.size}") }
-                                    Button({day(today.plusDays(1),1,null)}) { Text("На завтра") }
+                        Column {
+                            val dailyGrades = studyNotes.gradesOn(d)
+                            if (dailyGrades.isNotEmpty()) {
+                                Panel(Modifier.fillMaxWidth().padding(bottom = 6.dp), color = color.surfaceContainer) {
+                                    Row(Modifier.fillMaxWidth().clickable { journal = "День" }
+                                        .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Glyph(Art.drawable.ic_task_alt, tint = color.primary)
+                                        Column(Modifier.weight(1f)) {
+                                            Text("Оценки за день", style = MaterialTheme.typography.labelLarge)
+                                            Text(dailyGrades.joinToString(" · ") { it.title + " " + it["grade"] },
+                                                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                                style = MaterialTheme.typography.bodySmall, color = color.onSurfaceVariant)
+                                        }
+                                        Glyph(Art.drawable.ic_chevron_right, tint = color.onSurfaceVariant)
+                                    }
                                 }
-                                else -> AdaptiveScheduleLayout(list, now, hide, fitAboveOverlay = true) { detail = it }
+                            }
+                            Box(Modifier.fillMaxSize().pointerInput(d, pulse) {
+                                var delta = 0f
+                                detectHorizontalDragGestures(onDragStart = { delta = 0f }, onDragEnd = {
+                                    if (kotlin.math.abs(delta) > 56.dp.toPx()) { pulse(); shift(if (delta < 0) 1 else -1) }
+                                }) { _, dx -> delta += dx }
+                            }) {
+                                when {
+                                    week == null && load.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                                    week == null -> Empty("Расписание ещё не загружено", Art.drawable.ic_calendar_month,
+                                        action = "Повторить", onClick = refresh)
+                                    list.isEmpty() -> Empty("Пар нет", Art.drawable.ic_check_circle, action = "Следующий день") { shift(1) }
+                                    list.visible(now, hide).isEmpty() -> Column(Modifier.align(Alignment.Center).glassSurface(24.dp)
+                                        .verticalScroll(rememberScrollState()).then(if (glass) Modifier.padding(16.dp) else Modifier),
+                                        horizontalAlignment=Alignment.CenterHorizontally) {
+                                        Glyph(Art.drawable.ic_done_all)
+                                        Heading("На сегодня всё")
+                                        TextButton({reveal=true}) { Text("Показать прошедшие · ${list.size}") }
+                                        Button({day(today.plusDays(1),1,null)}) { Text("На завтра") }
+                                    }
+                                    else -> AdaptiveScheduleLayout(list, now, hide, fitAboveOverlay = true) { detail = it }
+                                }
                             }
                         }
                     }
@@ -235,6 +269,10 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
             ), content = content)
         }
     }
+    journal?.let { GradeJournal(studyNotes, date, it) { journal = null } }
+    if (teachers) TeacherSchedule(date) { teachers = false }
+    if (attendance) AttendanceList(studyNotes) { attendance = false }
+    grade?.let { GradeEditor(it) { grade = null } }
     detail?.let { slot ->
         GlassBottomSheet(
             onDismissRequest = { detail = null },
@@ -257,7 +295,35 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                                 item.building).filter { it.isNotBlank() }.joinToString(" · "))
                         }
                     }
-                    if(LocalActions.current) LessonActions(slot,course,today) { detail=null }
+                    if (LocalActions.current) {
+                        val workbook = org.koin.compose.koinInject<Workbook>()
+                        val scope = rememberCoroutineScope()
+                        val marked = studyNotes.forSlot(p.group, p.subgroup, slot)
+                        Panel(Modifier.fillMaxWidth(), color = color.surfaceContainer) {
+                            Row(Modifier.fillMaxWidth().padding(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (marked == null || marked.title.equals(course.title, true)) {
+                                    ScheduleTool(
+                                        if (marked == null) "Отметить пропуск" else "Снять пропуск",
+                                        Art.drawable.ic_calendar_today, Modifier.weight(1f)
+                                    ) {
+                                        val variant = course.variants.singleOrNull()
+                                        val pair = AttendancePair(p.group, slot.date, slot.number, course.title, variant?.subgroup)
+                                        scope.launch {
+                                            if (marked != null) workbook.remove(attendanceModule, marked.id)
+                                            else workbook.put(pair.note(java.util.UUID.nameUUIDFromBytes(pair.toString().toByteArray()).toString(),
+                                                slot.bell?.end?.toString().orEmpty()))
+                                        }
+                                    }
+                                    VerticalDivider(Modifier.height(22.dp), color = color.outlineVariant)
+                                }
+                                ScheduleTool("Добавить оценку", Art.drawable.ic_add, Modifier.weight(1f)) {
+                                    detail = null
+                                    grade = newGrade(slot.date, course.title)
+                                }
+                            }
+                        }
+                        LessonActions(slot,course,today) { detail=null }
+                    }
                 }
             }
         }
@@ -312,6 +378,11 @@ fun CalendarGrid(month: YearMonth, selected: LocalDate, today: LocalDate, weeks:
     val p = LocalProfile.current
     val colors = MaterialTheme.colorScheme
     val rows = remember(month) { month.mondays() }
+    val notes = LocalStudyNotes.current
+    val markedDates = remember(notes, p.group, p.subgroup, p[Opt.gradeMarkers]) {
+        (notes.activeAttendance(p.group, p.subgroup).map { it["date"] } +
+            notes.filter { p[Opt.gradeMarkers] && it.module == gradesModule }.map { it["received"] }).toSet()
+    }
     val glass = p[Opt.preset] == "glass"
     val overlay = LocalScheduleBottomOverlay.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -328,11 +399,17 @@ fun CalendarGrid(month: YearMonth, selected: LocalDate, today: LocalDate, weeks:
                 }
             }
             rows.forEach { monday ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                val annotated = (0L..6L).any { offset ->
+                    val date = monday.plusDays(offset)
+                    YearMonth.from(date) == month && date.toString() in markedDates
+                }
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(gap)) {
                     repeat(7) { index ->
                         val date = monday.plusDays(index.toLong())
                         if (YearMonth.from(date) != month) Spacer(Modifier.weight(1f))
-                        else CalendarCell(date, today, selected, weeks, Modifier.weight(1f), cellHeight, glass, select)
+                        else CalendarCell(date, today, selected, weeks, Modifier.weight(1f).fillMaxHeight(),
+                            cellHeight, glass, annotated, select)
                     }
                 }
             }
@@ -343,13 +420,17 @@ fun CalendarGrid(month: YearMonth, selected: LocalDate, today: LocalDate, weeks:
 @Composable
 private fun CalendarCell(
     date: LocalDate, today: LocalDate, selectedDate: LocalDate, weeks: List<Week>,
-    modifier: Modifier, height: Dp, glass: Boolean, select: (LocalDate) -> Unit
+    modifier: Modifier, height: Dp, glass: Boolean, annotated: Boolean, select: (LocalDate) -> Unit
 ) {
     val p = LocalProfile.current
     val colors = MaterialTheme.colorScheme
     val slots = remember(weeks, date, p.subgroup) { weeks.onDate(date)?.slots(date, p.subgroup, false) }
     val count = slots?.count { it.number != 0 }
     val extra = slots?.any { it.number == 0 } == true
+    val notes = LocalStudyNotes.current
+    val absences = notes.activeAttendance(p.group, p.subgroup).filter { it["date"] == date.toString() }
+        .distinctBy { it["number"] }.size
+    val grades = if (p[Opt.gradeMarkers]) notes.gradesOn(date).size else 0
     val current = date == today
     val selected = date == selectedDate
     val bg = when {
@@ -372,11 +453,22 @@ private fun CalendarCell(
     Column(modifier.heightIn(min = height).clip(shape).background(bg).then(outline)
         .clickable { select(date) }.semantics(mergeDescendants = true) {
             this.selected = selected
-            contentDescription = date.label() + (count?.let { ", пар: $it" } ?: ", нет данных") + if (extra) ", классный час" else ""
-        }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            contentDescription = date.label() + (count?.let { ", пар: $it" } ?: ", нет данных") + (if (extra) ", классный час" else "") +
+                (if (absences > 0) ", отметок пропуска: " + absences else "") +
+                (if (grades > 0) ", оценок: " + grades else "")
+        }.then(if (annotated) Modifier.padding(vertical = 4.dp) else Modifier),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = if (annotated) Arrangement.Top else Arrangement.Center) {
         Text(date.dayOfMonth.toString(), color = fg, fontWeight = FontWeight.SemiBold)
         Text((count?.toString() ?: "—") + if (extra) " •" else "", maxLines = 1,
             style = MaterialTheme.typography.labelMedium, color = if (current || count == null || count == 0) fg else colors.primary)
+        if (absences > 0 || grades > 0) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (absences > 0) StudyBadge("×$absences", attention = true, compact = true)
+                if (grades > 0) StudyBadge("★$grades", strong = true, compact = true)
+            }
+        }
     }
 }
 
@@ -407,6 +499,7 @@ private fun LessonActions(slot:Slot,course:Course,today:LocalDate,close:()->Unit
         }
         if("catchup" !in hidden && slot.date<=today) OutlinedButton({go("catchup",lesson.reference)}) {Text("Догнать эту пару")}
         if("review" !in hidden) OutlinedButton({go("review",course.title)}) {Text("Повторить")}
+        if("ai" !in hidden) OutlinedButton({go("ai",lesson.reference,course.title)}) {Text("Спросить ИИ")}
     }
 }
 

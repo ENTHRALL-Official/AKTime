@@ -2,6 +2,7 @@ package ru.aktime.core.model
 
 import java.time.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -33,6 +34,8 @@ interface ScheduleRepository {
     val tasks: Flow<List<Assignment>>
     fun weeks(group: String, start: LocalDate, end: LocalDate): Flow<List<Week>>
     suspend fun refresh(group: String, mondays: List<LocalDate>, force: Boolean = false): Boolean
+    suspend fun teacherWeek(group: String, monday: LocalDate, download: Boolean): Week? =
+        weeks(group, monday, monday).first().firstOrNull()
     suspend fun refreshCatalog(): Boolean
     suspend fun save(task: Assignment)
     suspend fun saveAll(items:List<Assignment>) { items.forEach { save(it) } }

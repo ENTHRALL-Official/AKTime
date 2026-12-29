@@ -46,7 +46,10 @@ import ru.aktime.core.model.Week
 import ru.aktime.core.model.onDate
 import ru.aktime.core.navigation.ModuleFeature
 import ru.aktime.core.navigation.ModuleKey
+import ru.aktime.core.navigation.WidgetController
 import ru.aktime.core.preferences.Option
+import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.module
 import kotlin.math.roundToInt
 
 object Feature : ModuleFeature(
@@ -57,6 +60,9 @@ object Feature : ModuleFeature(
     category = "Моя неделя",
     topic = "app",
 ) {
+    override val koinModule = module {
+        single<WidgetController> { AndroidWidgetController(androidContext()) }
+    }
     override val settings: List<Option<*>> = emptyList()
     override val widgets = emptyList<ru.aktime.core.navigation.HomeWidgetProvider>()
 

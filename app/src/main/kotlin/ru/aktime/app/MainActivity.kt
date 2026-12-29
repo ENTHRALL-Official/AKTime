@@ -125,6 +125,9 @@ class MainActivity : ComponentActivity() {
                         delay(60_000)
                     }
                 }
+                launch {
+                    AppUpdateBridge.checkRequests.drop(1).collect { updates.check(force = true) }
+                }
                 updates.status.collect { status ->
                     if (status is UpdateStatus.Ready && status.openInstaller) installUpdate(status)
                 }
@@ -271,6 +274,7 @@ private fun Root(p: Profile, registry: Registry, request:NavKey?, consume:()->Un
                             "budget" -> "Бюджет"
                             "planner" -> "План"
                             "contacts" -> "Контакты"
+                            "ai" -> "ИИ"
                             else -> feature.title
                         }
                         BasicText(text, maxLines = 1, overflow = if (glass) TextOverflow.Ellipsis else TextOverflow.Clip,

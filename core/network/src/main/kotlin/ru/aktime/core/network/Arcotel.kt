@@ -2,6 +2,13 @@ package ru.aktime.core.network
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.Response
+import java.io.IOException
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -21,14 +28,30 @@ class Arcotel : ScheduleSource {
     private val client = OkHttpClient.Builder().callTimeout(25, TimeUnit.SECONDS).build()
     private val base = "https://arcotel.ru/studentam/raspisanie-i-grafiki/raspisanie-zanyatiy-studentov-ochnoy-i-vecherney-form-obucheniya".toHttpUrl()
 
-    private fun download(url: okhttp3.HttpUrl): String {
+    private suspend fun download(url: okhttp3.HttpUrl): String = suspendCancellableCoroutine { continuation ->
         val request = Request.Builder().url(url)
             .header("User-Agent", "AKTime/1.0 (Android; student timetable)")
             .header("Accept", "text/html").header("Accept-Language", "ru").build()
-        return client.newCall(request).execute().use {
-            if (!it.isSuccessful) throw java.io.IOException("HTTP " + it.code)
-            it.body.string()
-        }
+        val call = client.newCall(request)
+        continuation.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                continuation.resumeWithException(e)
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val body = try {
+                    response.use {
+                        if (!it.isSuccessful) throw IOException("HTTP " + it.code)
+                        it.body.string()
+                    }
+                } catch (e: IOException) {
+                    continuation.resumeWithException(e)
+                    return
+                }
+                continuation.resume(body)
+            }
+        })
     }
 
     override suspend fun catalog() = withContext(Dispatchers.IO) {

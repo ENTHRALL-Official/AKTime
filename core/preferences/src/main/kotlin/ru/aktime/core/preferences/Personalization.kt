@@ -34,6 +34,15 @@ data class Profile(private val data: Preferences = emptyPreferences()) {
     val shortDays get() = data[shortKey].orEmpty()
     val last get() = data[lastKey] ?: "today"
     fun weekdayLabel(day: DayOfWeek): String? = data[weekdayLabelKeys.getValue(day)]
+    fun weekdayLabels(): Map<DayOfWeek, String> =
+        weekdayLabelKeys.mapNotNull { (day, key) -> data[key]?.let { day to it } }.toMap()
+    fun rawValue(option: Option<*>): String = when (option) {
+        is Flag -> get(option).toString()
+        is Choice -> get(option)
+        is NumberOption -> get(option).toString()
+        is Order -> get(option)
+        is Hidden -> get(option).sorted().joinToString(",")
+    }
     operator fun <T : Any> get(option: Option<T>): T = data[option.key] ?: option.default
     fun hasSaved(option: Option<*>): Boolean = option.key in data
     fun <T> sorted(items: List<T>, order: Order, id: (T) -> String): List<T> {
@@ -85,6 +94,72 @@ class Personalization(private val store: DataStore<Preferences>) {
         store.edit {
             val days = it[shortKey].orEmpty()
             it[shortKey] = if (date in days) days - date else days + date
+        }
+    }
+    suspend fun setShortDay(date: String, enabled: Boolean) {
+        require(runCatching { java.time.LocalDate.parse(date) }.isSuccess)
+        store.edit {
+            val days = it[shortKey].orEmpty()
+            it[shortKey] = if (enabled) days + date else days - date
+        }
+    }
+    suspend fun resetWeekdayLabels() {
+        store.edit { data -> weekdayLabelKeys.values.forEach { data.remove(it) } }
+    }
+    suspend fun applyOptionsSnapshot(values: Map<String, String?>, knownOptions: List<Option<*>>) {
+        val byId = knownOptions.associateBy { it.id }
+        store.edit { target ->
+            for ((id, raw) in values) {
+                val option = byId[id] ?: continue
+                if (raw == null) {
+                    target.remove(option.key)
+                    continue
+                }
+                when (option) {
+                    is Flag -> raw.toBooleanStrictOrNull()?.let { target[option.key] = it }
+                    is Choice -> if (option == Opt.start || option.items.any { it.first == raw }) target[option.key] = raw
+                    is NumberOption -> raw.toIntOrNull()?.takeIf { it in option.values }?.let { target[option.key] = it }
+                    is Order -> target[option.key] = raw
+                    is Hidden -> target[option.key] = raw.split(",").filter(String::isNotBlank).toSet()
+                }
+            }
+            if (target[Opt.start.key] in target[Opt.hidden.key].orEmpty()) target.remove(Opt.start.key)
+            if (target[Opt.catalogTab.key] == false && target[Opt.start.key] == "catalog") target.remove(Opt.start.key)
+        }
+    }
+    suspend fun restoreRaw(keys: Map<String, List<String>>, knownOptions: List<Option<*>>) {
+        store.edit { target ->
+            val group = keys[groupKey.name]?.singleOrNull().orEmpty()
+            if (group.isBlank()) { target.remove(groupKey); target.remove(nameKey) }
+            else { target[groupKey] = group; target[nameKey] = keys[nameKey.name]?.singleOrNull() ?: group }
+            val sub = keys[subgroupKey.name]?.singleOrNull()?.toIntOrNull()?.coerceIn(0, 2)
+            if (sub == null) target.remove(subgroupKey) else target[subgroupKey] = sub
+            target[shortKey] = keys[shortKey.name].orEmpty()
+                .filter { runCatching { java.time.LocalDate.parse(it) }.isSuccess }.toSet()
+            weekdayLabelKeys.values.forEach { key ->
+                target.writeWeekdayLabel(key, keys[key.name]?.singleOrNull().orEmpty())
+            }
+            knownOptions.distinctBy { it.id }.forEach { option ->
+                val items = keys[option.id]
+                if (items == null) {
+                    target.remove(option.key)
+                    return@forEach
+                }
+                if (items.isEmpty()) {
+                    if (option is Hidden) target[option.key] = emptySet() else target.remove(option.key)
+                    return@forEach
+                }
+                val single = items.singleOrNull()
+                when (option) {
+                    is Flag -> single?.toBooleanStrictOrNull()?.let { target[option.key] = it }
+                    is Hidden -> target[option.key] = items.toSet()
+                    is Order -> if (single != null) target[option.key] = single
+                    is Choice -> if (single != null && (option == Opt.start || option.items.any { it.first == single })) {
+                        target[option.key] = single
+                    }
+                    is NumberOption -> single?.toIntOrNull()?.takeIf { it in option.values }?.let { target[option.key] = it }
+                }
+            }
         }
     }
     suspend fun moduleEnabled(id: String, enabled: Boolean) {

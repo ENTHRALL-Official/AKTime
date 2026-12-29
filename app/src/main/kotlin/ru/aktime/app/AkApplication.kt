@@ -34,6 +34,7 @@ class AkApplication : Application(), SyncHost, androidx.work.Configuration.Provi
                 single<Workbook> { repository }
                 single<ScheduleRepository> { repository }
                 single<CollegeClock> { MoscowClock }
+                single<ru.aktime.core.navigation.UpdateStatusSource> { AppUpdateBridge }
                 single { preferences }
             } + installed.map { it.koinModule })
         }

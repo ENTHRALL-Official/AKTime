@@ -63,6 +63,23 @@ fun AdaptiveScheduleLayout(
     val rhythm = LocalRhythm.current
     val overlay = LocalScheduleBottomOverlay.current
     val visible = slots.visible(now, hide)
+    if (LocalProfile.current[Opt.cardHeight] == "content") {
+        val pulse = rememberPulse()
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = overlay),
+            verticalArrangement = Arrangement.spacedBy(rhythm.gap.coerceAtMost(10.dp))
+        ) {
+            visible.forEachIndexed { index, slot ->
+                key(slot.number) {
+                    val anchor = if (index == 0) Modifier.tourAnchor("schedule/pair") else Modifier
+                    Box(anchor.fillMaxWidth().heightIn(min = 112.dp)) {
+                        PairCard(slot, now, scales[2], click = { pulse(); onClick(slot) }, stretch = false)
+                    }
+                }
+            }
+        }
+        return
+    }
     val weights = slots.map { slot ->
         key(slot.number) {
             animateFloatAsState(if (slot in visible) 1f else 0f, if (rhythm.motion == "full")
@@ -113,7 +130,7 @@ fun AdaptiveScheduleLayout(
                             Box(anchor.clip(RoundedCornerShape(rhythm.radius))
                                 .graphicsLayer { alpha = weights[i].value }) {
                                 if (fractions[i] > 0f) {
-                                    PairCard(slot, now, scale) { pulse(); onClick(slot) }
+                                    PairCard(slot, now, scale, click = { pulse(); onClick(slot) })
                                 }
                             }
                         }
@@ -148,11 +165,11 @@ internal fun StyleSample(layout: String) {
     val date = LocalDate.of(2026, 12, 17)
     val lesson = Lesson(date.toString(), 2, "Биология", "Биология", teacher = "Москвичева Ю. А.", room = "226")
     val slot = Slot(date, 2, BellScheduleResolver.resolve(date.dayOfWeek, 2), listOf(Course(lesson.subject, listOf(lesson))))
-    PairCard(slot, date.atTime(11,0), scales[5], layout, null)
+    PairCard(slot, date.atTime(11,30), scales[4], layout, null, stretch = false)
 }
 
 @Composable
-private fun PairCard(slot: Slot, now: LocalDateTime, scale: Scale, layout: String? = null, click: (() -> Unit)?) {
+private fun PairCard(slot: Slot, now: LocalDateTime, scale: Scale, layout: String? = null, click: (() -> Unit)?, stretch: Boolean = true) {
     val p = LocalProfile.current
     val c = MaterialTheme.colorScheme
     val rhythm = LocalRhythm.current
@@ -208,10 +225,11 @@ private fun PairCard(slot: Slot, now: LocalDateTime, scale: Scale, layout: Strin
             }
         }
     }
-    Panel(Modifier.fillMaxSize().clip(RoundedCornerShape(rhythm.radius)).then(if (click != null) Modifier.clickable(onClick = click) else Modifier)
+    val cardSize = if (stretch) Modifier.fillMaxSize() else Modifier.fillMaxWidth().heightIn(min = 112.dp)
+    Panel(cardSize.clip(RoundedCornerShape(rhythm.radius)).then(if (click != null) Modifier.clickable(onClick = click) else Modifier)
         .semantics(mergeDescendants = true) { if (current || edited) stateDescription = listOfNotNull("Сейчас идёт".takeIf { current },"Замена".takeIf { edited }).joinToString(" · ") },
         color = bg, border = if (current && !line) BorderStroke(if (p[Opt.active]=="outline") 2.dp else 1.dp,c.primary) else null) {
-        Column(Modifier.fillMaxSize().drawLineIf(line || edited,c.primary)
+        Column(cardSize.drawLineIf(line || edited,c.primary)
             .padding(horizontal = if (scale.dense) 10.dp else 16.dp, vertical = scale.padding.dp),
             verticalArrangement = Arrangement.spacedBy(separation, Alignment.CenterVertically)) {
             when {
@@ -303,6 +321,11 @@ private fun PairCard(slot: Slot, now: LocalDateTime, scale: Scale, layout: Strin
                     timing(true,true)
                     subjects()
                 }
+            }
+            val mark = LocalStudyNotes.current.forSlot(p.group, p.subgroup, slot)
+            if (mark != null) {
+                val finished = slot.finished(now)
+                StudyBadge(if (finished) "Пропущено" else "Пропуск запланирован", attention = finished)
             }
             if (current && p[Opt.bar]) LinearProgressIndicator(
                 progress = { requireNotNull(slot.bell).progress(now.toLocalTime()) },

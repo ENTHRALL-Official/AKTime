@@ -25,8 +25,8 @@ android {
         applicationId = "ru.aktime.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
-        versionName = "1.1.5"
+        versionCode = 20
+        versionName = "1.1.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {

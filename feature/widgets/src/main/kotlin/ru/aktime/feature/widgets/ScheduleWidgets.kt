@@ -254,3 +254,36 @@ class ScheduleWidgetFetchWorker(context: Context, params: WorkerParameters) : Co
         return Result.success()
     }
 }
+
+class AndroidWidgetController(private val context: Context) : ru.aktime.core.navigation.WidgetController {
+    private fun WidgetSettings.toInfo(id: Int) = ru.aktime.core.navigation.HomeScreenWidgetInfo(
+        widgetId = id, day = day.name, theme = theme.name, accent = accent.name,
+        opacity = opacity, highlight = highlight, teacher = teacher, endTime = endTime
+    )
+
+    private fun WidgetSettings.applyPatch(patch: ru.aktime.core.navigation.HomeScreenWidgetPatch): WidgetSettings = copy(
+        day = patch.day?.let { name -> WidgetDay.entries.firstOrNull { it.name.equals(name, true) } } ?: day,
+        theme = patch.theme?.let { name -> WidgetTheme.entries.firstOrNull { it.name.equals(name, true) } } ?: theme,
+        accent = patch.accent?.let { name -> WidgetAccent.entries.firstOrNull { it.name.equals(name, true) } } ?: accent,
+        opacity = patch.opacity?.coerceIn(65, 100) ?: opacity,
+        highlight = patch.highlight ?: highlight,
+        teacher = patch.teacher ?: teacher,
+        endTime = patch.endTime ?: endTime
+    )
+
+    override fun listWidgets(): List<ru.aktime.core.navigation.HomeScreenWidgetInfo> =
+        ScheduleWidgets.ids(context).sorted().map { id -> ScheduleWidgets.settings(context, id).toInfo(id) }
+
+    override fun updateWidget(widgetId: Int, patch: ru.aktime.core.navigation.HomeScreenWidgetPatch): Boolean {
+        if (widgetId !in ScheduleWidgets.ids(context)) return false
+        val updated = ScheduleWidgets.settings(context, widgetId).applyPatch(patch)
+        ScheduleWidgets.save(context, widgetId, updated)
+        return true
+    }
+
+    override fun requestPinWidget(day: String, patch: ru.aktime.core.navigation.HomeScreenWidgetPatch): Boolean {
+        val targetDay = WidgetDay.entries.firstOrNull { it.name.equals(day, true) } ?: WidgetDay.TODAY
+        val settings = WidgetSettings(day = targetDay).applyPatch(patch.copy(day = targetDay.name))
+        return ScheduleWidgets.pin(context, settings)
+    }
+}

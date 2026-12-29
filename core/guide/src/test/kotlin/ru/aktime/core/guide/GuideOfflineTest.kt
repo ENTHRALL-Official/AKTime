@@ -32,7 +32,7 @@ class GuideOfflineTest {
         }
         assertEquals(search.find("отчет").map { it.id },search.find("отчёт").map { it.id })
         assertTrue(search.find("фщмцлвэж").isEmpty())
-        assertEquals(16,bundle.answers.count { !it.official })
+        assertEquals(17,bundle.answers.count { !it.official })
         assertEquals(10,bundle.answers.filter { it.official }.map { it.topicId }.distinct().size)
         assertTrue(bundle.rooms.any { it.number.isNotBlank() })
         assertTrue(runCatching { bundle.copy(answers=bundle.answers+bundle.answers.first()).checkContents() }.isFailure)

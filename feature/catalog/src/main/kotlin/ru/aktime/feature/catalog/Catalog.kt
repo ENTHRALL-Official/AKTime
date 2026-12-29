@@ -22,6 +22,7 @@ import java.time.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.lazy.*
+import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.platform.LocalContext
 import org.koin.dsl.module
 import org.koin.dsl.navigation3.navigation
@@ -45,7 +46,8 @@ private val moduleHelp = mapOf(
     "contacts" to "help-14",
     "budget" to "help-15",
     "reader" to "help-16",
-    "career" to "help-20"
+    "career" to "help-20",
+    "ai" to "help-21"
 )
 
 object Feature : AkFeature {
@@ -64,7 +66,7 @@ object Feature : AkFeature {
             val nav = LocalNavigator.current
             if (feature == null) Button(nav::back) { Text("Модуль недоступен · назад") }
             else if (feature !in LocalRegistry.current.enabled(LocalProfile.current)) Configure(feature.id)
-            else Column(Modifier.widthIn(max=920.dp).fillMaxSize().imePadding()) {
+            else Column(Modifier.widthIn(max=920.dp).fillMaxSize().fitInside(WindowInsetsRulers.Ime.current)) {
                 Top(feature.title, "module/${feature.id}") {
                     Action(Art.drawable.ic_info,"Справка") {
                         val help = moduleHelp[feature.id]
@@ -145,7 +147,7 @@ internal val kits = linkedMapOf(
             "support" to "стипуха деньги льготы","materials" to "файлы методички лекции конспекты","debts" to "хвосты пересдать",
             "reader" to "голос слушать озвучить","changes" to "отмена перенесли заменили",
             "review" to "карточки запомнить","career" to "резюме вакансии","planner" to "окна свободное время",
-            "shifts" to "подработка график")
+            "shifts" to "подработка график","ai" to "ии нейросеть ассистент чат deepseek gemini aitunnel openrouter groq агент помощник")
         entries.filter { (it.title + " " + words[it.id].orEmpty()+" "+ (it as? ModuleFeature)?.let { f -> f.description+" "+f.category }.orEmpty()).searchKey().contains(visibleQuery.searchKey()) }
             .groupBy { (it as? ModuleFeature)?.category ?: "Основные" }
     }

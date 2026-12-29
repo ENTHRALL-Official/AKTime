@@ -17,6 +17,7 @@ class LocalRepository(
 ) : ScheduleRepository, Workbook, CopyStore {
     private val dao = db.dao()
     private val permits = Semaphore(2)
+    private val teacherWeeks = ConcurrentHashMap<Pair<String, LocalDate>, Pair<Long, Week>>()
     private val pending = ConcurrentHashMap<Pair<String, LocalDate>, CompletableDeferred<Boolean>>()
 
     override val notes = dao.notes().map { rows ->
@@ -84,6 +85,25 @@ class LocalRepository(
         false
     }
 
+    override suspend fun teacherWeek(group: String, monday: LocalDate, download: Boolean): Week? {
+        val row = dao.previous(group, monday.toString())
+        val cached = teacherWeeks[group to monday]
+        val time = System.currentTimeMillis()
+        teacherWeeks.entries.removeIf { time - it.value.first >= 21_600_000L }
+        if (cached != null && time - cached.first < 21_600_000L && (row == null || cached.first > row.updated)) {
+            return cached.second
+        }
+        if (!download || (row != null && time - row.updated in 0L until 21_600_000L)) {
+            return row?.let { Json.decodeFromString<Week>(it.json) }
+        }
+        return permits.withPermit {
+            source.week(group, monday).also {
+                require(it.group == group && it.monday == monday.toString())
+                teacherWeeks[group to monday] = System.currentTimeMillis() to it
+            }
+        }
+    }
+
     override suspend fun refreshCatalog() = safely { replaceCatalog(source.catalog(), false) }
 
     private suspend fun refreshOne(group: String, date: LocalDate, force: Boolean): Boolean {
@@ -100,7 +120,14 @@ class LocalRepository(
                 db.withTransaction {
                     val old = dao.previous(group,week.monday)
                     if (old != null && old.json != row.json) {
-                        val diff = detectChanges(Json.decodeFromString(old.json),week,row.updated)
+                        val previous = Json.decodeFromString<Week>(old.json)
+                        val diff = detectChanges(previous, week, row.updated)
+                        val now = java.time.LocalDateTime.now(java.time.ZoneId.of("Europe/Moscow"))
+                        dao.notesOf(attendanceModule).forEach { stored ->
+                            val mark = stored.toNote()
+                            val updatedMark = reconcileAttendance(mark, previous, week, now)
+                            if (updatedMark != mark) put(updatedMark)
+                        }
                         if (diff.isNotEmpty()) {
                             put(Note("snapshots","$group/${week.monday}/${old.updated}",week.monday,
                                 mapOf("week" to old.json),old.updated))
@@ -146,7 +173,7 @@ class LocalRepository(
         db.withTransaction { dao.remove(task.id);dao.deleteNote("taskExtras",task.id.toString()) }
     }
 
-    private val transientModules=setOf("checked","changes","snapshots","digest","taskExtras")
+    private val transientModules=setOf("checked","changes","snapshots","digest","taskExtras","aiChats")
     override suspend fun snapshot(settings:Map<String,List<String>>):StudyCopy=db.withTransaction {
         val items=tasks.first()
         val ids=items.map { it.id }.toSet()

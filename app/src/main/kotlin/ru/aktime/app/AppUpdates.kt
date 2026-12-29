@@ -15,12 +15,15 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONException
 import org.json.JSONObject
+import ru.aktime.core.navigation.AppUpdateInfo
+import ru.aktime.core.navigation.UpdateStatusSource
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -75,6 +78,24 @@ internal sealed interface UpdateStatus {
     ) : UpdateStatus
 }
 
+internal object AppUpdateBridge : UpdateStatusSource {
+    private val info = MutableStateFlow(AppUpdateInfo("none"))
+    private val requests = MutableStateFlow(0L)
+    val checkRequests = requests.asStateFlow()
+
+    override fun current(): AppUpdateInfo = info.value
+    override fun triggerCheck() { requests.update { it + 1 } }
+
+    fun publish(status: UpdateStatus?) {
+        info.value = when (status) {
+            null -> AppUpdateInfo("none")
+            is UpdateStatus.Available -> AppUpdateInfo("available", status.release.version, error = status.error)
+            is UpdateStatus.Downloading -> AppUpdateInfo("downloading", status.release.version, percent = status.percent)
+            is UpdateStatus.Ready -> AppUpdateInfo("ready", status.release.version, error = status.error)
+        }
+    }
+}
+
 internal class AppUpdates(application: Application) : AndroidViewModel(application) {
     private val packages = application.packageManager
     private val packageName = application.packageName
@@ -90,16 +111,21 @@ internal class AppUpdates(application: Application) : AndroidViewModel(applicati
     private var nextCheck = 0L
     private var dismissedVersion: String? = null
 
-    fun check() {
+    private fun setStatus(next: UpdateStatus?) {
+        state.value = next
+        AppUpdateBridge.publish(next)
+    }
+
+    fun check(force: Boolean = false) {
         val now = SystemClock.elapsedRealtime()
-        if (state.value != null || now < nextCheck) return
+        if (state.value != null || (!force && now < nextCheck)) return
         nextCheck = now + TimeUnit.MINUTES.toMillis(1)
         viewModelScope.launch {
             try {
                 val release = withContext(Dispatchers.IO) { latestRelease() }
                 nextCheck = SystemClock.elapsedRealtime() + TimeUnit.MINUTES.toMillis(15)
-                if (release != null && release.version != dismissedVersion) {
-                    state.value = UpdateStatus.Available(release)
+                if (release != null && (force || release.version != dismissedVersion)) {
+                    setStatus(UpdateStatus.Available(release))
                 }
             } catch (_: IOException) {
                 // An offline schedule remains usable. Try again on a later resume.
@@ -114,31 +140,33 @@ internal class AppUpdates(application: Application) : AndroidViewModel(applicati
         if (current is UpdateStatus.Downloading) return
         if (current is UpdateStatus.Ready) current.apk.delete()
         dismissedVersion = current.release.version
-        state.value = null
+        setStatus(null)
     }
 
     fun download() {
         val available = state.value as? UpdateStatus.Available ?: return
         val release = available.release
-        state.value = UpdateStatus.Downloading(release, 0)
+        setStatus(UpdateStatus.Downloading(release, 0))
         viewModelScope.launch {
             val apk = try {
                 withContext(Dispatchers.IO) { downloadApk(release) }
             } catch (_: IOException) {
-                state.value = UpdateStatus.Available(release, "Не удалось скачать или проверить APK. Попробуйте ещё раз.")
+                setStatus(UpdateStatus.Available(release, "Не удалось скачать или проверить APK. Попробуйте ещё раз."))
                 return@launch
             }
-            state.value = UpdateStatus.Ready(release, apk)
+            setStatus(UpdateStatus.Ready(release, apk))
         }
     }
 
     fun installerRequested(ready: UpdateStatus.Ready) {
-        state.value = ready.copy(openInstaller = false, error = null)
+        setStatus(ready.copy(openInstaller = false, error = null))
     }
 
     fun installationUnavailable(ready: UpdateStatus.Ready) {
-        state.value = if (ready.apk.isFile) ready.copy(error = "Не удалось открыть установку. Попробуйте ещё раз.")
-        else UpdateStatus.Available(ready.release, "Файл обновления удалён. Скачайте его ещё раз.")
+        setStatus(
+            if (ready.apk.isFile) ready.copy(error = "Не удалось открыть установку. Попробуйте ещё раз.")
+            else UpdateStatus.Available(ready.release, "Файл обновления удалён. Скачайте его ещё раз.")
+        )
     }
 
     private fun latestRelease(): AppRelease? {
@@ -176,7 +204,7 @@ internal class AppUpdates(application: Application) : AndroidViewModel(applicati
                             val progress = (total * 100 / release.size).toInt().coerceAtMost(99)
                             if (progress != percent) {
                                 percent = progress
-                                state.value = UpdateStatus.Downloading(release, percent)
+                                setStatus(UpdateStatus.Downloading(release, percent))
                             }
                         }
                         if (total != release.size) throw IOException("Incomplete APK")

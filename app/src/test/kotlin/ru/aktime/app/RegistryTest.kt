@@ -22,7 +22,7 @@ class RegistryTest {
 
     @Test fun moduleDiscoveryAndWidgets() {
         val registry=Registry(installed)
-        assertEquals(17,registry.modules.size)
+        assertEquals(18,registry.modules.size)
         assertTrue(registry.modules.single { it.id == "widgets" }.widgets.isEmpty())
         assertTrue(registry.all.none { it.id in setOf("board","teamwork","helpdesk","inbox") })
         assertEquals(listOf("schedule", "settings"), registry.visible(Profile()).map { it.id })

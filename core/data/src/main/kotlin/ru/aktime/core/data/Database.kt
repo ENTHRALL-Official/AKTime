@@ -26,6 +26,8 @@ interface AkDao {
     fun notes(): Flow<List<NotebookRow>>
     @Query("SELECT * FROM NotebookRow WHERE module = :module AND id = :id")
     suspend fun note(module: String, id: String): NotebookRow?
+    @Query("SELECT * FROM NotebookRow WHERE module = :module")
+    suspend fun notesOf(module: String): List<NotebookRow>
     @Upsert suspend fun putNote(note: NotebookRow)
     @Query("DELETE FROM NotebookRow WHERE module = :module AND id = :id")
     suspend fun deleteNote(module: String, id: String)

@@ -14,8 +14,13 @@ import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -26,6 +31,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.LooperMode
+import ru.aktime.core.ai.*
 import ru.aktime.core.designsystem.AkTheme
 import ru.aktime.core.designsystem.LiquidGlassHost
 import ru.aktime.core.guide.GuideRepository
@@ -108,6 +114,157 @@ class DocumentationScreenshotsTest {
     @Test fun support() = module("support", "Социальная стипендия", ref = "support-social")
     @Test fun contacts() = module("contacts", "Секретарь учебной части", ref = "forms-study")
     @Test fun budget() = module("budget", "350,00 ₽ в день")
+    @Test fun aiChat() {
+        val thread = ChatThread(
+            id = "demo-chat",
+            title = "Ближайшая пара",
+            updated = 1797494400000,
+            messages = listOf(
+                ChatMessage(id = "u1", role = "user", content = "Какая у меня ближайшая пара и где?"),
+                ChatMessage(
+                    id = "a1",
+                    role = "assistant",
+                    reasoning = "Нужно проверить расписание на сегодня и найти ближайшее занятие.",
+                    toolSteps = listOf(
+                        ToolStepSummary(
+                            callId = "c1",
+                            toolName = "get_next_lesson",
+                            domain = "schedule_week",
+                            status = "ok",
+                            summary = "Найдена пара 1 · Компьютерные сети"
+                        )
+                    )
+                ),
+                ChatMessage(
+                    id = "a2",
+                    role = "assistant",
+                    reasoning = "Пара начинается в 08:30, аудитория зависит от подгруппы.",
+                    content = "Ближайшая пара: **Компьютерные сети** (пара 1).\nПодгруппа 1 — каб. `207`, подгруппа 2 — каб. `305`.\nМожно сразу создать задачу для подготовки к занятию.",
+                    navSuggestions = listOf(
+                        NavSuggestion(
+                            id = "n1",
+                            label = "Новая задача",
+                            targetType = "new_task",
+                            ref = "Компьютерные сети",
+                            text = "Повторить модель OSI",
+                            due = "$day"
+                        )
+                    )
+                )
+            )
+        )
+        setupAiDemo(listOf(thread))
+        val key = ModuleKey("ai")
+        val feature = app.registry.modules.single { it.id == "ai" }
+        render(key) { feature.Screen(key) }
+        waitText("Чаты (1)")
+        ui.onNodeWithText("Чаты (1)").performClick()
+        waitText("Ближайшая пара")
+        ui.onNodeWithText("Ближайшая пара").performClick()
+        waitText("Рассуждение модели (2)")
+        ui.onNodeWithText("Новая задача").assertIsDisplayed()
+        capture("ai-chat")
+    }
+    @Test fun aiPlan() {
+        val plan = PendingPlan(
+            id = "demo-plan",
+            resolved = false,
+            items = listOf(
+                PlannedAction(
+                    id = "act-1",
+                    callId = "c1",
+                    toolName = "set_module_enabled",
+                    title = "Отключить «Работа по сменам»",
+                    summary = "Модуль скроется из каталога и с нижней панели.",
+                    before = "Включён",
+                    after = "Отключён (скрыт)",
+                    risk = ActionRisk.HIGH_RISK,
+                    reversible = true,
+                    riskNote = "Смены могут перестать учитываться в плане недели (можно изменить в «Вкладки и модули»).",
+                    payloadJson = "{}"
+                )
+            )
+        )
+        val thread = ChatThread(
+            id = "demo-plan-chat",
+            title = "Отключение модуля",
+            updated = 1797494400000,
+            messages = listOf(
+                ChatMessage(id = "u1", role = "user", content = "Отключи модуль «Работа по сменам»"),
+                ChatMessage(
+                    id = "a1",
+                    role = "assistant",
+                    content = "Подготовил план. Проверьте изменения и подтвердите:",
+                    pendingPlan = plan
+                )
+            )
+        )
+        setupAiDemo(listOf(thread))
+        val key = ModuleKey("ai")
+        val feature = app.registry.modules.single { it.id == "ai" }
+        render(key) { feature.Screen(key) }
+        waitText("Чаты (1)")
+        ui.onNodeWithText("Чаты (1)").performClick()
+        waitText("Отключение модуля")
+        ui.onNodeWithText("Отключение модуля").performClick()
+        waitText("Высокий риск")
+        ui.onNodeWithText("Применить выбранное (1)").assertIsDisplayed()
+        capture("ai-plan")
+    }
+    @Test fun aiProviders() {
+        setupAiDemo(emptyList())
+        val key = ModuleKey("ai", ref = "providers")
+        val feature = app.registry.modules.single { it.id == "ai" }
+        render(key) { feature.Screen(key) }
+        waitText("Добавить провайдер")
+        ui.onNodeWithText("Добавить провайдер").performClick()
+        waitText("Новый провайдер")
+        capture("ai-providers")
+    }
+
+    private fun setupAiDemo(threads: List<ChatThread>) {
+        setup()
+        val demoProvider = ProviderProfile(
+            id = "demo-provider",
+            name = "Демо ИИ",
+            preset = ProviderPreset.AITUNNEL.id,
+            baseUrl = "https://api.aitunnel.ru/v1/",
+            model = "demo-model",
+            apiKey = "demo-placeholder-0000"
+        )
+        GlobalContext.get().declare<ProviderStore>(FakeDemoProviderStore(demoProvider), allowOverride = true)
+        val chatJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        runBlocking {
+            app.repository.putAll(threads.map { t ->
+                Note(AI_CHAT_MODULE, t.id, t.title, mapOf("json" to chatJson.encodeToString(t)), updated = t.updated)
+            })
+        }
+    }
+
+    private fun waitText(text: String) {
+        ui.waitUntil(12_000) {
+            ui.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private class FakeDemoProviderStore(initial: ProviderProfile) : ProviderStore {
+        private val items = MutableStateFlow(listOf(initial))
+        private val active = MutableStateFlow<String?>(initial.id)
+        override val profiles: Flow<List<MaskedProviderProfile>> = items.asStateFlow().map { list -> list.map { it.masked() } }
+        override val activeProfileId: Flow<String?> = active.asStateFlow()
+        override suspend fun upsert(profile: ProviderProfile) {
+            items.value = items.value.filterNot { it.id == profile.id } + profile
+            if (active.value == null) active.value = profile.id
+        }
+        override suspend fun delete(id: String) {
+            items.value = items.value.filterNot { it.id == id }
+            if (active.value == id) active.value = items.value.firstOrNull()?.id
+        }
+        override suspend fun setActive(id: String) { active.value = id }
+        override suspend fun getActive(): ProviderProfile? = items.value.firstOrNull { it.id == active.value }
+        override suspend fun getById(id: String): ProviderProfile? = items.value.firstOrNull { it.id == id }
+        override suspend fun clearAll() { items.value = emptyList(); active.value = null }
+    }
 
     private fun schedule(name: String, focus: ScreenDate, refreshing: Boolean = false) {
         setup()

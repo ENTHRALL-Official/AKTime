@@ -19,7 +19,7 @@ class PreferencesTest {
         fun open() = Personalization(PreferenceDataStoreFactory.create(scope = scope) { file })
         val svc = open()
         val options = (Opt.look + Opt.navigation + Opt.today + Opt.schedule + Opt.tasks).filter { it != Opt.dynamic }
-        assertEquals(41, options.distinctBy { it.id }.size)
+        assertEquals(43, options.distinctBy { it.id }.size)
         svc.choose("55716", "ИСПП-31", 2)
         svc.toggleShort("2026-12-17")
         for (opt in options) when (opt) {
@@ -94,6 +94,25 @@ class PreferencesTest {
             val saved = service.flow.first()
             assertNull(saved.weekdayLabel(DayOfWeek.MONDAY))
             assertEquals(thirtyCharacters, saved.weekdayLabel(DayOfWeek.FRIDAY))
+        }
+    }
+
+    @Test fun rawSnapshotUndoAndShortDayWorkAtomically() = runTest {
+        val file = folder.root.resolve("undo.preferences_pb")
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        try {
+            val service = Personalization(PreferenceDataStoreFactory.create(scope = scope) { file })
+            service.choose("55716", "РПО-62", 1)
+            val before = service.exportSettings()
+            service.applyOptionsSnapshot(mapOf(Opt.preset.id to "minimal", Opt.theme.id to "dark"), Opt.look)
+            service.setShortDay("2026-12-30", true)
+            assertEquals("minimal", service.flow.first().rawValue(Opt.preset))
+            assertTrue("2026-12-30" in service.flow.first().shortDays)
+            service.restoreRaw(before, Opt.look + Opt.navigation)
+            assertEquals("glass", service.flow.first()[Opt.preset])
+            assertFalse("2026-12-30" in service.flow.first().shortDays)
+        } finally {
+            scope.coroutineContext.job.cancelAndJoin()
         }
     }
 }
