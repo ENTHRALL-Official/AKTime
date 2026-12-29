@@ -57,10 +57,13 @@ internal fun AttendanceSummary(now: LocalDateTime, onReview: () -> Unit) {
                 val pairs = marks.mapNotNull { it.attendancePair() }.filter { YearMonth.from(it.date) == month }
                     .distinctBy { it.date to it.number }
                 val finished = pairs.count { it.finished(now, it.date.toString() in p.shortDays) }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(label, Modifier.align(Alignment.CenterVertically), style = MaterialTheme.typography.labelMedium)
-                    StudyBadge("Пропущено $finished", attention = finished > 0)
-                    StudyBadge("Запланировано " + (pairs.size - finished))
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(label, style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        StudyBadge("Пропущено $finished", attention = finished > 0)
+                        StudyBadge("Запланировано " + (pairs.size - finished))
+                    }
                 }
             }
             if (notes.any { it.module == attendanceModule && it["group"] == p.group }) {
@@ -137,6 +140,7 @@ internal fun GradeJournal(notes: List<Note>, date: LocalDate, initialPeriod: Str
     var iso by rememberSaveable { mutableStateOf(date.toString()) }
     var editing by remember { mutableStateOf<Note?>(null) }
     var semesterSettings by remember { mutableStateOf(false) }
+    val journalScroll = rememberScrollState()
     val day = LocalDate.parse(iso)
     val year = if (day.monthValue >= 9) day.year else day.year - 1
     val start = LocalDate.of(year, 9, 1)
@@ -157,7 +161,7 @@ internal fun GradeJournal(notes: List<Note>, date: LocalDate, initialPeriod: Str
     if (editing == null && !semesterSettings) ScheduleSheet(
         onDismissRequest = close, title = "Журнал оценок", icon = Art.drawable.ic_task_alt,
         content = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(journalScroll), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val periods = listOf("День", "Месяц", "Семестр")
                 Segments(periods, periods.indexOf(period)) { period = periods[it] }
                 StudyPeriodBar(min, max, { iso = min.minusDays(1).toString() }, { iso = max.plusDays(1).toString() })
@@ -212,7 +216,7 @@ internal fun GradeEditor(note: Note, close: () -> Unit) {
         title = if (note["grade"].isEmpty()) "Новая оценка" else "Изменить оценку",
         icon = Art.drawable.ic_edit, content = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(subject, { subject = it }, Modifier.fillMaxWidth(), label = { Text("Предмет") }, singleLine = true)
+            StudyTextField(subject, { subject = it }, "Предмет")
             Text("Оценка", style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 gradeChoices.forEach { choice -> FilterChip(grade == choice, { grade = choice }, { Text(choice) }) }
@@ -221,7 +225,7 @@ internal fun GradeEditor(note: Note, close: () -> Unit) {
             StudyDate("Дата работы", worked, true) { worked = it }
             StudyChoice("Вид работы", kind, listOf("", "Практическая", "Самостоятельная", "Контрольная", "Другая")) { kind = it }
             StudyChoice("Для зачёта", required, listOf("", "Обязательная", "Дополнительная")) { required = it }
-            OutlinedTextField(comment, { comment = it }, Modifier.fillMaxWidth(), label = { Text("Комментарий") })
+            StudyTextField(comment, { comment = it }, "Комментарий", singleLine = false)
             if (note["grade"].isNotEmpty()) TextButton({ removing = true }) { Text("Удалить оценку") }
         }
     }, confirmButton = {
@@ -281,7 +285,7 @@ private fun StudyChoice(label: String, value: String, choices: List<String>, sel
 @Composable
 private fun StudyDate(label: String, value: String, optional: Boolean = false, select: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    Row {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         OutlinedButton({ open = true }) {
             Glyph(Art.drawable.ic_calendar_today)
             Spacer(Modifier.width(6.dp))
@@ -292,12 +296,18 @@ private fun StudyDate(label: String, value: String, optional: Boolean = false, s
     if (open) {
         val initial = parseDate(value)?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
         val picker = rememberDatePickerState(initialSelectedDateMillis = initial)
-        DatePickerDialog(onDismissRequest = { open = false }, confirmButton = {
+        ScheduleSheet(onDismissRequest = { open = false }, title = label, icon = Art.drawable.ic_calendar_today,
+            content = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    DatePicker(picker, title = null, headline = null,
+                        colors = DatePickerDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent))
+                }
+            }, confirmButton = {
             TextButton(enabled = picker.selectedDateMillis != null, onClick = {
                 picker.selectedDateMillis?.let { select(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()) }
                 open = false
             }) { Text("Готово") }
-        }, dismissButton = { TextButton({ open = false }) { Text("Отмена") } }) { DatePicker(picker) }
+        }, dismissButton = { TextButton({ open = false }) { Text("Отмена") } })
     }
 }
 

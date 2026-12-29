@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import ru.aktime.core.preferences.Opt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,13 +43,13 @@ internal fun ScheduleSheet(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Surface(color = colors.primaryContainer, contentColor = colors.onPrimaryContainer,
-                    shape = RoundedCornerShape(14.dp)) {
+                    shape = RoundedCornerShape(rhythm.radius.coerceAtMost(16.dp))) {
                     Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
                         Glyph(icon)
                     }
                 }
                 Text(title, Modifier.weight(1f).semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    color = colors.onSurface, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Action(Art.drawable.ic_close, "Закрыть", onClick = onDismissRequest)
             }
             Box(Modifier.weight(1f, fill = false)) {
@@ -113,7 +114,10 @@ internal fun ScheduleTool(
 }
 
 @Composable
-internal fun StudyBadge(label: String, attention: Boolean = false, strong: Boolean = false, modifier: Modifier = Modifier) {
+internal fun StudyBadge(
+    label: String, attention: Boolean = false, strong: Boolean = false,
+    modifier: Modifier = Modifier, compact: Boolean = false
+) {
     val colors = MaterialTheme.colorScheme
     val fill = when {
         attention -> colors.errorContainer
@@ -125,9 +129,11 @@ internal fun StudyBadge(label: String, attention: Boolean = false, strong: Boole
         strong -> colors.onPrimaryContainer
         else -> colors.onSecondaryContainer
     }
-    Surface(modifier, shape = RoundedCornerShape(10.dp), color = fill, contentColor = ink) {
-        Text(label, Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-            style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+    val radius = LocalRhythm.current.radius.coerceAtMost(10.dp)
+    Surface(modifier, shape = RoundedCornerShape(radius), color = fill, contentColor = ink) {
+        Text(label, Modifier.padding(horizontal = if (compact) 4.dp else 8.dp, vertical = if (compact) 1.dp else 3.dp),
+            style = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -147,16 +153,40 @@ internal fun StudyInfo(title: String, detail: String? = null, icon: Int = Art.dr
     }
 }
 
-internal fun LocalDate.studyDate(): String =
-    format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.forLanguageTag("ru")))
+private val fullStudyDate = DateTimeFormatter.ofPattern("d MMM uuuu", Locale.forLanguageTag("ru"))
+private val shortStudyDate = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("ru"))
+
+internal fun LocalDate.studyDate(): String = format(fullStudyDate)
+
+@Composable
+internal fun StudyTextField(
+    value: String, change: (String) -> Unit, label: String, singleLine: Boolean = true,
+    leadingIcon: (@Composable () -> Unit)? = null, trailingIcon: (@Composable () -> Unit)? = null
+) {
+    val colors = MaterialTheme.colorScheme
+    val glass = LocalProfile.current[Opt.preset] == "glass"
+    val backdrop = if (glass) colors.surfaceContainerHigh else androidx.compose.ui.graphics.Color.Transparent
+    OutlinedTextField(value, change, Modifier.fillMaxWidth(), label = { Text(label) },
+        shape = RoundedCornerShape(LocalRhythm.current.radius.coerceAtMost(18.dp)),
+        singleLine = singleLine, leadingIcon = leadingIcon, trailingIcon = trailingIcon,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = backdrop,
+            unfocusedContainerColor = backdrop,
+            unfocusedBorderColor = colors.outline
+        ))
+}
 
 @Composable
 internal fun StudyPeriodBar(start: LocalDate, end: LocalDate, previous: () -> Unit, next: () -> Unit) {
     Panel(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainer) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Action(Art.drawable.ic_chevron_left, "Предыдущий период", onClick = previous)
-            Text(if (start == end) start.studyDate() else start.studyDate() + " — " + end.studyDate(),
-                Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+            val label = when {
+                start == end -> start.studyDate()
+                start.year == end.year -> start.format(shortStudyDate) + " — " + end.studyDate()
+                else -> start.studyDate() + " — " + end.studyDate()
+            }
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
             Action(Art.drawable.ic_chevron_right, "Следующий период", onClick = next)
         }
     }

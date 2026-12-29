@@ -91,8 +91,8 @@ internal fun TeacherSchedule(initial: LocalDate, close: () -> Unit) {
                 }
             }
             item {
-                OutlinedTextField(query, { query = it; selected = "" }, Modifier.fillMaxWidth(),
-                    label = { Text("Фамилия или инициалы") }, leadingIcon = { Glyph(Art.drawable.ic_search) },
+                StudyTextField(query, { query = it; selected = "" }, "Фамилия или инициалы",
+                    leadingIcon = { Glyph(Art.drawable.ic_search) },
                     trailingIcon = if (query.isNotEmpty()) ({ Action(Art.drawable.ic_close, "Очистить поиск") {
                         selected = ""
                         query = ""

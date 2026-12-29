@@ -218,6 +218,25 @@ class ComposeTest {
         rule.onNodeWithText("Сети").performClick()
         rule.onNodeWithText("Подгруппа 1",substring=true).assertIsDisplayed()
     }
+    @Test fun calendarDatesAlignWhenOneDayHasBothMarkers() {
+        val profile = Profile(androidx.datastore.preferences.core.preferencesOf(
+            androidx.datastore.preferences.core.stringPreferencesKey("student.group") to week.group))
+        val grade = Note(gradesModule, "grade", "Сети", mapOf("grade" to "5", "received" to day.toString()))
+        val absent = AttendancePair(week.group, day, 1, "Сети", null).note("absent", "10:05")
+        rule.setContent {
+            AkTheme(profile) {
+                CompositionLocalProvider(LocalStudyNotes provides listOf(grade, absent)) {
+                    CalendarGrid(YearMonth.from(day), day, day, listOf(week)) {}
+                }
+            }
+        }
+        rule.onNodeWithText("×1", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithText("★1", useUnmergedTree = true).assertIsDisplayed()
+        val marked = rule.onNodeWithText("16", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val adjacent = rule.onNodeWithText("17", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        Assert.assertEquals(marked.top, adjacent.top, .5f)
+    }
+
     @Test fun calendarCellOpensDay() {
         var selected: LocalDate? = null
         rule.setContent { AkTheme(Profile()) {

@@ -378,6 +378,11 @@ fun CalendarGrid(month: YearMonth, selected: LocalDate, today: LocalDate, weeks:
     val p = LocalProfile.current
     val colors = MaterialTheme.colorScheme
     val rows = remember(month) { month.mondays() }
+    val notes = LocalStudyNotes.current
+    val markedDates = remember(notes, p.group, p.subgroup, p[Opt.gradeMarkers]) {
+        (notes.activeAttendance(p.group, p.subgroup).map { it["date"] } +
+            notes.filter { p[Opt.gradeMarkers] && it.module == gradesModule }.map { it["received"] }).toSet()
+    }
     val glass = p[Opt.preset] == "glass"
     val overlay = LocalScheduleBottomOverlay.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -394,11 +399,17 @@ fun CalendarGrid(month: YearMonth, selected: LocalDate, today: LocalDate, weeks:
                 }
             }
             rows.forEach { monday ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                val annotated = (0L..6L).any { offset ->
+                    val date = monday.plusDays(offset)
+                    YearMonth.from(date) == month && date.toString() in markedDates
+                }
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(gap)) {
                     repeat(7) { index ->
                         val date = monday.plusDays(index.toLong())
                         if (YearMonth.from(date) != month) Spacer(Modifier.weight(1f))
-                        else CalendarCell(date, today, selected, weeks, Modifier.weight(1f), cellHeight, glass, select)
+                        else CalendarCell(date, today, selected, weeks, Modifier.weight(1f).fillMaxHeight(),
+                            cellHeight, glass, annotated, select)
                     }
                 }
             }
@@ -409,7 +420,7 @@ fun CalendarGrid(month: YearMonth, selected: LocalDate, today: LocalDate, weeks:
 @Composable
 private fun CalendarCell(
     date: LocalDate, today: LocalDate, selectedDate: LocalDate, weeks: List<Week>,
-    modifier: Modifier, height: Dp, glass: Boolean, select: (LocalDate) -> Unit
+    modifier: Modifier, height: Dp, glass: Boolean, annotated: Boolean, select: (LocalDate) -> Unit
 ) {
     val p = LocalProfile.current
     val colors = MaterialTheme.colorScheme
@@ -445,15 +456,17 @@ private fun CalendarCell(
             contentDescription = date.label() + (count?.let { ", пар: $it" } ?: ", нет данных") + (if (extra) ", классный час" else "") +
                 (if (absences > 0) ", отметок пропуска: " + absences else "") +
                 (if (grades > 0) ", оценок: " + grades else "")
-        }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        }.then(if (annotated) Modifier.padding(vertical = 4.dp) else Modifier),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = if (annotated) Arrangement.Top else Arrangement.Center) {
         Text(date.dayOfMonth.toString(), color = fg, fontWeight = FontWeight.SemiBold)
         Text((count?.toString() ?: "—") + if (extra) " •" else "", maxLines = 1,
             style = MaterialTheme.typography.labelMedium, color = if (current || count == null || count == 0) fg else colors.primary)
         if (absences > 0 || grades > 0) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (absences > 0) StudyBadge("×$absences", attention = true)
-                if (grades > 0) StudyBadge("★$grades", strong = true)
+                if (absences > 0) StudyBadge("×$absences", attention = true, compact = true)
+                if (grades > 0) StudyBadge("★$grades", strong = true, compact = true)
             }
         }
     }
