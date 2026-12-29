@@ -62,7 +62,10 @@ object Opt {
     val weekend = Flag("schedule.weekend","Выделять выходные")
     val strip = Flag("schedule.strip","Строка недели")
     val intensity = Flag("schedule.intensity","Цвет по числу пар",false)
-    val schedule = listOf(mode, layout, past, active, bar, room, teacher, weekend, strip, intensity)
+    val cardHeight = Choice("schedule.cardHeight", "Высота карточек", "stretch",
+        "stretch" to "Растягивать на весь экран", "content" to "По содержимому")
+    val gradeMarkers = Flag("schedule.gradeMarkers", "Оценки в календаре", true)
+    val schedule = listOf(mode, layout, cardHeight, past, active, bar, room, teacher, weekend, strip, intensity, gradeMarkers)
 
     val sort = Choice("tasks.sort","Сортировка","due","due" to "По сроку","subject" to "По предмету","created" to "Сначала новые")
     val groupBy = Choice("tasks.group","Группировка","day","day" to "По дням","subject" to "По предметам","none" to "Без группировки")

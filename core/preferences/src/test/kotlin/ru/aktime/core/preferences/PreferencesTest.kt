@@ -19,7 +19,7 @@ class PreferencesTest {
         fun open() = Personalization(PreferenceDataStoreFactory.create(scope = scope) { file })
         val svc = open()
         val options = (Opt.look + Opt.navigation + Opt.today + Opt.schedule + Opt.tasks).filter { it != Opt.dynamic }
-        assertEquals(41, options.distinctBy { it.id }.size)
+        assertEquals(43, options.distinctBy { it.id }.size)
         svc.choose("55716", "ИСПП-31", 2)
         svc.toggleShort("2026-12-17")
         for (opt in options) when (opt) {

@@ -48,6 +48,30 @@ class ComposeTest {
             rule.onNodeWithContentDescription("Аудитория 226", useUnmergedTree = true).assertIsDisplayed()
         }
     }
+    @Test fun contentHeightDoesNotDependOnTheNumberOfPairs() {
+        val count = mutableIntStateOf(2)
+        val key = androidx.datastore.preferences.core.stringPreferencesKey(Opt.cardHeight.id)
+        val profile = Profile(androidx.datastore.preferences.core.preferencesOf(key to "content"))
+        rule.setContent {
+            AkTheme(profile) {
+                val slots = (1..count.intValue).map { number ->
+                    val subject = "Сети $number"
+                    Slot(day, number, BellScheduleResolver.resolve(day.dayOfWeek, number),
+                        listOf(Course(subject, listOf(Lesson(day.toString(), number, subject, subject)))))
+                }
+                Box(Modifier.size(330.dp, 540.dp)) {
+                    AdaptiveScheduleLayout(slots, day.atTime(7, 0), false) {}
+                }
+            }
+        }
+        val card = rule.onNode(hasClickAction() and hasText("Сети 1"))
+        card.assertIsDisplayed()
+        val firstHeight = card.fetchSemanticsNode().boundsInRoot.height
+        rule.runOnIdle { count.intValue = 4 }
+        card.assertIsDisplayed()
+        Assert.assertEquals(firstHeight, card.fetchSemanticsNode().boundsInRoot.height, 0.1f)
+    }
+
     @Test fun fitsOneThroughSeven() {
         val count = mutableIntStateOf(1)
         rule.setContent {
