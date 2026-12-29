@@ -323,8 +323,10 @@ private fun PairCard(slot: Slot, now: LocalDateTime, scale: Scale, layout: Strin
                 }
             }
             val mark = LocalStudyNotes.current.forSlot(p.group, p.subgroup, slot)
-            if (mark != null) Text(if (slot.finished(now)) "Пропущено" else "Пропуск запланирован",
-                style = MaterialTheme.typography.labelSmall, color = c.error)
+            if (mark != null) {
+                val finished = slot.finished(now)
+                StudyBadge(if (finished) "Пропущено" else "Пропуск запланирован", attention = finished)
+            }
             if (current && p[Opt.bar]) LinearProgressIndicator(
                 progress = { requireNotNull(slot.bell).progress(now.toLocalTime()) },
                 modifier = Modifier.fillMaxWidth().height(3.dp), trackColor = c.outlineVariant, drawStopIndicator = {})

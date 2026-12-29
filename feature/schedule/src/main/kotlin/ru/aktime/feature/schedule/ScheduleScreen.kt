@@ -122,12 +122,6 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                     if (it == 2) month(YearMonth.from(date)) else day(today.plusDays(it.toLong()), it, null)
                 }
             }
-            if (LocalActions.current) {
-                FlowRow {
-                    TextButton({ journal = "Месяц" }) { Text("Журнал оценок") }
-                    TextButton({ teachers = true }) { Text("Преподаватели") }
-                }
-            }
             if (showDays && glass) Spacer(Modifier.height(3.dp))
             val dateBar = if (selected == null && glass) Modifier.fillMaxWidth().glassSurface(22.dp) else Modifier
             Column(dateBar) {
@@ -156,7 +150,13 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                 }
                 if (showDays) Days(date, today, p[Opt.weekend]) { pulse(); day(it, null, null) }
             }
-            if (showDays) Spacer(Modifier.height(if (glass) 3.dp else 6.dp))
+            if (LocalActions.current) {
+                ScheduleTools(
+                    openJournal = { journal = "Месяц" },
+                    openTeachers = { teachers = true },
+                    modifier = Modifier.padding(vertical = 6.dp)
+                )
+            } else if (showDays) Spacer(Modifier.height(if (glass) 3.dp else 6.dp))
             if(selected!=null && !low && selected.mondays().any { weeks.onDate(it)==null })
                 Text("— нет данных   ·   0 пар нет   ·   • классный час",style=MaterialTheme.typography.labelMedium)
             if(date==today && selected==null && !low && slots.size<=5 && slots.any { it.finished(now) } && slots.none { it.current(now) }) {
@@ -219,9 +219,20 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                         Column {
                             val dailyGrades = studyNotes.gradesOn(d)
                             if (dailyGrades.isNotEmpty()) {
-                                TextButton({ journal = "День" }, Modifier.fillMaxWidth()) {
-                                    Text("Оценки · " + dailyGrades.joinToString(" · ") { it.title + " " + it["grade"] },
-                                        maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                Panel(Modifier.fillMaxWidth().padding(bottom = 6.dp), color = color.surfaceContainer) {
+                                    Row(Modifier.fillMaxWidth().clickable { journal = "День" }
+                                        .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Glyph(Art.drawable.ic_task_alt, tint = color.primary)
+                                        Column(Modifier.weight(1f)) {
+                                            Text("Оценки за день", style = MaterialTheme.typography.labelLarge)
+                                            Text(dailyGrades.joinToString(" · ") { it.title + " " + it["grade"] },
+                                                maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                                style = MaterialTheme.typography.bodySmall, color = color.onSurfaceVariant)
+                                        }
+                                        Glyph(Art.drawable.ic_chevron_right, tint = color.onSurfaceVariant)
+                                    }
                                 }
                             }
                             Box(Modifier.fillMaxSize().pointerInput(d, pulse) {
@@ -288,18 +299,29 @@ fun ScheduleScreen(focus: ScreenDate, weeks: List<Week>, now: LocalDateTime, loa
                         val workbook = org.koin.compose.koinInject<Workbook>()
                         val scope = rememberCoroutineScope()
                         val marked = studyNotes.forSlot(p.group, p.subgroup, slot)
-                        if (marked == null || marked.title.equals(course.title, true)) {
-                            OutlinedButton({
-                                val variant = course.variants.singleOrNull()
-                                val pair = AttendancePair(p.group, slot.date, slot.number, course.title, variant?.subgroup)
-                                scope.launch {
-                                    if (marked != null) workbook.remove(attendanceModule, marked.id)
-                                    else workbook.put(pair.note(java.util.UUID.nameUUIDFromBytes(pair.toString().toByteArray()).toString(),
-                                        slot.bell?.end?.toString().orEmpty()))
+                        Panel(Modifier.fillMaxWidth(), color = color.surfaceContainer) {
+                            Row(Modifier.fillMaxWidth().padding(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                                if (marked == null || marked.title.equals(course.title, true)) {
+                                    ScheduleTool(
+                                        if (marked == null) "Отметить пропуск" else "Снять пропуск",
+                                        Art.drawable.ic_calendar_today, Modifier.weight(1f)
+                                    ) {
+                                        val variant = course.variants.singleOrNull()
+                                        val pair = AttendancePair(p.group, slot.date, slot.number, course.title, variant?.subgroup)
+                                        scope.launch {
+                                            if (marked != null) workbook.remove(attendanceModule, marked.id)
+                                            else workbook.put(pair.note(java.util.UUID.nameUUIDFromBytes(pair.toString().toByteArray()).toString(),
+                                                slot.bell?.end?.toString().orEmpty()))
+                                        }
+                                    }
+                                    VerticalDivider(Modifier.height(22.dp), color = color.outlineVariant)
                                 }
-                            }) { Text(if (marked == null) "Отметить пропуск" else "Снять пропуск") }
+                                ScheduleTool("Добавить оценку", Art.drawable.ic_add, Modifier.weight(1f)) {
+                                    detail = null
+                                    grade = newGrade(slot.date, course.title)
+                                }
+                            }
                         }
-                        OutlinedButton({ detail = null; grade = newGrade(slot.date, course.title) }) { Text("Добавить оценку") }
                         LessonActions(slot,course,today) { detail=null }
                     }
                 }
@@ -427,9 +449,13 @@ private fun CalendarCell(
         Text(date.dayOfMonth.toString(), color = fg, fontWeight = FontWeight.SemiBold)
         Text((count?.toString() ?: "—") + if (extra) " •" else "", maxLines = 1,
             style = MaterialTheme.typography.labelMedium, color = if (current || count == null || count == 0) fg else colors.primary)
-        if (absences > 0) Text("×" + absences, color = if (current) fg else colors.error,
-            style = MaterialTheme.typography.labelSmall)
-        if (grades > 0) Text("★" + grades, color = fg, style = MaterialTheme.typography.labelSmall)
+        if (absences > 0 || grades > 0) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (absences > 0) StudyBadge("×$absences", attention = true)
+                if (grades > 0) StudyBadge("★$grades", strong = true)
+            }
+        }
     }
 }
 

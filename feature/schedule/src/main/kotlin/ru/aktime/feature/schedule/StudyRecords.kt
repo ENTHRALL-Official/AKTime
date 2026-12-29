@@ -1,6 +1,8 @@
 package ru.aktime.feature.schedule
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -12,7 +14,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import ru.aktime.core.model.*
-import ru.aktime.core.designsystem.LocalProfile
+import ru.aktime.core.designsystem.*
+import ru.aktime.core.designsystem.R as Art
+import androidx.compose.ui.Alignment
 import java.time.*
 import java.util.Locale
 import java.util.UUID
@@ -46,16 +50,22 @@ internal fun AttendanceSummary(now: LocalDateTime, onReview: () -> Unit) {
     val notes = LocalStudyNotes.current
     val marks = notes.activeAttendance(p.group, p.subgroup)
     val current = YearMonth.from(now)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
-        listOf(current to "Текущий месяц", current.minusMonths(1) to "Прошлый месяц").forEach { (month, label) ->
-            val pairs = marks.mapNotNull { it.attendancePair() }.filter { YearMonth.from(it.date) == month }
-                .distinctBy { it.date to it.number }
-            val finished = pairs.count { it.finished(now, it.date.toString() in p.shortDays) }
-            Text("$label · Пропущено $finished · Запланировано " + (pairs.size - finished),
-                style = MaterialTheme.typography.labelMedium)
-        }
-        if (notes.any { it.module == attendanceModule && it["group"] == p.group }) {
-            TextButton(onReview) { Text("Список пропусков") }
+    Panel(Modifier.fillMaxWidth().padding(bottom = 6.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("Пропуски", style = MaterialTheme.typography.titleSmall)
+            listOf(current to "Текущий месяц", current.minusMonths(1) to "Прошлый месяц").forEach { (month, label) ->
+                val pairs = marks.mapNotNull { it.attendancePair() }.filter { YearMonth.from(it.date) == month }
+                    .distinctBy { it.date to it.number }
+                val finished = pairs.count { it.finished(now, it.date.toString() in p.shortDays) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(label, Modifier.align(Alignment.CenterVertically), style = MaterialTheme.typography.labelMedium)
+                    StudyBadge("Пропущено $finished", attention = finished > 0)
+                    StudyBadge("Запланировано " + (pairs.size - finished))
+                }
+            }
+            if (notes.any { it.module == attendanceModule && it["group"] == p.group }) {
+                TextButton(onReview) { Text("Список пропусков") }
+            }
         }
     }
 }
@@ -69,19 +79,25 @@ internal fun AttendanceList(notes: List<Note>, close: () -> Unit) {
     var resolving by remember { mutableStateOf<Note?>(null) }
     val marked = notes.filter { it.module == attendanceModule && it["group"] == p.group }
         .sortedByDescending { it["date"] }
-    AlertDialog(onDismissRequest = close, title = { Text("Пропуски") }, text = {
+    ScheduleSheet(onDismissRequest = close, title = "Пропуски", icon = Art.drawable.ic_calendar_month, content = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (marked.isEmpty()) Text("Отметок пока нет")
+            if (marked.isEmpty()) StudyInfo("Отметок пока нет")
             marked.forEach { note ->
-                Text(note["date"] + " · Пара " + note["number"] + " · " + note.title)
-                when (note["status"]) {
-                    "pending" -> TextButton({ resolving = note }) { Text("Уточнить перенос или замену") }
-                    "cancelled" -> Text("Пара отменена")
+                Panel(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainer) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(note.title, style = MaterialTheme.typography.titleMedium)
+                        Text((parseDate(note["date"])?.studyDate() ?: note["date"]) + " · Пара " + note["number"],
+                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        when (note["status"]) {
+                            "pending" -> TextButton({ resolving = note }) { Text("Уточнить перенос или замену") }
+                            "cancelled" -> StudyBadge("Пара отменена")
+                        }
+                        TextButton({ scope.launch { workbook.remove(attendanceModule, note.id) } }) { Text("Снять отметку") }
+                    }
                 }
-                TextButton({ scope.launch { workbook.remove(attendanceModule, note.id) } }) { Text("Снять отметку") }
             }
         }
-    }, confirmButton = { TextButton(close) { Text("Закрыть") } })
+    })
     resolving?.let { note ->
         val original = note.attendancePair() ?: return@let
         val weeks by remember(original) { repo.weeks(p.group, original.date.minusWeeks(1), original.date.plusWeeks(1)) }
@@ -92,7 +108,7 @@ internal fun AttendanceList(notes: List<Note>, close: () -> Unit) {
             val ref = LessonRef(LocalDate.parse(row.date), row.number, row.subject)
             ref in suggested && (original.subgroup == null || row.subgroup == null || row.subgroup == original.subgroup)
         }.distinctBy { AttendancePair.from(p.group, it) }.sortedWith(compareBy({ it.date }, { it.number }))
-        AlertDialog(onDismissRequest = { resolving = null }, title = { Text("К какой паре перенести отметку?") }, text = {
+        GlassAlertDialog(onDismissRequest = { resolving = null }, title = { Text("К какой паре перенести отметку?") }, text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (choices.isEmpty()) Text("Подходящая пара больше не видна в расписании. Можно снять отметку.")
                 choices.forEach { row ->
@@ -138,33 +154,38 @@ internal fun GradeJournal(notes: List<Note>, date: LocalDate, initialPeriod: Str
         else -> if (day <= boundary) boundary else end
     }
     val items = notes.filter { it.module == gradesModule && parseDate(it["received"])?.let { d -> d in min..max } == true }
-    AlertDialog(onDismissRequest = close, title = { Text("Журнал оценок") }, text = {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf("День", "Месяц", "Семестр").forEach { value ->
-                    FilterChip(period == value, { period = value }, { Text(value) })
-                }
-            }
-            Text(if (min == max) min.toString() else "$min — $max")
-            Row {
-                TextButton({ iso = min.minusDays(1).toString() }) { Text("Назад") }
-                TextButton({ iso = max.plusDays(1).toString() }) { Text("Вперёд") }
-            }
-            if (period == "Семестр") TextButton({ semesterSettings = true }) { Text("Граница семестров") }
-            if (items.isEmpty()) Text("За этот период оценок нет")
-            items.groupBy { it.title.searchKey() }.values.sortedBy { it.first().title }.forEach { subject ->
-                Text(subject.first().title + " · Среднее " + averageGrade(subject), style = MaterialTheme.typography.titleSmall)
-                subject.sortedByDescending { it["received"] }.forEach { grade ->
-                    TextButton({ editing = grade }) {
-                        Text(listOf(grade["grade"], "Получено " + grade["received"],
-                            grade["worked"].takeIf(String::isNotBlank)?.let { "Работа $it" }.orEmpty(),
-                            grade["kind"], grade["required"], grade["comment"]).filter(String::isNotBlank).joinToString(" · "))
+    if (editing == null && !semesterSettings) ScheduleSheet(
+        onDismissRequest = close, title = "Журнал оценок", icon = Art.drawable.ic_task_alt,
+        content = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val periods = listOf("День", "Месяц", "Семестр")
+                Segments(periods, periods.indexOf(period)) { period = periods[it] }
+                StudyPeriodBar(min, max, { iso = min.minusDays(1).toString() }, { iso = max.plusDays(1).toString() })
+                if (period == "Семестр") TextButton({ semesterSettings = true }) { Text("Граница семестров") }
+                if (items.isEmpty()) StudyInfo("За этот период оценок нет", icon = Art.drawable.ic_task_alt)
+                items.groupBy { it.title.searchKey() }.values.sortedBy { it.first().title }.forEach { subject ->
+                    Panel(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainer) {
+                        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(subject.first().title, style = MaterialTheme.typography.titleMedium)
+                                StudyBadge("Среднее " + averageGrade(subject), strong = true)
+                            }
+                            subject.sortedByDescending { it["received"] }.forEach { grade ->
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                GradeRow(grade) { editing = grade }
+                            }
+                        }
                     }
                 }
             }
-        }
-    }, confirmButton = { TextButton({ editing = newGrade(day) }) { Text("Добавить") } },
-        dismissButton = { TextButton(close) { Text("Закрыть") } })
+        },
+        confirmButton = { Button({ editing = newGrade(day) }) {
+            Glyph(Art.drawable.ic_add)
+            Spacer(Modifier.width(6.dp))
+            Text("Добавить оценку")
+        } }
+    )
     editing?.let { GradeEditor(it) { editing = null } }
     if (semesterSettings) SemesterEditor(start, end, boundary) { semesterSettings = false }
 }
@@ -187,19 +208,24 @@ internal fun GradeEditor(note: Note, close: () -> Unit) {
     var saving by remember { mutableStateOf(false) }
     val valid = subject.isNotBlank() && grade in gradeChoices && parseDate(received) != null &&
         (worked.isBlank() || parseDate(worked) != null)
-    AlertDialog(onDismissRequest = { if (!saving) close() }, title = { Text(if (note["grade"].isEmpty()) "Новая оценка" else "Изменить оценку") }, text = {
+    ScheduleSheet(onDismissRequest = { if (!saving) close() },
+        title = if (note["grade"].isEmpty()) "Новая оценка" else "Изменить оценку",
+        icon = Art.drawable.ic_edit, content = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(subject, { subject = it }, label = { Text("Предмет") }, singleLine = true)
-            StudyChoice("Оценка", grade, gradeChoices) { grade = it }
+            OutlinedTextField(subject, { subject = it }, Modifier.fillMaxWidth(), label = { Text("Предмет") }, singleLine = true)
+            Text("Оценка", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                gradeChoices.forEach { choice -> FilterChip(grade == choice, { grade = choice }, { Text(choice) }) }
+            }
             StudyDate("Дата получения", received) { received = it }
             StudyDate("Дата работы", worked, true) { worked = it }
             StudyChoice("Вид работы", kind, listOf("", "Практическая", "Самостоятельная", "Контрольная", "Другая")) { kind = it }
             StudyChoice("Для зачёта", required, listOf("", "Обязательная", "Дополнительная")) { required = it }
-            OutlinedTextField(comment, { comment = it }, label = { Text("Комментарий") })
+            OutlinedTextField(comment, { comment = it }, Modifier.fillMaxWidth(), label = { Text("Комментарий") })
             if (note["grade"].isNotEmpty()) TextButton({ removing = true }) { Text("Удалить оценку") }
         }
     }, confirmButton = {
-        TextButton(enabled = valid && !saving, onClick = {
+        Button(enabled = valid && !saving, onClick = {
             saving = true
             scope.launch {
                 try {
@@ -211,9 +237,30 @@ internal fun GradeEditor(note: Note, close: () -> Unit) {
             }
         }) { Text("Сохранить") }
     }, dismissButton = { TextButton(close, enabled = !saving) { Text("Отмена") } })
-    if (removing) AlertDialog(onDismissRequest = { removing = false }, title = { Text("Удалить оценку?") },
+    if (removing) GlassAlertDialog(onDismissRequest = { removing = false }, title = { Text("Удалить оценку?") },
+        text = { Text(note.title + " · " + note["grade"]) },
         confirmButton = { TextButton({ scope.launch { book.remove(gradesModule, note.id); close() } }) { Text("Удалить") } },
         dismissButton = { TextButton({ removing = false }) { Text("Отмена") } })
+}
+
+@Composable
+internal fun GradeRow(note: Note, edit: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = edit).heightIn(min = 48.dp)
+        .padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        StudyBadge(note["grade"], attention = note["grade"] == "Незачёт", strong = true)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            val received = parseDate(note["received"])?.studyDate() ?: note["received"]
+            val work = parseDate(note["worked"])?.studyDate()
+            Text("Получено $received", style = MaterialTheme.typography.bodyMedium)
+            val detail = listOfNotNull(work?.let { "Работа $it" }, note["kind"].ifBlank { null },
+                note["required"].ifBlank { null }, note["comment"].ifBlank { null }).joinToString(" · ")
+            if (detail.isNotBlank()) {
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Glyph(Art.drawable.ic_chevron_right, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 @Composable
@@ -221,7 +268,7 @@ private fun StudyChoice(label: String, value: String, choices: List<String>, sel
     var open by remember { mutableStateOf(false) }
     Box {
         OutlinedButton({ open = true }) { Text(label + " · " + value.ifBlank { "Не указано" }) }
-        DropdownMenu(open, { open = false }) {
+        GlassDropdownMenu(open, { open = false }) {
             choices.forEach { item -> DropdownMenuItem({ Text(item.ifBlank { "Не указано" }) }, {
                 select(item)
                 open = false
@@ -235,7 +282,11 @@ private fun StudyChoice(label: String, value: String, choices: List<String>, sel
 private fun StudyDate(label: String, value: String, optional: Boolean = false, select: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Row {
-        OutlinedButton({ open = true }) { Text(label + " · " + value.ifBlank { "Указать" }) }
+        OutlinedButton({ open = true }) {
+            Glyph(Art.drawable.ic_calendar_today)
+            Spacer(Modifier.width(6.dp))
+            Text(label + " · " + (parseDate(value)?.studyDate() ?: "Указать"))
+        }
         if (optional && value.isNotEmpty()) TextButton({ select("") }) { Text("Сбросить") }
     }
     if (open) {
@@ -256,8 +307,8 @@ private fun SemesterEditor(start: LocalDate, end: LocalDate, boundary: LocalDate
     val scope = rememberCoroutineScope()
     var date by rememberSaveable { mutableStateOf(boundary.toString()) }
     val valid = parseDate(date)?.let { it >= start && it < end } == true
-    AlertDialog(onDismissRequest = close, title = { Text("Учебный год " + start.year + "–" + end.year) },
-        text = {
+    ScheduleSheet(onDismissRequest = close, title = "Учебный год " + start.year + "–" + end.year,
+        icon = Art.drawable.ic_calendar_month, content = {
             Column {
                 Text("Второй семестр начнётся на следующий день.")
                 StudyDate("Конец первого семестра", date) { date = it }
@@ -265,7 +316,7 @@ private fun SemesterEditor(start: LocalDate, end: LocalDate, boundary: LocalDate
                 TextButton({ date = LocalDate.of(start.year, 12, 31).toString() }) { Text("Стандартная дата") }
             }
         }, confirmButton = {
-            TextButton(enabled = valid, onClick = {
+            Button(enabled = valid, onClick = {
                 scope.launch {
                     book.put(Note(semesterModule, start.year.toString(), start.year.toString(), mapOf("boundary" to date)))
                     close()

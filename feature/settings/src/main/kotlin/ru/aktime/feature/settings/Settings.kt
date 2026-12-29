@@ -186,7 +186,11 @@ private fun SettingsScreen(vm: SettingsVm = koinViewModel(),initialPage:String="
                             }
                         }
                     }
-                    if (page == "schedule") section?.feature?.ChoicePreview(Opt.layout, p[Opt.layout])
+                    if (page == "schedule") {
+                        Text("Предпросмотр карточки", style = MaterialTheme.typography.labelLarge,
+                            color = colors.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+                        section?.feature?.ChoicePreview(Opt.layout, p[Opt.layout])
+                    }
                     if (list.isNotEmpty()) Panel {
                         list.filter { it != Opt.dynamic || Build.VERSION.SDK_INT >= 31 }.forEach { option ->
                             key(option.id) {

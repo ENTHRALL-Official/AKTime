@@ -1,6 +1,9 @@
 package ru.aktime.feature.schedule
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -14,7 +17,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import org.koin.compose.koinInject
 import ru.aktime.core.model.*
-import ru.aktime.core.designsystem.LocalProfile
+import ru.aktime.core.designsystem.*
+import ru.aktime.core.designsystem.R as Art
 import java.time.LocalDate
 import java.util.Locale
 
@@ -64,47 +68,98 @@ internal fun TeacherSchedule(initial: LocalDate, close: () -> Unit) {
     val matches = lessons.filter { teacherKey(it.second.teacher) == selected }
         .sortedWith(compareBy({ it.second.date }, { if (it.second.number == 0) 1.5 else it.second.number.toDouble() },
             { namesById[it.first].orEmpty() }, { it.second.subgroup ?: 0 }))
-    AlertDialog(onDismissRequest = close, title = { Text("Расписание преподавателей") }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text("$monday — " + monday.plusDays(6))
-            Row {
-                TextButton({ weekIso = monday.minusWeeks(1).toString() }) { Text("Назад") }
-                TextButton({ weekIso = monday.plusWeeks(1).toString() }) { Text("Вперёд") }
+    val done = catalog.count { checked[it.id] == true }
+    val failures = catalog.count { checked[it.id] == false }
+    ScheduleSheet(onDismissRequest = close, title = "Расписание преподавателей", icon = Art.drawable.ic_school, content = {
+        LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            item {
+                StudyPeriodBar(monday, monday.plusDays(6), { weekIso = monday.minusWeeks(1).toString() },
+                    { weekIso = monday.plusWeeks(1).toString() })
             }
-            val done = catalog.count { checked[it.id] == true }
-            val failures = catalog.count { checked[it.id] == false }
-            Text("Данные по группам · $done из " + catalog.size + if (failures > 0) " · Ошибок $failures" else "")
-            if (loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(query, { query = it; selected = "" }, label = { Text("Фамилия или инициалы") }, singleLine = true)
-            if (selected.isNotBlank()) Text("При совпадении фамилии и инициалов возможны занятия разных преподавателей.",
-                style = MaterialTheme.typography.labelMedium)
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 255.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (selected.isBlank()) {
-                    items(names) { name -> TextButton({ selected = teacherKey(name); query = name }) { Text(name) } }
-                    if (names.isEmpty()) item { Text(if (done < catalog.size || catalog.isEmpty())
-                        "Загрузите расписания групп, чтобы продолжить поиск." else "Преподаватели не найдены.") }
-                } else {
-                    items(matches) { (group, lesson) ->
-                        val date = LocalDate.parse(lesson.date)
-                        val bell = BellScheduleResolver.resolve(date.dayOfWeek, lesson.number, lesson.date in p.shortDays)
-                        val time = bell?.label ?: "Пара " + lesson.number
-                        Text(lesson.date + " · " + time + " · " + lesson.subject)
-                        Text(listOf(namesById[group] ?: group, lesson.subgroup?.let { "Подгруппа $it" }.orEmpty(),
-                            lesson.room.takeIf(String::isNotBlank)?.let { "Ауд. $it" }.orEmpty(), lesson.building)
-                            .filter(String::isNotBlank).joinToString(" · "), style = MaterialTheme.typography.labelMedium)
+            item {
+                Panel(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainer) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text("Расписания групп", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                            StudyBadge("$done из " + catalog.size, strong = done > 0)
+                        }
+                        if (loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        if (failures > 0) Text("Не удалось загрузить: $failures",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     }
-                    if (matches.isEmpty()) item { Text(if (done < catalog.size || catalog.isEmpty())
-                        "Пока нет данных о занятиях." else "На этой неделе занятий нет.") }
+                }
+            }
+            item {
+                OutlinedTextField(query, { query = it; selected = "" }, Modifier.fillMaxWidth(),
+                    label = { Text("Фамилия или инициалы") }, leadingIcon = { Glyph(Art.drawable.ic_search) },
+                    trailingIcon = if (query.isNotEmpty()) ({ Action(Art.drawable.ic_close, "Очистить поиск") {
+                        selected = ""
+                        query = ""
+                    } }) else null, singleLine = true)
+            }
+            if (selected.isBlank()) {
+                items(names) { name ->
+                    Panel(Modifier.fillMaxWidth().clickable(role = Role.Button) { selected = teacherKey(name); query = name },
+                        color = MaterialTheme.colorScheme.surfaceContainer) {
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                            Glyph(Art.drawable.ic_chevron_right)
+                        }
+                    }
+                }
+                if (names.isEmpty()) item {
+                    if (done < catalog.size || catalog.isEmpty()) StudyInfo("Расписание загружено частично",
+                        "Загрузите группы, чтобы найти больше занятий.")
+                    else StudyInfo("Преподаватели не найдены")
+                }
+            } else {
+                item {
+                    Text("При совпадении фамилии и инициалов проверьте предмет и группу.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                matches.groupBy { it.second.date }.forEach { (day, lessons) ->
+                    item { Text(LocalDate.parse(day).studyDate(), style = MaterialTheme.typography.titleSmall) }
+                    items(lessons) { (group, lesson) ->
+                        TeacherLessonCard(lesson, namesById[group] ?: group, lesson.date in p.shortDays)
+                    }
+                }
+                if (matches.isEmpty()) item {
+                    StudyInfo(if (done < catalog.size || catalog.isEmpty()) "Пока нет данных о занятиях"
+                        else "На этой неделе занятий нет")
                 }
             }
         }
     }, confirmButton = {
-        TextButton({
+        val load = {
             if (loading) loading = false else {
                 requestCatalog = catalog.isEmpty()
                 retry++
                 loading = true
             }
-        }) { Text(if (loading) "Отменить загрузку" else "Загрузить группы") }
-    }, dismissButton = { TextButton(close) { Text("Закрыть") } })
+        }
+        if (loading) OutlinedButton(load) { Text("Отменить загрузку") }
+        else Button(load) { Text("Загрузить группы") }
+    })
+}
+
+@Composable
+internal fun TeacherLessonCard(lesson: Lesson, group: String, shortened: Boolean) {
+    val date = LocalDate.parse(lesson.date)
+    val bell = BellScheduleResolver.resolve(date.dayOfWeek, lesson.number, shortened)
+    val time = bell?.label ?: "Пара " + lesson.number
+    Panel(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                StudyBadge(time, strong = true)
+                StudyBadge(group)
+                if (lesson.room.isNotBlank()) StudyBadge("Ауд. " + lesson.room)
+            }
+            Text(lesson.subject, style = MaterialTheme.typography.titleMedium)
+            val details = listOfNotNull(lesson.subgroup?.let { "Подгруппа $it" }, lesson.building.ifBlank { null })
+            if (details.isNotEmpty()) Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }
