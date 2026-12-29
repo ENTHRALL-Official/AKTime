@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/ENTHRALL-Official/AKTime/releases/latest/download/AKTime.apk"><img src="docs/download.png" width="212" height="48" alt="Скачать APK для Android"></a>
   <br>
-  Android 8.0+ · <a href="docs/CHANGELOG.md#116">Что нового в 1.1.6</a> · <a href="docs/README.md">Документация</a>
+  Android 8.0+ · <a href="docs/CHANGELOG.md#117">Что нового в 1.1.7</a> · <a href="docs/README.md">Документация</a>
 </p>
 
 ## Скриншоты
