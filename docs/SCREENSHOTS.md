@@ -2,7 +2,7 @@
 
 Экраны приложения показаны в тёмном режиме со стилем «Жидкое стекло». Учебные записи, расписание, работы и суммы в примерах демонстрационные. Нажмите на изображение, чтобы открыть его в полном размере.
 
-[Руководство](USER_GUIDE.md) · [Модули](MODULES.md) · [Изменения 1.1.6](CHANGELOG.md#116)
+[Руководство](USER_GUIDE.md) · [Модули](MODULES.md) · [Изменения 1.1.7](CHANGELOG.md#117)
 
 ## Расписание и справочник
 
@@ -14,7 +14,7 @@
     </td>
     <td width="33%" align="center" valign="top">
       <strong>Календарь</strong><br>
-      <a href="screenshots/month.png"><img src="screenshots/month.png" alt="Календарь с числом пар и отметками по дням" width="230"></a>
+      <a href="screenshots/month.png"><img src="screenshots/month.png" alt="Календарь с оценками, пропусками и счётчиками за месяц" width="230"></a>
     </td>
     <td width="33%" align="center" valign="top">
       <strong>Справочник АКТ</strong><br>
@@ -26,6 +26,12 @@
 **[Пары на завтра](screenshots/tomorrow.png)**
 
 [![Расписание на завтра с шестью парами](screenshots/tomorrow.png)](screenshots/tomorrow.png)
+
+## Учебные инструменты
+
+| Журнал оценок | Расписание преподавателя | Настройки «Пары» |
+| --- | --- | --- |
+| [![Оценки по предмету и среднее за месяц](screenshots/grade-journal.png)](screenshots/grade-journal.png) | [![Занятия преподавателя в двух демонстрационных группах](screenshots/teacher-schedule.png)](screenshots/teacher-schedule.png) | [![Предпросмотр пары и выбор высоты карточек](screenshots/schedule-options.png)](screenshots/schedule-options.png) |
 
 ## Виджеты рабочего стола
 
