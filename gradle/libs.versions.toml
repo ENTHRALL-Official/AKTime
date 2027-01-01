@@ -1,11 +1,11 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.21"
-ksp = "2.3.15"
+kotlin = "2.5.0"
+ksp = "2.3.16"
 profile = "1.5.0"
 
 [libraries]
-asm = "org.ow2.asm:asm:9.9.1"
+asm = "org.ow2.asm:asm:9.11.1"
 jna = "net.java.dev.jna:jna:5.18.1"
 vosk = "com.alphacephei:vosk-android:0.3.75"
 tess = "cz.adaptech.tesseract4android:tesseract4android:4.9.0"
